@@ -20,7 +20,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.a4a.g8invoicing.shared.resources.Res
+import com.a4a.g8invoicing.shared.resources.document_subtotal
 import com.a4a.g8invoicing.shared.resources.document_tax_label
+import com.a4a.g8invoicing.shared.resources.document_total
 import com.a4a.g8invoicing.shared.resources.document_total_with_tax
 import com.a4a.g8invoicing.shared.resources.document_total_without_tax
 import com.a4a.g8invoicing.shared.resources.label_separator
@@ -47,15 +49,43 @@ fun DocumentBasicTemplateTotalPrices(
     val paddingBottom = 3.dp
 
     data class Line(val label: String, val amount: String, val bold: Boolean)
+
+    // Detect docs created after the simplification — snapshot presence of
+    // `document_total` marks the new format. Legacy docs (snapshot missing
+    // or captured before this change) keep the historical HT + TTC pair so
+    // re-opening an old invoice doesn't rewrite what's already been issued.
+    val stateRetentions = when (uiState) {
+        is com.a4a.g8invoicing.ui.states.InvoiceState -> uiState.retentions
+        is com.a4a.g8invoicing.ui.states.CreditNoteState -> uiState.retentions
+        is com.a4a.g8invoicing.ui.states.QuoteState -> uiState.retentions
+        else -> emptyList()
+    }.filter { !it.hidden }
+    val hasTaxes = footerArray.any { it.contains("TAXES") }
+    val isNewFormat = labels?.containsKey("document_total") == true
+    // When there's no VAT, the HT/TTC distinction is empty — swap to a
+    // single "Total" (no retention) or "Sous-total / Total" pair (with
+    // retention) so the labels actually describe the amounts.
+    val useNewNoVatFormat = isNewFormat && !hasTaxes
+
     val lines = buildList {
-        if (footerArray.any { it == PricesRowName.TOTAL_WITHOUT_TAX.name }) {
+        if (useNewNoVatFormat && stateRetentions.isEmpty()) {
             add(Line(
-                label = documentLabel(labels, "document_total_without_tax", Res.string.document_total_without_tax),
+                label = documentLabel(labels, "document_total", Res.string.document_total),
+                amount = uiState.documentTotalPrices?.totalPriceWithTax?.let { formatAmount(it, currencyCode, formatLocale) } ?: " - ",
+                bold = true,
+            ))
+            return@buildList
+        }
+        if (footerArray.any { it == PricesRowName.TOTAL_WITHOUT_TAX.name }) {
+            val grossLabelKey = if (useNewNoVatFormat) "document_subtotal" else "document_total_without_tax"
+            val grossFallback = if (useNewNoVatFormat) Res.string.document_subtotal else Res.string.document_total_without_tax
+            add(Line(
+                label = documentLabel(labels, grossLabelKey, grossFallback),
                 amount = uiState.documentTotalPrices?.totalPriceWithoutTax?.let { formatAmount(it, currencyCode, formatLocale) } ?: " - ",
                 bold = false,
             ))
         }
-        if (footerArray.any { it.contains("TAXES") }) {
+        if (hasTaxes) {
             val taxesAmount = footerArray
                 .filter { it.contains("TAXES") }
                 .map { BigDecimal.parseString(it.removePrefix("TAXES_")) }
@@ -72,12 +102,6 @@ fun DocumentBasicTemplateTotalPrices(
         }
         // Rendered between VAT and total-with-tax. Iterate state (not
         // computed amounts) so an empty doc still shows the row with " - ".
-        val stateRetentions = when (uiState) {
-            is com.a4a.g8invoicing.ui.states.InvoiceState -> uiState.retentions
-            is com.a4a.g8invoicing.ui.states.CreditNoteState -> uiState.retentions
-            is com.a4a.g8invoicing.ui.states.QuoteState -> uiState.retentions
-            else -> emptyList()
-        }.filter { !it.hidden }
         if (stateRetentions.isNotEmpty()) {
             val retentionSeparator = labels?.get("label_separator")
                 ?: stringResource(Res.string.label_separator)
@@ -98,8 +122,10 @@ fun DocumentBasicTemplateTotalPrices(
             }
         }
         if (footerArray.any { it == PricesRowName.TOTAL_WITH_TAX.name }) {
+            val netLabelKey = if (useNewNoVatFormat) "document_total" else "document_total_with_tax"
+            val netFallback = if (useNewNoVatFormat) Res.string.document_total else Res.string.document_total_with_tax
             add(Line(
-                label = documentLabel(labels, "document_total_with_tax", Res.string.document_total_with_tax),
+                label = documentLabel(labels, netLabelKey, netFallback),
                 amount = uiState.documentTotalPrices?.totalPriceWithTax?.let { formatAmount(it, currencyCode, formatLocale) } ?: " - ",
                 bold = true,
             ))

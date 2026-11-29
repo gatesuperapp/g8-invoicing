@@ -18,7 +18,9 @@ import com.a4a.g8invoicing.shared.resources.document_table_tax_rate
 import com.a4a.g8invoicing.shared.resources.document_table_total_price_without_tax
 import com.a4a.g8invoicing.shared.resources.document_table_unit
 import com.a4a.g8invoicing.shared.resources.document_table_unit_price_without_tax
+import com.a4a.g8invoicing.shared.resources.document_subtotal
 import com.a4a.g8invoicing.shared.resources.document_tax_label
+import com.a4a.g8invoicing.shared.resources.document_total
 import com.a4a.g8invoicing.shared.resources.document_total_with_tax
 import com.a4a.g8invoicing.shared.resources.document_total_without_tax
 import com.a4a.g8invoicing.shared.resources.invoice_number
@@ -76,7 +78,9 @@ internal object DocumentLabels {
         "document_table_total_price_without_tax" to Res.string.document_table_total_price_without_tax,
         "document_table_unit" to Res.string.document_table_unit,
         "document_table_unit_price_without_tax" to Res.string.document_table_unit_price_without_tax,
+        "document_subtotal" to Res.string.document_subtotal,
         "document_tax_label" to Res.string.document_tax_label,
+        "document_total" to Res.string.document_total,
         "document_total_with_tax" to Res.string.document_total_with_tax,
         "document_total_without_tax" to Res.string.document_total_without_tax,
         "invoice_number" to Res.string.invoice_number,

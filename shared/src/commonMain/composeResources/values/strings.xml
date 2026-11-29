@@ -82,6 +82,14 @@
     <!-- Document totals -->
     <string name="document_total_without_tax">Total HT :</string>
     <string name="document_total_with_tax">Total TTC :</string>
+    <!-- Single-line total used on no-VAT documents created after the
+         simplification. Legacy docs stay on without_tax/with_tax so their
+         rendering doesn't change retroactively. -->
+    <string name="document_total">Total :</string>
+    <!-- Companion to document_total: gross line shown above retentions on a
+         no-VAT doc. Only used when a retention exists; otherwise a single
+         "Total" line is enough. -->
+    <string name="document_subtotal">Sous-total :</string>
     <string name="document_tax_label">TVA %1$s : </string>
 
     <!-- Document totals aliases for PDF -->
