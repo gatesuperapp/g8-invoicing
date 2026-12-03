@@ -555,24 +555,14 @@ fun MainCompose(
             com.a4a.g8invoicing.data.setSeenDarkModeMigration20(context)
             setSeenWhatsNew(context)
         }
-        // 2.4 product-delete regression warning — surface after migration19 /
-        // e-invoice / dark-mode have cleared, but before What's New and the
-        // backup nag. Dedicated flag independent from LAST_SEEN_VERSION so
-        // upgraders from pre-1.9 (who have setSeenOnboarding18 write
-        // LAST_SEEN_VERSION = CURRENT_APP_VERSION and skip the What's New)
-        // still see this warning. Mark seen eagerly so a kill mid-dialog
-        // does not re-fire on next launch.
-        val productDeleteWarningWillShow = productDeleteWarning &&
-            !migration19Pending &&
-            !eInvoiceWillShow &&
-            !darkModeMigrationWillShow
-        if (productDeleteWarningWillShow) {
-            showProductDeleteWarning = true
+        // 2.4 product-delete regression warning — retired in 2.5. The notice
+        // was tied to the 2.4 release; re-showing it on 2.5 upgrades (for
+        // users who skipped 2.4) would confuse more than help since the fix
+        // is long shipped. Still mark the flag seen when the flow would have
+        // fired so the boot check doesn't re-check on every cold start.
+        val productDeleteWarningWillShow = false
+        if (productDeleteWarning && !migration19Pending && !eInvoiceWillShow) {
             setSeenProductDeleteWarning24(context)
-            // The 2.4 What's New has no feature slides (the regression notice
-            // is this dedicated dialog), so mark it seen to keep the empty
-            // What's New dialog silent on this release.
-            setSeenWhatsNew(context)
         }
         showWhatsNew = whatsNew && !migration19Pending && !darkModeMigrationWillShow && !productDeleteWarningWillShow
         if (!whatsNew && !migration19Pending && !showEInvoiceIntro && !showDarkModeMigration && !productDeleteWarningWillShow) {
