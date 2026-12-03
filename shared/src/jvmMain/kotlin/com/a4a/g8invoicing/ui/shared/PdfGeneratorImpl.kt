@@ -1131,32 +1131,47 @@ class PdfGeneratorImpl(
         // means one shared baseline, which matters when iText grabs a fallback
         // font for a currency glyph the primary Arimo doesn't cover.
         data class Line(val label: String, val amount: String, val bold: Boolean)
+        val hasTaxes = !prices.totalAmountsOfEachTax.isNullOrEmpty()
+        val hasRetentions = prices.retentionAmounts.isNotEmpty()
+        // Mirrors DocumentBasicTemplateTotalPrices: when the doc was issued
+        // after the no-VAT simplification AND it carries no tax lines, swap
+        // the HT/TTC pair for a single "Total" (no retention) or
+        // "Sous-total / Total" (with retention).
+        val useNewNoVatFormat = strings.hasNewTotalFormat && !hasTaxes
         val lines = buildList {
-            add(Line(
-                label = strings.totalWithoutTax,
-                amount = prices.totalPriceWithoutTax?.let { formatAmount(it, currencyCode, formatLocale) } ?: " - ",
-                bold = false,
-            ))
-            prices.totalAmountsOfEachTax?.sortedBy { it.first }?.forEach { (taxRate, taxAmount) ->
+            if (useNewNoVatFormat && !hasRetentions) {
                 add(Line(
-                    label = "${strings.tax} ${taxRate.stripTrailingZeros().toPlainString().replace(".", ",")}%${strings.labelSeparator}",
-                    amount = formatAmount(taxAmount, currencyCode, formatLocale),
+                    label = strings.total,
+                    amount = prices.totalPriceWithTax?.let { formatAmount(it, currencyCode, formatLocale) } ?: " - ",
+                    bold = true,
+                ))
+            } else {
+                add(Line(
+                    label = if (useNewNoVatFormat) strings.subtotal else strings.totalWithoutTax,
+                    amount = prices.totalPriceWithoutTax?.let { formatAmount(it, currencyCode, formatLocale) } ?: " - ",
                     bold = false,
                 ))
-            }
-            prices.retentionAmounts.forEach { line ->
-                val rateStr = "${line.rate.stripTrailingZeros().toPlainString().replace(".", ",")} %"
+                prices.totalAmountsOfEachTax?.sortedBy { it.first }?.forEach { (taxRate, taxAmount) ->
+                    add(Line(
+                        label = "${strings.tax} ${taxRate.stripTrailingZeros().toPlainString().replace(".", ",")}%${strings.labelSeparator}",
+                        amount = formatAmount(taxAmount, currencyCode, formatLocale),
+                        bold = false,
+                    ))
+                }
+                prices.retentionAmounts.forEach { line ->
+                    val rateStr = "${line.rate.stripTrailingZeros().toPlainString().replace(".", ",")} %"
+                    add(Line(
+                        label = "${line.label} $rateStr${strings.labelSeparator}",
+                        amount = "− " + formatAmount(line.amount, currencyCode, formatLocale),
+                        bold = false,
+                    ))
+                }
                 add(Line(
-                    label = "${line.label} $rateStr${strings.labelSeparator}",
-                    amount = "− " + formatAmount(line.amount, currencyCode, formatLocale),
-                    bold = false,
+                    label = if (useNewNoVatFormat) strings.total else strings.totalWithTax,
+                    amount = prices.totalPriceWithTax?.let { formatAmount(it, currencyCode, formatLocale) } ?: " - ",
+                    bold = true,
                 ))
             }
-            add(Line(
-                label = strings.totalWithTax,
-                amount = prices.totalPriceWithTax?.let { formatAmount(it, currencyCode, formatLocale) } ?: " - ",
-                bold = true,
-            ))
         }
 
         // Measure the widest amount so the label's right-align tab lands just
@@ -1499,6 +1514,12 @@ class PdfGeneratorImpl(
             tableTotalPrice = pick("document_table_total_price_without_tax", defaults.tableTotalPrice),
             totalWithoutTax = pick("document_total_without_tax", defaults.totalWithoutTax),
             totalWithTax = pick("document_total_with_tax", defaults.totalWithTax),
+            total = pick("document_total", defaults.total),
+            subtotal = pick("document_subtotal", defaults.subtotal),
+            // Snapshot containing `document_total` was captured after the
+            // no-VAT simplification; legacy docs without the key fall back
+            // to the historical HT + TTC layout in createPrices.
+            hasNewTotalFormat = snap?.containsKey("document_total") == true,
             // "tax" isn't a full label — DocumentLabels stores "document_tax_label"
             // which is the full "TVA %1$s :" pattern. Not portable to the split
             // structure of PdfStrings.tax + labelSeparator, so we leave defaults

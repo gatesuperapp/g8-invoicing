@@ -92,6 +92,8 @@ import com.a4a.g8invoicing.shared.resources.document_table_tax_rate
 import com.a4a.g8invoicing.shared.resources.document_table_total_price_without_tax
 import com.a4a.g8invoicing.shared.resources.document_table_unit
 import com.a4a.g8invoicing.shared.resources.document_table_unit_price_without_tax
+import com.a4a.g8invoicing.shared.resources.document_subtotal
+import com.a4a.g8invoicing.shared.resources.document_total
 import com.a4a.g8invoicing.shared.resources.total_with_tax
 import com.a4a.g8invoicing.shared.resources.total_without_tax
 import com.a4a.g8invoicing.shared.resources.vat
@@ -151,6 +153,8 @@ actual fun ExportPdfPlatform(
         tableTotalPrice = stringResource(Res.string.document_table_total_price_without_tax),
         totalWithoutTax = stringResource(Res.string.total_without_tax),
         totalWithTax = stringResource(Res.string.total_with_tax),
+        total = stringResource(Res.string.document_total),
+        subtotal = stringResource(Res.string.document_subtotal),
         tax = stringResource(Res.string.vat),
         dueDate = stringResource(Res.string.invoice_pdf_due_date),
         invoicePaid = stringResource(Res.string.invoice_paid),

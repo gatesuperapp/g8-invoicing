@@ -33,6 +33,13 @@ data class PdfStrings(
     val tableTotalPrice: String,
     val totalWithoutTax: String,
     val totalWithTax: String,
+    // No-VAT single-line total; used when [hasNewTotalFormat] is true AND
+    // the doc carries no tax lines. See DocumentBasicTemplateTotalPrices for
+    // the matching preview logic.
+    val total: String = "Total :",
+    // Companion gross label; rendered above retentions on a no-VAT doc when
+    // the simplified format is active AND retentions exist.
+    val subtotal: String = "Sous-total :",
     val tax: String,
     val dueDate: String,
     val invoicePaid: String,
@@ -62,6 +69,11 @@ data class PdfStrings(
     // a due date (credit notes). Invoices override it with "<dueDate label>
     // <date>" built from the frozen dueDate string above.
     val paymentSectionTitle: String,
+    // True when the doc's labels snapshot carries `document_total`, i.e. it
+    // was created after the no-VAT totals simplification. Drives the totals
+    // block in [PdfGeneratorImpl.createPrices] — legacy docs keep the HT/TTC
+    // pair even when no tax is present.
+    val hasNewTotalFormat: Boolean = false,
 )
 
 /**
