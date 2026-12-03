@@ -68,6 +68,7 @@ import com.a4a.g8invoicing.shared.resources.export_email_subject_credit_note
 import com.a4a.g8invoicing.shared.resources.export_email_subject_delivery_note
 import com.a4a.g8invoicing.shared.resources.export_email_subject_invoice
 import com.a4a.g8invoicing.shared.resources.export_email_subject_quote
+import com.a4a.g8invoicing.shared.resources.export_email_subject_sales_order
 import com.a4a.g8invoicing.shared.resources.export_error
 import com.a4a.g8invoicing.shared.resources.export_error_sharing
 import com.a4a.g8invoicing.shared.resources.export_info_popup
@@ -193,6 +194,7 @@ actual fun ExportPdfPlatform(
     val strEmailSubjectDeliveryNote = stringResource(Res.string.export_email_subject_delivery_note)
     val strEmailSubjectCreditNote = stringResource(Res.string.export_email_subject_credit_note)
     val strEmailSubjectQuote = stringResource(Res.string.export_email_subject_quote)
+    val strEmailSubjectSalesOrder = stringResource(Res.string.export_email_subject_sales_order)
     val strEmailSubject = stringResource(Res.string.export_email_subject, "%1\$s", "%2\$s")
     val strEmailContent = stringResource(Res.string.export_send_file_content)
     val strOk = stringResource(Res.string.ok)
@@ -376,6 +378,7 @@ actual fun ExportPdfPlatform(
                 strEmailSubjectDeliveryNote = strEmailSubjectDeliveryNote,
                 strEmailSubjectCreditNote = strEmailSubjectCreditNote,
                 strEmailSubjectQuote = strEmailSubjectQuote,
+                strEmailSubjectSalesOrder = strEmailSubjectSalesOrder,
                 strEmailSubject = strEmailSubject,
                 strEmailContent = strEmailContent,
                 onError = { showShareError = true }
@@ -402,6 +405,7 @@ private fun SendEmailButton(
     strEmailSubjectDeliveryNote: String,
     strEmailSubjectCreditNote: String,
     strEmailSubjectQuote: String,
+    strEmailSubjectSalesOrder: String,
     strEmailSubject: String,
     strEmailContent: String,
     onError: () -> Unit
@@ -415,7 +419,7 @@ private fun SendEmailButton(
                 DocumentType.DELIVERY_NOTE -> strEmailSubjectDeliveryNote
                 DocumentType.CREDIT_NOTE -> strEmailSubjectCreditNote
                 DocumentType.QUOTE -> strEmailSubjectQuote
-                else -> ""
+                DocumentType.SALES_ORDER -> strEmailSubjectSalesOrder
             }
 
             val uri = fileManager.getFileUri(finalFileName)

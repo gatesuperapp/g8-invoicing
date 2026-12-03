@@ -882,6 +882,7 @@
     <string name="export_email_subject_delivery_note">bon de livraison</string>
     <string name="export_email_subject_credit_note">avoir</string>
     <string name="export_email_subject_quote">devis</string>
+    <string name="export_email_subject_sales_order">bon de commande</string>
     <string name="alert_dialog_error">𝕠𝕙 𝕟𝕠
  ((˃ᯅ˂)ノ) 
 
