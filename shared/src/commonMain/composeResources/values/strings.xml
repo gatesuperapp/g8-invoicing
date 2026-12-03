@@ -267,7 +267,7 @@
     <string name="unit_h87_keywords">piece,pieces,pc</string>
     <string name="unit_set_name">ensemble</string>
     <string name="unit_set_short">ens</string>
-    <string name="unit_set_keywords">ensemble,ensembles,set,kit</string>
+    <string name="unit_set_keywords">ensemble,ensembles,set</string>
     <string name="unit_pr_name">paire</string>
     <string name="unit_pr_short">pr</string>
     <string name="unit_pr_keywords">paire,paires,pr</string>
