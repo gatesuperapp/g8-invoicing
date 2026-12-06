@@ -82,6 +82,14 @@
     <!-- Document totals -->
     <string name="document_total_without_tax">Total HT :</string>
     <string name="document_total_with_tax">Total TTC :</string>
+    <!-- Single-line total used on no-VAT documents created after the
+         simplification. Legacy docs stay on without_tax/with_tax so their
+         rendering doesn't change retroactively. -->
+    <string name="document_total">Total :</string>
+    <!-- Companion to document_total: gross line shown above retentions on a
+         no-VAT doc. Only used when a retention exists; otherwise a single
+         "Total" line is enough. -->
+    <string name="document_subtotal">Sous-total :</string>
     <string name="document_tax_label">TVA %1$s : </string>
 
     <!-- Document totals aliases for PDF -->
@@ -176,6 +184,21 @@
     <string name="document_list_overdue_day">En retard de %1$d j</string>
     <string name="document_list_overdue_days">En retard de %1$d j</string>
 
+    <!-- Document list month-group headers (uppercase). Composed with the
+         year at the call site: "MARS 2026". -->
+    <string name="month_jan_upper">JANVIER</string>
+    <string name="month_feb_upper">FÉVRIER</string>
+    <string name="month_mar_upper">MARS</string>
+    <string name="month_apr_upper">AVRIL</string>
+    <string name="month_may_upper">MAI</string>
+    <string name="month_jun_upper">JUIN</string>
+    <string name="month_jul_upper">JUILLET</string>
+    <string name="month_aug_upper">AOÛT</string>
+    <string name="month_sep_upper">SEPTEMBRE</string>
+    <string name="month_oct_upper">OCTOBRE</string>
+    <string name="month_nov_upper">NOVEMBRE</string>
+    <string name="month_dec_upper">DÉCEMBRE</string>
+
     <!-- Product Form Strings -->
     <string name="product_name">Nom</string>
     <string name="product_name_input">Betteraves</string>
@@ -259,7 +282,7 @@
     <string name="unit_h87_keywords">piece,pieces,pc</string>
     <string name="unit_set_name">ensemble</string>
     <string name="unit_set_short">ens</string>
-    <string name="unit_set_keywords">ensemble,ensembles,set,kit</string>
+    <string name="unit_set_keywords">ensemble,ensembles,set</string>
     <string name="unit_pr_name">paire</string>
     <string name="unit_pr_short">pr</string>
     <string name="unit_pr_keywords">paire,paires,pr</string>
@@ -493,6 +516,8 @@
     <string name="whats_new_watermark_description">Une discrète mention « Fait avec 𝕘8 » apparaît maintenant sur tes documents. Tu peux la retirer en devenant membre premium, et soutenir l'app par la même occasion !</string>
     <string name="whats_new_spanish_title">Hola, qué tal ?</string>
     <string name="whats_new_spanish_description">𝕘8 parle maintenant espagnol !</string>
+    <string name="whats_new_backup_auto_title">Sauvegarde automatique</string>
+    <string name="whats_new_backup_auto_description">Active la sauvegarde automatique de tes données dans le dossier de ton choix… Ça se passe dans Mon compte &gt; Sauvegarde des données.</string>
     <string name="whats_new_currency_title">Money money</string>
     <string name="whats_new_currency_description">Tu peux désormais utiliser d'autres devises que l'euro. Change de monnaie dans "Mon compte" &gt; "Devise et langue".</string>
     <string name="whats_new_companies_title">Mes entreprises</string>
@@ -588,6 +613,8 @@
     <string name="first_launch_next">Suivant</string>
     <string name="first_launch_liberty_body1">Je t'aide à tout gérer depuis ton téléphone : factures, bons de livraison, clients, produits…</string>
     <string name="first_launch_liberty_body2">L'application fonctionne hors ligne, le compte est facultatif et tes données ne sont pas partagées à des tiers ♡</string>
+    <!-- Merged Welcome + Liberty single-slide body (post-simplification). -->
+    <string name="first_launch_welcome_body">Je t'aide à gérer tes factures, client·es, produits depuis ton téléphone ! Tu n'as pas besoin de compte et tes données ne sont partagées à personne.</string>
     <string name="first_launch_gstore_intro">Certaines fonctionnalités s'activent à la demande depuis l'onglet 𝕘Store : devis, BL, export aux formats de la facturation électronique et +.</string>
     <string name="first_launch_gstore_premium">L'appli reste ainsi légère et personnalisable.</string>
     <string name="first_launch_settings_intro">Avant de te laisser la main, il me faut 2 infos pour paramétrer l'interface :</string>
@@ -610,6 +637,7 @@
     <string name="gstore_premium_badge">★ PREMIUM</string>
     <string name="gstore_footer_free">Plus d'informations sur </string>
     <string name="gstore_premium_only_message">Cette fonctionnalité est réservée aux membres premium.</string>
+    <string name="gstore_premium_learn_more">En savoir plus ›</string>
     <string name="gstore_footer_premium">Gère ton compte sur </string>
     <string name="gstore_module_orders_title">Bon de commande</string>
     <string name="gstore_module_orders_desc">Gère les commandes de tes clients</string>
@@ -643,6 +671,128 @@
     <string name="gstore_module_multi_entreprise_desc">Gérer plusieurs entreprises</string>
     <string name="gstore_module_multi_entreprise_detail">Active ce module si tu factures sous plusieurs entreprises (SIRET différents, activités séparées…).\n\nTu pourras ajouter d'autres entreprises depuis « Mon compte » et basculer entre elles depuis le menu.\n\nTes clients, produits, numérotations et coordonnées bancaires seront distincts par entreprise.</string>
     <string name="gstore_module_multi_entreprise_deactivate_blocked">Tu ne peux pas désactiver ce module tant que tu as plus d'une entreprise. Supprime les entreprises en trop dans « Mon compte » puis reviens ici.</string>
+    <!-- Recurring backup module (free) — writes a zipped DB snapshot to a
+         user-chosen folder once per day via Android SAF. Any Android
+         DocumentsProvider is supported: Nextcloud (user installs the
+         Nextcloud app), local storage, SD card, Syncthing-Fork, etc. -->
+    <string name="gstore_module_backup_recurring_title">Sauvegarde auto</string>
+    <string name="gstore_module_backup_recurring_desc">Enregistre tes données automatiquement dans un dossier ou sur le cloud</string>
+    <string name="gstore_module_backup_recurring_detail">Active ce module pour que ta base de données soit zippée et copiée automatiquement toutes les 24 h dans un dossier de ton choix.\n\nStockage local, carte SD, drive (Nextcloud ou autre) : tout dossier accessible par Android est accepté. Un seul fichier « g8-invoicing-backup.zip » est maintenu à jour dans le dossier choisi.\n\nLa configuration se trouve dans "Mon compte" > "Sauvegarde".</string>
+    <!-- Setup flow (shown after toggling the gStore card ON, before the SAF
+         tree picker opens) -->
+    <string name="account_backup_auto_setup_title">Sauvegarde automatique</string>
+    <string name="account_backup_auto_setup_message">Ta base de données sera zippée et copiée toutes les 24 h dans le dossier de ton choix. \n\n• Pour synchroniser avec un drive : choisis l'emplacement de ton drive, la sauvegarde s'y synchronisera automatiquement \n(⚠ Tu donnes à ce service tiers un accès à tes données et à celles de tes client·es).\n\n• Pour synchroniser vers ton ordinateur : installe Syncthing-Fork sur le téléphone et Syncthing sur ton PC, cela synchronisera le dossier sans passer par un cloud.</string>
+    <string name="account_backup_auto_setup_pick_folder">Choisir le dossier</string>
+    <string name="account_backup_auto_setup_cancel">Annuler</string>
+    <!-- Shown if the user still picks a Google Drive folder despite the
+         setup message warning — Drive won't persist SAF write permission
+         so the backup will break after a short while. -->
+    <string name="account_backup_auto_drive_warning_title">"( –   – )ノ) Alerte ! </string>
+    <string name="account_backup_auto_drive_warning_message">La sauvegarde automatique échouera rapidement car Google Drive ne permet pas aux applications de garder l'accès dans la durée.\n\nAstuce : choisis un dossier local du téléphone, puis utilise une app comme FolderSync ou AutoSync pour la pousser vers Drive automatiquement.</string>
+    <string name="account_backup_auto_drive_warning_keep">Garder ce dossier quand même</string>
+    <string name="account_backup_auto_drive_warning_change">Changer de dossier</string>
+    <!-- First-run result dialog after SAF folder pick -->
+    <string name="account_backup_auto_first_run_success_title">✅ Sauvegarde activée</string>
+    <string name="account_backup_auto_first_run_success_message">Première sauvegarde réussie dans « %1$s ». Les prochaines s'exécuteront automatiquement toutes les 24 h.\n\nSi le dossier choisi est synchronisé avec un service en ligne, le fichier peut mettre quelques minutes à apparaître côté web — le temps que ton app fasse sa synchro (souvent au prochain Wi-Fi).\n\nTu peux gérer la sauvegarde depuis Mon compte > Sauvegarde.</string>
+    <string name="account_backup_auto_first_run_error_title">Oups</string>
+    <string name="account_backup_auto_first_run_error_message">Impossible d'écrire dans le dossier choisi : %1$s</string>
+    <string name="account_backup_error_support_cta">Envoyer à l'assistance</string>
+    <string name="account_backup_error_support_close">Fermer</string>
+    <string name="account_backup_error_support_subject">[g8] Erreur sauvegarde</string>
+    <string name="account_backup_error_support_body">Bonjour,\n\nJ'ai rencontré l'erreur suivante lors d'une sauvegarde :\n\n%1$s\n\nMerci pour ton aide !</string>
+    <!-- Mon Compte > Sauvegarde section (when module active) -->
+    <!-- The section body is a short sentence + an inline "Voir les
+         détails" link that opens a modal with the full explanation + the
+         folder name. The link is appended to the main sentence as an
+         underlined violet span; keep the two strings separate so the
+         clickable span can be re-styled independently of the sentence. -->
+    <string name="account_backup_auto_active_text">La sauvegarde automatique de ta base de données est activée.</string>
+    <string name="account_backup_auto_see_details">Voir les détails</string>
+    <string name="account_backup_auto_details_title">Sauvegarde automatique</string>
+    <string name="account_backup_auto_details_body">La sauvegarde a lieu automatiquement toutes les 24 h. Elle inclut tes clients, produits et données de tes documents.\n\nLes PDF générés ne sont pas inclus dans la sauvegarde — ils sont téléchargés dans le dossier « Téléchargements » du téléphone au moment où tu les crées.\n\nLe fichier de sauvegarde est nommé « g8-invoicing-backup.zip ». Il est enregistré dans le dossier « %1$s » de ton téléphone.</string>
+    <!-- Subtitle below the main text. Prefix (✓/⚠) + "il y a X" relative
+         phrasing + absolute date in parens for precision. -->
+    <string name="account_backup_auto_last_run_ok">✓ Dernière sauvegarde : %1$s (%2$s)</string>
+    <string name="account_backup_auto_last_run_stale">⚠ Dernière sauvegarde : %1$s (%2$s)</string>
+    <string name="account_backup_auto_never_run">⏳ Aucune sauvegarde n'a encore été effectuée.</string>
+    <string name="account_backup_auto_error_text">⚠ Erreur lors de la dernière sauvegarde : %1$s</string>
+    <!-- Relative time units for the subtitle. All positional %1$d. -->
+    <string name="account_backup_auto_ago_minutes">il y a %1$d min</string>
+    <string name="account_backup_auto_ago_hours">il y a %1$d h</string>
+    <string name="account_backup_auto_ago_days">il y a %1$d j</string>
+    <string name="account_backup_auto_ago_just_now">à l'instant</string>
+    <string name="account_backup_auto_backup_now">Faire une sauvegarde maintenant</string>
+    <!-- Longer "Restaurer une sauvegarde" variant used in the active-body
+         stack where it sits next to Backup Now / Change Folder and needs to
+         read as a distinct action, not a generic verb. The short
+         `account_backup_restore` label stays for the inactive body. -->
+    <string name="account_backup_auto_restore">Restaurer une sauvegarde</string>
+    <!-- Feedback dialogs after tapping "Faire une sauvegarde maintenant"
+         from Mon compte > Sauvegarde when the module is active. Success
+         reuses the cloud-sync note subtlety: nothing to worry about, the
+         zip is written locally and the cloud provider will sync when it
+         can. -->
+    <string name="account_backup_auto_now_success_title">✅ Sauvegarde effectuée</string>
+    <string name="account_backup_auto_now_success_message">Ta base de données a été sauvegardée dans « %1$s ».</string>
+    <string name="account_backup_auto_change_folder">Changer le dossier</string>
+    <string name="account_backup_auto_disable">Désactiver</string>
+    <string name="account_backup_restore">Restaurer</string>
+    <!-- Common block above every variant of Mon Compte > Sauvegarde:
+         reminds the user where exported PDFs live + offers a SAF picker
+         to redirect future PDF exports to a custom folder. Default lands
+         in the Téléchargements/g8 subfolder via MediaStore RELATIVE_PATH;
+         the display name reads just "Téléchargements" for simplicity
+         when the module uses the system default. -->
+    <string name="account_backup_pdf_folder_sentence">Les PDF que tu exportes sont enregistrés dans le dossier « %1$s » de ton téléphone.</string>
+    <string name="account_backup_pdf_folder_default">Téléchargements</string>
+    <string name="account_backup_pdf_change_folder">Changer le dossier</string>
+    <!-- Row-based Mon Compte > Sauvegarde layout (post-redesign). The
+         section shows a "Dossier" row at the top (clickable, opens the
+         SAF picker for PDFs + manual DB exports), a status line with the
+         last-backup date + colour-coded alert, two side-by-side action
+         buttons, and a premium teaser that navigates to the gStore
+         module when auto-backup isn't active. -->
+    <string name="account_backup_row_folder_label">Dossier</string>
+    <!-- Row subtitle: one line when the same folder covers everything,
+         two labels when the user split PDF + backup folders. -->
+    <string name="account_backup_row_subtitle_unified">PDF exportés et sauvegardes des données</string>
+    <string name="account_backup_row_subtitle_pdf">Exports PDF</string>
+    <string name="account_backup_row_subtitle_backup">Sauvegardes données</string>
+    <!-- Status line, formatted "Dernière sauvegarde : X" where X is the
+         relative age (see account_backup_auto_ago_*) or "jamais". Alert
+         variant swaps to orange when > 30 days or never. -->
+    <string name="account_backup_status_last">Dernière sauvegarde : %1$s</string>
+    <string name="account_backup_status_never">jamais</string>
+    <!-- Side-by-side action buttons (replace the gradient-border CTA). -->
+    <string name="account_backup_cta_save">Sauvegarder</string>
+    <string name="account_backup_cta_save_now">Sauvegarder maintenant</string>
+    <string name="account_backup_cta_restore">Restaurer</string>
+    <!-- Premium teaser — tappable, navigates to gStore (no external link
+         per Play Store policy on subscription acquisition routes). -->
+    <string name="account_backup_premium_teaser">✨ Sauvegarde auto vers dossier ou cloud (Premium)</string>
+    <!-- Premium active state: single-letter badge next to the row.
+         Styled as a filled chip at the call site. -->
+    <string name="account_backup_badge_on">ON</string>
+    <!-- "Unify folders" one-shot modal fired right after the first auto
+         backup succeeds. Lets the user decide whether PDFs should also
+         route to the newly-configured backup folder. -->
+    <string name="account_backup_unify_title">✅ Sauvegarde automatique activée</string>
+    <string name="account_backup_unify_folder">Dossier : %1$s</string>
+    <string name="account_backup_unify_question">Enregistrer aussi les PDF dans ce dossier ? Tout sera au même endroit.</string>
+    <string name="account_backup_unify_yes">Oui</string>
+    <string name="account_backup_unify_no">Non merci</string>
+    <!-- Cold-start error dialog when the last auto backup failed -->
+    <string name="account_backup_auto_error_dialog_title">Problème avec ta sauvegarde auto</string>
+    <string name="account_backup_auto_error_dialog_message">La dernière sauvegarde automatique a échoué : %1$s\n\nVérifie la configuration dans Mon compte > Sauvegarde.</string>
+    <string name="account_backup_auto_error_dialog_confirm">D'accord</string>
+    <!-- Cold-start dialog shown when the module is active and no backup
+         has succeeded in the last 3 days, without an explicit error. Covers
+         the silent-stale case (Doze, no network, battery saver) that the
+         error dialog misses. -->
+    <string name="account_backup_auto_stale_dialog_title">Sauvegarde automatique en retard</string>
+    <string name="account_backup_auto_stale_dialog_message">Ta sauvegarde automatique n'a pas tourné depuis %1$d jours. Vérifie ton dossier et ta connexion dans Mon compte > Sauvegarde.</string>
+    <!-- When active + restore tapped but the expected zip isn't in the folder -->
+    <string name="account_backup_auto_restore_missing">Aucun fichier de sauvegarde trouvé dans le dossier configuré.</string>
     <!-- CII XML export gStore module — same structured data as Factur-X but
          delivered as a raw XML file, for international platforms that don't
          accept the Factur-X PDF/A-3 container yet. Independent of client
@@ -709,10 +859,8 @@
     <!-- Account Screen -->
     <string name="account_share_content">J'utilise l'appli 𝕘𝟠 pour créer mes bons de livraison et factures en un rien de temps ! En plus c'est un logiciel libre et engagé. Tu veux tester ? C'est gratuit et dispo sur le Play Store : https://play.google.com/store/apps/details?id=com.a4a.g8invoicing ou sur F-Droid : https://f-droid.org/fr/packages/com.a4a.g8invoicing/</string>
     <string name="account_bat_love">𝕠𝕟𝕖 𝕝𝕠𝕧𝕖</string>
-    <string name="account_auth_title">Tu es membre premium ? Connecte-toi ci-dessous :</string>
-    <string name="account_auth_subtitle">Reçois un lien de connexion par email.</string>
     <string name="account_auth_email_label">Email</string>
-    <string name="account_auth_send_link">Recevoir mon lien de connexion</string>
+    <string name="account_auth_send_link">Valider</string>
     <string name="account_auth_link_sent">✅ Un email avec le lien de connexion t'a été envoyé. Si tu ne le reçois pas, vérifie dans tes spams, et n'hésite pas à nous écrire à </string>
     <string name="account_auth_error">Impossible d'envoyer le lien pour le moment. Tu peux réessayer dans quelques minutes, et n'hésite pas à nous écrire à </string>
     <string name="account_auth_link_expired">⏰ Ce lien a expiré ou a déjà été utilisé. Tu peux demander un nouveau lien. Si le problème persiste, écris-nous à </string>
@@ -732,7 +880,7 @@
     <string name="account_website_label">the-gate.fr</string>
     <string name="account_website_url">https://the-gate.fr</string>
     <string name="account_my_companies">Mes entreprises</string>
-    <string name="account_add_company">+ Ajouter une entreprise</string>
+    <string name="account_add_company">Ajouter une entreprise</string>
     <string name="account_manage_companies">Gérer mes entreprises</string>
     <string name="account_manage_company">Gérer mon entreprise</string>
     <!-- Client type chip picker (top of client add/edit form). Drives the
@@ -753,6 +901,140 @@
     <string name="account_delete_success_message">Ton compte a bien été supprimé. Tes factures et données enregistrées localement sur cet appareil sont conservées.</string>
 
     <!-- About Screen -->
+    <!-- iOS-style Info screen (post-refactor). The root page shows a
+         header block + grouped rows; each row routes to its own
+         sub-page. Strings reused from the legacy CollapsibleSection
+         layout where possible; new strings below. -->
+    <string name="info_header_description">Retrouve ici les contacts, les infos légales et la version de l'application.</string>
+    <string name="info_news_open_forum">Ouvrir le forum</string>
+    <!-- Nouveautés: hardcoded release notes for the last 3 versions,
+         surfaced on the Info > Nouveautés page. Mirrors (shortened)
+         the fastlane changelog entries 68/67/66 kept for Play Store. -->
+    <!-- Release notes: title + lead sentence + bullet list joined by
+         " • " (bullet char separator), split on render to produce a
+         compact bullet list. Covers v1.8 (Rosa canina) to v2.3. -->
+    <string name="info_news_v25_title">Version 2.5</string>
+    <string name="info_news_v25_date">7 déc. 2026</string>
+    <string name="info_news_v25_bullets">Nouveau module « Sauvegarde automatique » : tes données zippées et copiées toutes les 24 h dans un dossier au choix • Choix du dossier d'enregistrement pour les PDF • Refonte des sections Infos et Mon compte</string>
+
+    <string name="info_news_v24_title">Version 2.4</string>
+    <string name="info_news_v24_date">5 nov. 2026</string>
+    <string name="info_news_v24_bullets">Correction d'un bug sur les produits apparu en v1.7.</string>
+
+    <string name="info_news_v23_title">Version 2.3</string>
+    <string name="info_news_v23_date">30 oct. 2026</string>
+    <string name="info_news_v23_bullets">Marque une facture « Payée » ou « Envoyée » tout en la verrouillant.</string>
+
+    <string name="info_news_v22_title">Version 2.2</string>
+    <string name="info_news_v22_date">28 oct. 2026</string>
+    <string name="info_news_v22_bullets">Tableau de bord : ventes par mois, produits les plus vendus, courbe 12 mois, relevé par client exportable en PDF/CSV • Bons de commande, convertibles en facture ou en bon de livraison</string>
+
+    <string name="info_news_v21_title">Version 2.1</string>
+    <string name="info_news_v21_date">11 oct. 2026</string>
+    <string name="info_news_v21_bullets">Filtrer les factures par statut • Catégories de produits</string>
+
+    <string name="info_news_v20_title">Version 2.0 — Cestrum nocturnum</string>
+    <string name="info_news_v20_date">4 oct. 2026</string>
+    <string name="info_news_v20_bullets">Un mode sombre pour les yeux fatigués</string>
+
+    <string name="info_news_v19_title">Version 1.9 — Tilia cordata</string>
+    <string name="info_news_v19_date">9 sept. 2026</string>
+    <string name="info_news_v19_bullets">Verrouillage des factures • Marquer les BLs et devis avec un statut • Coordonnées bancaires (IBAN/BIC), modes et termes de paiement • Mention franchise TVA • Multi-entreprise : menu dédié, numérotation par entreprise • Bouton de restauration de la base de données • Export Factur-X / ZUGFeRD et CII XML • Polices personnalisables</string>
+
+    <string name="info_news_v18_title">Version 1.8 — Rosa canina</string>
+    <string name="info_news_v18_date">6 août 2026</string>
+    <string name="info_news_v18_bullets">Sélecteurs clients/produits avec recherche, récents, tri alphabétique • Documents groupés par mois, jours avant échéance • Code ISO de la devise sur les PDF • Nouveaux champs : pays, TVA exonérée, ventes intra-UE, type de produit • Depuis une facture, applique tes modifs à la fiche produit/client • Design remis en beauté • Nom de fichier PDF plus détaillé • Devis (5 gratuits, convertibles en facture)</string>
+    <string name="info_news_more_intro_lead">Consulte les nouveautés de chaque version ainsi que les actualités du produit sur </string>
+    <string name="info_news_more_intro_link">le forum de g8</string>
+    <string name="info_news_more_intro_tail">.</string>
+    <string name="info_version_row_label">Version</string>
+    <!-- Extra fields surfaced on the Info > Version page. -->
+    <string name="info_version_row_platform">Plateforme</string>
+    <string name="info_version_row_updates">Mises à jour</string>
+    <string name="info_version_updates_body">Nouvelles versions publiées régulièrement sur le Play Store. Pense à garder tes mises à jour automatiques activées pour profiter des dernières améliorations.</string>
+
+    <!-- Mon compte iOS-style root + sub-pages -->
+    <string name="account_header_description">Gère les paramètres de ton compte ainsi que tes préférences.</string>
+    <string name="account_row_premium">Premium</string>
+    <string name="account_premium_activated">Activé</string>
+    <string name="account_premium_deactivated">Découvrir</string>
+    <string name="account_section_backup">Sauvegarde</string>
+    <string name="account_row_backup_pdf">Dossier d'export des PDF</string>
+    <string name="account_row_backup_data">Sauvegarde des données</string>
+    <string name="account_row_backup_restore">Restaurer une sauvegarde</string>
+    <string name="account_row_add_company">Ajouter une entreprise</string>
+    <string name="account_section_preferences">Préférences</string>
+    <string name="account_row_currency">Devise</string>
+    <string name="account_row_language">Langue</string>
+    <string name="account_section_appearance">Apparence</string>
+    <string name="account_row_dark_mode">Mode sombre</string>
+
+    <!-- Premium sub-pages -->
+    <string name="account_premium_header_description">Retrouve ici les informations sur les options premium.</string>
+    <string name="account_premium_row_benefits">Avantages</string>
+    <string name="account_premium_row_connect">Connexion</string>
+    <string name="account_premium_row_manage">Gérer mon abonnement</string>
+    <string name="account_premium_connect_page_title">Connexion premium</string>
+    <string name="account_premium_benefits_intro">Avec l'abonnement premium :</string>
+    <string name="account_premium_benefit_quotes">Devis illimités</string>
+    <string name="account_premium_benefit_orders">Bons de commande illimités</string>
+    <string name="account_premium_benefit_conversions">Conversion et regroupement : Devis → Facture, BC → BL, BC -> Facture</string>
+    <string name="account_premium_benefit_facturx">Export Factur-X et CII XML (formats socle de facturation électronique)</string>
+    <string name="account_premium_benefit_lockable">Marquer les BLs et devis</string>
+    <string name="account_premium_benefit_fonts">Polices premium</string>
+    <string name="account_premium_benefit_more">Et plus encore…</string>
+    <string name="account_premium_benefits_outro">Tu peux t'abonner sur le site internet.</string>
+    <string name="account_premium_connect_intro">Tu es membre premium ? Connecte-toi ci-dessous pour activer les fonctionnalités premium sur cet appareil.</string>
+    <string name="account_premium_manage_row_modify">Modifier mon abonnement</string>
+    <string name="account_premium_manage_row_info">Information sur l'abonnement</string>
+    <string name="account_premium_manage_row_logout">Me déconnecter</string>
+    <string name="account_premium_info_email_label">Adresse email</string>
+    <string name="account_premium_info_renewal_label">Prochain renouvellement</string>
+    <string name="account_premium_info_plan_label">Plan</string>
+
+    <!-- Backup sub-pages -->
+    <string name="account_backup_pdf_header_body">Les PDF que tu exportes depuis tes documents seront enregistrés dans ce dossier. </string>
+    <string name="account_backup_pdf_folder_row">Dossier d'export</string>
+    <string name="account_backup_pdf_setup_title">Dossier des PDF</string>
+    <string name="account_backup_pdf_setup_message">Stockage local, carte SD, drive (Nextcloud ou autre) : tout emplacement accessible par Android est accepté.\n\n⚠ Si tu choisis un dossier synchronisé avec un service en ligne, tu lui donnes accès à tes données et à celles de tes client·es.</string>
+    <string name="account_backup_pdf_setup_pick_folder">Choisir le dossier</string>
+    <string name="account_backup_data_inactive_body">Crée une copie de tes données (client·es, produits, documents) dans le dossier de ton choix. Penses-y régulièrement ou active la sauvegarde automatique.</string>
+    <string name="account_backup_data_last_label">Dernière sauvegarde</string>
+    <string name="account_backup_data_last_never">jamais</string>
+    <string name="account_backup_data_cta">Sauvegarder</string>
+    <!-- Split for inline clickable span: lead → gstore-link → tail. -->
+    <string name="account_backup_data_hint_lead">Tu peux activer la sauvegarde automatique vers un dossier de ton téléphone ou sur le cloud </string>
+    <string name="account_backup_data_hint_gstore">en activant le module dans le gStore</string>
+    <string name="account_backup_data_hint_tail">.</string>
+    <!-- Backup nudge modal, shown once after a few documents created
+         (invoices/BLs/products/clients > 3) when auto-backup isn't
+         active. Promotes the free auto-backup module instead of the
+         legacy "download your DB" dialog. -->
+    <string name="backup_nudge_title">Sauvegarde tes données</string>
+    <string name="backup_nudge_body_1">Tes données (clients, produits, documents) sont stockées dans l'application, uniquement sur ce téléphone.</string>
+    <string name="backup_nudge_body_2">Tu peux activer leur sauvegarde automatique dans un dossier de ton choix. Si l'emplacement de ton drive apparaît dans la liste, tu peux le choisir afin de sauvegarder tes données dans le cloud, et pouvoir les restaurer sur un nouveau téléphone.</string>
+    <string name="backup_nudge_pick_folder">Choisir un dossier</string>
+    <string name="backup_nudge_later">Plus tard</string>
+    <string name="account_backup_data_active_body">Tes données sont sauvegardées automatiquement toutes les 24 h dans le dossier que tu as choisi.</string>
+    <string name="account_backup_data_folder_row">Dossier</string>
+    <string name="account_backup_data_save_now">Sauvegarder maintenant</string>
+    <string name="account_backup_data_pick_folder_placeholder">Choisir</string>
+    <string name="account_backup_data_activate_auto">Activer la sauvegarde automatique</string>
+    <string name="account_backup_data_auto_row">Sauvegarde automatique</string>
+    <string name="account_backup_data_discover">Découvrir</string>
+    <!-- Value shown on the "Sauvegarde automatique" row when the module is
+         already on (active-state mirror of "Découvrir"). Tapping the row
+         opens the disable-confirm dialog below. -->
+    <string name="account_backup_data_activated">Activée</string>
+    <string name="account_backup_data_disable_confirm_title">Désactiver la sauvegarde automatique ?</string>
+    <string name="account_backup_data_disable_confirm_body">Tes données ne seront plus sauvegardées automatiquement toutes les 24 h. Ton dossier reste configuré : tu pourras toujours faire une sauvegarde manuelle avec le bouton « Sauvegarder maintenant ».</string>
+    <string name="account_backup_data_disable_confirm_yes">Désactiver</string>
+    <string name="account_backup_now_confirm_title">Sauvegarder maintenant</string>
+    <string name="account_backup_now_confirm_body">Cette sauvegarde va écraser la précédente dans ton dossier. Continuer ?</string>
+    <string name="account_backup_now_confirm_yes">Sauvegarder</string>
+    <!-- gStore page intro block -->
+    <string name="gstore_intro_title">𝕘Store</string>
+    <string name="gstore_intro_body">Un petit magasin de modules à activer selon tes besoins. Certains sont gratuits, d'autres sont réservés aux membres premium.</string>
     <string name="about">𝕘𝟠 est une application pratique et engagée :\n• Fonctionne hors-ligne \n• Ni pub ni traceur \n• Logiciel libre, open-source\n• Conçue pour les producteur·ices bio\n• Souhaite financer des projets de protection de la faune sauvage, en particulier des chiroptères.</string>
     <string name="about_title_about">À propos</string>
     <string name="about_title_website">Site internet</string>
@@ -764,12 +1046,12 @@
     <string name="about_community_text">Consulte les nouveautés de chaque version ainsi que les actualités du produit sur le</string>
     <string name="about_community_cta">forum de g8.</string>
     <string name="about_community_link">https://forum.the-gate.fr/</string>
-    <string name="about_title_assistance">Assistance</string>
-    <string name="about_assistance_intro">Tu peux nous écrire à tout moment pour signaler un bug, proposer une fonctionnalité ou demander de l'aide.</string>
-    <string name="about_assistance_more_lead">Tu peux également consulter la </string>
+    <string name="about_title_assistance">Assistance / contact</string>
+    <string name="about_assistance_intro">Tu peux nous écrire à tout moment pour demander de l'aide, proposer une fonctionnalité, signaler un bug...</string>
+    <string name="about_assistance_more_lead">Tu peux également écrire dans la </string>
     <string name="about_assistance_forum_link_text">rubrique « Aide » du forum</string>
     <string name="about_assistance_forum_link">https://forum.the-gate.fr/c/aide/7</string>
-    <string name="about_assistance_more_middle">, parcourir les </string>
+    <string name="about_assistance_more_middle"> et parcourir les </string>
     <string name="about_assistance_tutorials_link_text">tutoriels et conseils</string>
     <string name="about_assistance_tutorials_link">https://the-gate.fr/conseils-et-tutos</string>
     <string name="about_assistance_more_tail"> sur le site.</string>
@@ -824,10 +1106,13 @@
 
     <!-- Delivery Note List Advice -->
     <string name="delivery_note_advice_convert">J'ai appris ce move au hip-hop, super stylé je sais. Je dois encore le bosser j'suis pas hyper rapide, à mon avis mon patagium freine la vague. Bref je voulais te dire \n\n …   </string>
-    <string name="delivery_note_empty_cta">Clique sur «Créer» pour créer ton premier bon de livraison</string>
-    <string name="sales_order_empty_cta">Clique sur «Créer» pour créer ton premier bon de commande</string>
-    <string name="quote_empty_cta">Clique sur «Créer» pour créer ton premier devis</string>
-    <string name="credit_note_empty_cta">Clique sur «Créer» pour créer ton premier avoir</string>
+    <string name="delivery_note_empty_cta">Créer mon premier bon de livraison</string>
+    <string name="sales_order_empty_cta">Créer mon premier bon de commande</string>
+    <string name="quote_empty_cta">Créer mon premier devis</string>
+    <string name="credit_note_empty_cta">Créer mon premier avoir</string>
+    <string name="invoice_empty_cta">Créer ma première facture</string>
+    <string name="product_empty_cta">Créer mon premier produit</string>
+    <string name="client_empty_cta">Ajouter mon premier client</string>
     <string name="delivery_note_advice_convert1">que si tu veux convertir un ou plusieurs bons de livraison en une facture, tu peux les sélectionner dans la liste en faisant un clic long (ou en cliquant sur le ○) \n\n …   </string>
     <string name="delivery_note_advice_convert2">et cliquer sur «Facturer». Elle apparaîtra dans l'onglet «Factures» en haut de liste avec le numéro incrémenté par rapport à la facture précédente. \n\n 𝕡𝕣𝕒𝕚𝕤𝕖 𝕞𝕖 </string>
 
@@ -860,7 +1145,7 @@
     <string name="export_done">Export terminé</string>
     <string name="export_error">Échec de l&apos;export.</string>
     <string name="export_permission_denied">L&apos;accès au stockage est nécessaire pour enregistrer le PDF. Tu peux autoriser l&apos;accès dans les paramètres de l&apos;application.</string>
-    <string name="export_done_file_location">Enregistré dans l&apos;appareil (Téléchargements/g8) </string>
+    <string name="export_done_file_location">Enregistré dans %1$s</string>
     <string name="export_clickable_text">• ֊ •</string>
     <string name="export_info_popup">• Le fichier peut parfois mettre un peu de temps à apparaître dans le dossier de téléchargements (rafraîchir peut aider).\n\n• Si le fichier n&apos;apparaît pas, il est possible qu&apos;il soit dans un sous-dossier du dossier de téléchargement (surtout si tu passes par une app de fichiers type Samsung)\n\n• Tu peux également retrouver le fichier en faisant une recherche à partir du nom de fichier.</string>
     <string name="export_info_popup_validate">ok</string>
@@ -874,6 +1159,7 @@
     <string name="export_email_subject_delivery_note">bon de livraison</string>
     <string name="export_email_subject_credit_note">avoir</string>
     <string name="export_email_subject_quote">devis</string>
+    <string name="export_email_subject_sales_order">bon de commande</string>
     <string name="alert_dialog_error">𝕠𝕙 𝕟𝕠
  ((˃ᯅ˂)ノ) 
 
@@ -1150,6 +1436,11 @@ Une erreur s'est produite :
     <string name="whats_new_23_lock_decoupled_description">Le verrouillage des factures est désormais décorrélé du statut. Une facture peut rester « Payée » ou « Envoyée » tout en étant verrouillée. L'action se fait via le bouton « Verrouiller » dans la barre de sélection.</string>
     <string name="whats_new_23_lock_migration_title">Tes factures verrouillées</string>
     <string name="whats_new_23_lock_migration_description">Elles ont été automatiquement basculées sur le statut « Envoyée » tout en restant verrouillées. Tu peux les marquer « Payée » grâce au bouton habituel « Marquer ».</string>
+    <!-- Dedicated product-delete regression dialog (2.4). Shown once to
+         every upgrader at cold start, independent of the What's New flow. -->
+    <string name="whats_new_24_product_delete_fix_title">Bug important corrigé</string>
+    <string name="whats_new_24_product_delete_fix_description">Une correction vient d'être faite suite à un bug impactant : lors de la suppression d'un produit dans la catégorie « Produits », les lignes correspondant à ce produit étaient supprimées dans les documents. Les documents PDF déjà générés n'étaient pas touchés (uniquement l'aperçu).\n\nCette régression était apparue dans la version 1.7 (juillet 2026). Si tu as pu être impacté.e, écris à contact@the-gate.fr pour obtenir de l'aide.\n\nDésolé pour ce souci, et merci au maraîcher qui l'a signalé ce jour ♡</string>
+    <string name="product_delete_fix_contact_cta">Contacter l'assistance</string>
 
     <!-- gStore: Marquer les BLs -->
     <string name="gstore_module_delivery_note_tagging_title">Marquer les BLs</string>
