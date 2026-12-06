@@ -184,6 +184,21 @@
     <string name="document_list_overdue_day">En retard de %1$d j</string>
     <string name="document_list_overdue_days">En retard de %1$d j</string>
 
+    <!-- Document list month-group headers (uppercase). Composed with the
+         year at the call site: "MARS 2026". -->
+    <string name="month_jan_upper">JANVIER</string>
+    <string name="month_feb_upper">FÉVRIER</string>
+    <string name="month_mar_upper">MARS</string>
+    <string name="month_apr_upper">AVRIL</string>
+    <string name="month_may_upper">MAI</string>
+    <string name="month_jun_upper">JUIN</string>
+    <string name="month_jul_upper">JUILLET</string>
+    <string name="month_aug_upper">AOÛT</string>
+    <string name="month_sep_upper">SEPTEMBRE</string>
+    <string name="month_oct_upper">OCTOBRE</string>
+    <string name="month_nov_upper">NOVEMBRE</string>
+    <string name="month_dec_upper">DÉCEMBRE</string>
+
     <!-- Product Form Strings -->
     <string name="product_name">Nom</string>
     <string name="product_name_input">Betteraves</string>
