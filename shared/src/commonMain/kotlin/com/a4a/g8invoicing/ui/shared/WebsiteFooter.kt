@@ -15,6 +15,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.a4a.g8invoicing.ui.theme.AppColors
 import com.a4a.g8invoicing.ui.theme.textSecondary
@@ -24,6 +25,8 @@ fun WebsiteFooter(
     prefix: String,
     linkLabel: String,
     onClickLink: () -> Unit,
+    textAlign: TextAlign = TextAlign.Center,
+    horizontalPadding: Dp = 24.dp,
 ) {
     // Capture theme colours in locals because buildAnnotatedString's lambda
     // is not @Composable — AppColors' getter can only be read from a
@@ -36,17 +39,22 @@ fun WebsiteFooter(
             append(linkLabel)
         }
     }
+    val boxAlignment = when (textAlign) {
+        TextAlign.Start -> Alignment.CenterStart
+        TextAlign.End -> Alignment.CenterEnd
+        else -> Alignment.Center
+    }
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp),
-        contentAlignment = Alignment.Center,
+            .padding(horizontal = horizontalPadding),
+        contentAlignment = boxAlignment,
     ) {
         Text(
             modifier = Modifier.clickable { onClickLink() },
             text = annotated,
             style = MaterialTheme.typography.textSecondary,
-            textAlign = TextAlign.Center,
+            textAlign = textAlign,
         )
     }
 }

@@ -24,5 +24,22 @@ enum class Screen {
     GStore,
     Settings,
     About,
+    // Info sub-pages reached from the iOS-style Info root. Separate
+    // routes (one per sub-page) so each has its own back stack entry.
+    InfoAssistance,
+    InfoAbout,
+    InfoNews,
+    InfoVersion,
+    InfoLegal,
+    InfoLicenses,
+    // Mon compte iOS-style sub-pages.
+    AccountPremium,
+    AccountPremiumBenefits,
+    AccountPremiumManage,
+    AccountPremiumInfo,
+    AccountBackupPdf,
+    AccountBackupData,
+    AccountCurrency,
+    AccountLanguage,
     Dashboard
 }

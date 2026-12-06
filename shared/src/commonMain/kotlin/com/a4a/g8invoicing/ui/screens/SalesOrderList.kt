@@ -194,7 +194,10 @@ fun SalesOrderList(
                 }
 
                 if (documentsUiState.salesOrderStates.isEmpty() && showEmptyState) {
-                    EmptyListMascot(stringResource(Res.string.sales_order_empty_cta))
+                    EmptyListMascot(
+                        buttonLabel = stringResource(Res.string.sales_order_empty_cta),
+                        onCreate = onClickNew,
+                    )
                 } else if (documentsUiState.salesOrderStates.isNotEmpty()) {
                     Column {
                         DocumentListContent(

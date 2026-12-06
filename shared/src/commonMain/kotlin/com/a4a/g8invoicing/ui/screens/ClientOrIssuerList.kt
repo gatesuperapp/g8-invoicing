@@ -18,6 +18,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.navigation.NavController
 import com.a4a.g8invoicing.shared.resources.Res
 import com.a4a.g8invoicing.shared.resources.appbar_client_list
+import com.a4a.g8invoicing.shared.resources.client_empty_cta
 import com.a4a.g8invoicing.ui.navigation.Category
 import com.a4a.g8invoicing.ui.navigation.TopBar
 import com.a4a.g8invoicing.ui.screens.shared.ScaffoldWithDimmedOverlay
@@ -139,21 +140,28 @@ fun ClientOrIssuerList(
                 }
                 // No need to have pull to refresh because it's a flow,
                 // thus the list is updated when anything changes in db
-                ClientOrIssuerListContent(
-                    clientsOrIssuers = filteredClients,
-                    onItemClick = onClickListItem,
-                    addToSelectedList = {
-                        selectedItems.add(it)
-                        selectedMode.value = true
-                    },
-                    removeFromSelectedList = {
-                        selectedItems.remove(it)
-                        if (selectedItems.isEmpty()) {
-                            selectedMode.value = false
-                        }
-                    },
-                    keyToResetCheckboxes = keyToResetCheckboxes.value
-                )
+                if (uiState.clientsOrIssuerList.isEmpty() && searchQuery.text.isEmpty()) {
+                    EmptyListMascot(
+                        buttonLabel = stringResource(Res.string.client_empty_cta),
+                        onCreate = onClickNew,
+                    )
+                } else {
+                    ClientOrIssuerListContent(
+                        clientsOrIssuers = filteredClients,
+                        onItemClick = onClickListItem,
+                        addToSelectedList = {
+                            selectedItems.add(it)
+                            selectedMode.value = true
+                        },
+                        removeFromSelectedList = {
+                            selectedItems.remove(it)
+                            if (selectedItems.isEmpty()) {
+                                selectedMode.value = false
+                            }
+                        },
+                        keyToResetCheckboxes = keyToResetCheckboxes.value
+                    )
+                }
             }
         }
 

@@ -29,7 +29,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import com.a4a.g8invoicing.pdf.PdfFolderController
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -180,7 +182,16 @@ actual fun ExportPdfPlatform(
     val strDone = stringResource(Res.string.export_done)
     val strError = stringResource(Res.string.export_error)
     val strPermissionDenied = stringResource(Res.string.export_permission_denied)
-    val strFileLocation = stringResource(Res.string.export_done_file_location)
+    // The PDF destination reflects the current PdfFolderController state
+    // (default "Téléchargements/g8" or the user-picked SAF folder).
+    val pdfFolderController: PdfFolderController = org.koin.compose.koinInject()
+    val pdfFolderState by pdfFolderController.state.collectAsState()
+    val pdfFolderDisplay = if (pdfFolderState.isCustom) {
+        pdfFolderState.displayName
+    } else {
+        "Téléchargements/g8"
+    }
+    val strFileLocation = stringResource(Res.string.export_done_file_location, pdfFolderDisplay)
     val strClickableText = stringResource(Res.string.export_clickable_text)
     val strInfoPopup = stringResource(Res.string.export_info_popup)
     val strInfoPopupValidate = stringResource(Res.string.export_info_popup_validate)

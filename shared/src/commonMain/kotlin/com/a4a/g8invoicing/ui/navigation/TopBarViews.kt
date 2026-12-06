@@ -21,13 +21,19 @@ fun TopBarActionView(
 ) {
     appBarAction?.let {
         if (appBarAction.icon != null) {
+            val perActionSize = appBarAction.iconSizeDp.dp
+            // Per-action override wins when it diverges from the global
+            // default (24dp) — settings-page "ⓘ" / reopen-intro action
+            // wants a smaller, discreet glyph than the main bar actions.
+            val renderedSize = if (appBarAction.iconSizeDp != 24) perActionSize else iconSize
+            val tint = appBarAction.iconColor ?: MaterialTheme.colorScheme.onBackground
             IconButton(
-                onClick = appBarAction.onClick
+                onClick = appBarAction.onClick,
             ) {
                 Icon(
                     appBarAction.icon,
-                    modifier = Modifier.size(iconSize),
-                    tint = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.size(renderedSize),
+                    tint = tint,
                     contentDescription = appBarAction.description
                 )
             }

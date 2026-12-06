@@ -277,6 +277,17 @@ class ActivatedModulesRepository(
         // under the product name in the list.
         const val MODULE_PRODUCT_CATEGORIES = "product_categories"
 
+        // Recurring database backup to a user-chosen folder (Nextcloud,
+        // local, SD card, Syncthing — any DocumentsProvider exposed via
+        // SAF). Free module. Activation opens the SAF tree picker, runs
+        // one backup immediately, then WorkManager rolls a periodic
+        // (24h) job that overwrites `g8-invoicing-backup.zip` inside the
+        // chosen folder. The activation toggle is driven by the backup
+        // controller (not the plain ActivatedModulesRepository.toggle),
+        // because the module is only "active" once a valid folder URI
+        // has been persisted.
+        const val MODULE_BACKUP_RECURRING = "backup_recurring"
+
         // Modules available to everyone regardless of subscription status. The UI hides
         // the PREMIUM pill and the ViewModel's premium check skips these. Kept as a Set
         // so adding a future free module is one string.
@@ -286,6 +297,7 @@ class ActivatedModulesRepository(
             MODULE_WATERMARK_REMOVAL,
             MODULE_MULTI_ENTREPRISE,
             MODULE_FONT,
+            MODULE_BACKUP_RECURRING,
         )
 
         // Modules seeded into the activated set the first time the app boots after this

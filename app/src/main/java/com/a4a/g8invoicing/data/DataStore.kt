@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.map
 val Context.dataStore by preferencesDataStore("settings")
 
 // Version actuelle de l'app (à mettre à jour à chaque release)
-const val CURRENT_APP_VERSION = "2.4"
+const val CURRENT_APP_VERSION = "2.5"
 
 object PrefKeys {
     val HAS_SEEN_POPUP = booleanPreferencesKey("has_seen_popup")
@@ -244,11 +244,15 @@ suspend fun shouldShowBackupPopupNow(
     deliveryNoteQueries: DeliveryNoteQueries,
     productQueries: ProductQueries,
     clientOrIssuerQueries: ClientOrIssuerQueries,
+    isAutoBackupActive: Boolean,
 ): Boolean {
+    // Auto-backup already covers them — no need to nudge toward a manual
+    // export / module activation.
+    if (isAutoBackupActive) return false
     val hasSeen = context.dataStore.data.first()[PrefKeys.HAS_SEEN_POPUP] ?: false
     if (hasSeen) return false
-    return invoiceQueries.countAll().executeAsOne() > 3 ||
-        deliveryNoteQueries.countAll().executeAsOne() > 3 ||
-        productQueries.countAll().executeAsOne() > 3 ||
-        clientOrIssuerQueries.countAll().executeAsOne() > 3
+    return invoiceQueries.countAll().executeAsOne() > 2 ||
+        deliveryNoteQueries.countAll().executeAsOne() > 2 ||
+        productQueries.countAll().executeAsOne() > 2 ||
+        clientOrIssuerQueries.countAll().executeAsOne() > 2
 }

@@ -225,7 +225,10 @@ fun QuoteList(
                 }
 
                 if (documentsUiState.quoteStates.isEmpty() && showEmptyState) {
-                    EmptyListMascot(stringResource(Res.string.quote_empty_cta))
+                    EmptyListMascot(
+                        buttonLabel = stringResource(Res.string.quote_empty_cta),
+                        onCreate = onClickNew,
+                    )
                 } else if (documentsUiState.quoteStates.isNotEmpty()) {
                     Column {
                         // No need to have pull to refresh because it's a flow,

@@ -4,9 +4,11 @@ import android.app.Application
 import androidx.annotation.StringRes
 import com.a4a.g8invoicing.data.RestoreManager
 import com.a4a.g8invoicing.di.appModule
+import com.a4a.g8invoicing.pdf.PdfFolderRepository
 import com.a4a.g8invoicing.ui.shared.AndroidPdfContext
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
+import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
 
 class G8Invoicing : Application() {
@@ -48,6 +50,13 @@ class G8Invoicing : Application() {
         // crashed on first click. Application context is safe to hold here —
         // no activity leak, lives as long as the process.
         AndroidPdfContext.context = applicationContext
+
+        // Wire the custom-PDF-folder provider to the Koin-injected
+        // PdfFolderRepository. PdfFileManager can't take a Koin dep via
+        // its no-arg actual constructor, so we route through this
+        // thunk — null return means "no custom folder, use MediaStore".
+        val pdfFolderRepo: PdfFolderRepository = GlobalContext.get().get()
+        AndroidPdfContext.customPdfFolderUriProvider = { pdfFolderRepo.getFolderUri() }
     }
 }
 

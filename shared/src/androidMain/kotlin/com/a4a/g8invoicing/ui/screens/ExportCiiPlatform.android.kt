@@ -107,7 +107,10 @@ actual fun ExportCiiPlatform(
     val strOngoing = stringResource(Res.string.export_ongoing)
     val strDone = stringResource(Res.string.export_done)
     val strError = stringResource(Res.string.export_error)
-    val strFileLocation = stringResource(Res.string.export_done_file_location)
+    // CII XML exports still route to Downloads/g8 unconditionally (the
+    // custom PDF folder only covers PDFs). Pass the fixed label here so
+    // the shared export_done_file_location template renders correctly.
+    val strFileLocation = stringResource(Res.string.export_done_file_location, "Téléchargements/g8")
     val strClickableText = stringResource(Res.string.export_clickable_text)
     val strInfoPopup = stringResource(Res.string.export_info_popup)
     val strInfoPopupValidate = stringResource(Res.string.export_info_popup_validate)

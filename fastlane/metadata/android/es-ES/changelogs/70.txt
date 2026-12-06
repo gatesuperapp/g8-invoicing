@@ -1,0 +1,1 @@
+Nuevo módulo gratuito «Copia de seguridad automática»: tus datos (clientes, productos, documentos) se comprimen en ZIP y se copian cada 24 h en la carpeta que elijas — almacenamiento local, tarjeta SD, Nextcloud, Syncthing… Para activar en Mi cuenta > Copia de seguridad.

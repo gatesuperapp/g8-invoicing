@@ -95,6 +95,11 @@ fun TopBar(
     navController: NavController,
     isCancelCtaDisplayed: Boolean,
     onClickBackArrow: () -> Unit,
+    // Set to true from a settings sub-page scaffold to bypass the
+    // noBackArrowScreens heuristic — guarantees the back arrow stays
+    // visible even when the current route is "GStore" or anything else
+    // that's normally treated as a main/drawer destination.
+    forceBackArrow: Boolean = false,
     // Optional inline search. When [searchEnabled] is true, a magnifier icon
     // appears on the right of the app bar; tapping it swaps the title slot for
     // a TextField (same expand-horizontally + fade pattern as
@@ -559,8 +564,9 @@ fun TopBar(
                 )
             } else
                 BackArrow(
-                    navController,
-                    onClickBackArrow
+                    navController = navController,
+                    onClickBackArrow = onClickBackArrow,
+                    forceVisible = forceBackArrow,
                 )
         }
     )
@@ -572,9 +578,16 @@ fun TopBar(
 private fun BackArrow(
     navController: NavController,
     onClickBackArrow: () -> Unit,
+    forceVisible: Boolean = false,
 ) {
     val currentRoute = navController.currentDestination?.route
     // Main screens that should not display a back arrow
+    // GStore / About / Account are intentionally omitted so the back
+    // arrow shows up when they're reached laterally from a sub-page
+    // (e.g. Export données → gStore). Reached via the drawer, the
+    // previous backstack entry is popped via navigateAndReplaceStart-
+    // Destination so previousBackStackEntry is null and the arrow stays
+    // hidden on the natural drawer-landing case.
     val noBackArrowScreens = listOf(
         Screen.InvoiceList.name,
         Screen.DeliveryNoteList.name,
@@ -584,20 +597,19 @@ private fun BackArrow(
         Screen.ProductList.name,
         Screen.ClientOrIssuerList.name,
         Screen.Dashboard.name,
-        Screen.About.name,
-        Screen.Account.name,
-        Screen.GStore.name
     )
 
-    // Show back arrow if:
-    // - Current screen is ProductTaxRates / ProductCategories, OR
-    // - There's a previous screen AND current screen is NOT a main list screen
-    val showBackButton =
+    // "Main" routes get no back arrow only when they're themselves the exact
+    // current route (or the same route with query params like "Account?..." );
+    // sub-pages that coincidentally share a prefix (e.g. "AccountPremium")
+    // must still show their back button.
+    val isMainRoute = currentRoute != null && noBackArrowScreens.any { base ->
+        currentRoute == base || currentRoute.startsWith("$base?")
+    }
+    val showBackButton = forceVisible ||
         currentRoute == Screen.ProductTaxRates.name ||
         currentRoute == Screen.ProductCategories.name ||
-        (navController.previousBackStackEntry != null &&
-         currentRoute != null &&
-         noBackArrowScreens.none { currentRoute.startsWith(it) })
+        (navController.previousBackStackEntry != null && !isMainRoute)
 
     if (showBackButton) {
         IconButton(onClick = onClickBackArrow) {

@@ -28,6 +28,7 @@ import java.io.BufferedInputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.OutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import com.a4a.g8invoicing.shared.resources.Res
@@ -136,11 +137,27 @@ fun DatabaseEmailDialog(context: Context, onDismiss: () -> Unit, file: File) {
  *   logos/<file>             (only when filesDir/logos/ is non-empty)
  */
 fun exportDatabaseToDownloads(context: Context, driver: SqlDriver): File {
-    val logosDir = File(context.filesDir, "logos")
-
     val downloadsDir =
         Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
     if (!downloadsDir.exists()) downloadsDir.mkdirs()
+    val exportFile = File(downloadsDir, "g8_invoicing_${System.currentTimeMillis()}.zip")
+    FileOutputStream(exportFile).buffered().use { out ->
+        writeBackupZipTo(context, driver, out)
+    }
+    return exportFile
+}
+
+/**
+ * Writes a full-backup zip (VACUUM INTO snapshot of the DB + the logos/
+ * directory) to [output]. Caller owns opening/closing [output] — this
+ * function wraps it in a ZipOutputStream but relies on the caller's
+ * `use { }` block for the underlying stream. Same layout as
+ * [exportDatabaseToDownloads] so backups made either by the email export
+ * or by the recurring SAF backup can be restored interchangeably by
+ * [com.a4a.g8invoicing.data.RestoreManager].
+ */
+fun writeBackupZipTo(context: Context, driver: SqlDriver, output: OutputStream) {
+    val logosDir = File(context.filesDir, "logos")
 
     // Snapshot lands in cacheDir so it's auto-cleanable if the process dies
     // between the VACUUM INTO and the zip step.
@@ -154,20 +171,24 @@ fun exportDatabaseToDownloads(context: Context, driver: SqlDriver): File {
     val escapedPath = snapshotFile.absolutePath.replace("'", "''")
     driver.execute(null, "VACUUM INTO '$escapedPath'", 0)
 
-    val exportFile = File(downloadsDir, "g8_invoicing_${System.currentTimeMillis()}.zip")
     try {
-        ZipOutputStream(FileOutputStream(exportFile).buffered()).use { zip ->
+        val zip = ZipOutputStream(output)
+        try {
             addFileToZip(zip, snapshotFile, "g8_invoicing.db")
             if (logosDir.exists() && logosDir.isDirectory) {
                 logosDir.listFiles()
                     ?.filter { it.isFile }
                     ?.forEach { logo -> addFileToZip(zip, logo, "logos/${logo.name}") }
             }
+            zip.finish()
+        } finally {
+            // finish() flushes the central directory; close() on the ZipOutputStream
+            // would also close the underlying OutputStream, which the caller owns.
+            // Leaving the stream open is the whole point of exposing `output`.
         }
     } finally {
         snapshotFile.delete()
     }
-    return exportFile
 }
 
 private fun addFileToZip(zip: ZipOutputStream, file: File, entryName: String) {

@@ -230,7 +230,10 @@ fun DeliveryNoteList(
                 }
 
                 if (documentsUiState.deliveryNoteStates.isEmpty() && showEmptyState) {
-                    EmptyListMascot(stringResource(Res.string.delivery_note_empty_cta))
+                    EmptyListMascot(
+                        buttonLabel = stringResource(Res.string.delivery_note_empty_cta),
+                        onCreate = onClickNew,
+                    )
                 } else if (documentsUiState.deliveryNoteStates.isNotEmpty()) {
                     Column {
                         // No need to have pull to refresh because it's a flow,

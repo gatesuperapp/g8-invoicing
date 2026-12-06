@@ -159,7 +159,10 @@ fun CreditNoteList(
                 }
 
                 if (documentsUiState.documentStates.isEmpty() && showEmptyState) {
-                    EmptyListMascot(stringResource(Res.string.credit_note_empty_cta))
+                    EmptyListMascot(
+                        buttonLabel = stringResource(Res.string.credit_note_empty_cta),
+                        onCreate = onClickNew,
+                    )
                 } else if (documentsUiState.documentStates.isNotEmpty()) {
                     // No need to have pull to refresh because it's a flow,
                     // thus the list is updated when anything changes in db

@@ -118,9 +118,6 @@ fun CurrencyPicker(
         if (imeVisible) sheetState.expand()
     }
 
-    // contentWindowInsets = { WindowInsets(0) } + .imePadding() on the Column:
-    // safe combo with Material3 ≥ 1.5.0-alpha19 that keeps the TextField above
-    // the keyboard once the sheet is fully expanded.
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,

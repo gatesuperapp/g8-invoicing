@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -102,8 +104,10 @@ fun AppConfirmDialog(
     cancelText: String = "Annuler",
     destructive: Boolean = false,
     bodyContent: (@Composable () -> Unit)? = null,
+    confirmEnabled: Boolean = true,
+    dismissOnClickOutside: Boolean = true,
 ) {
-    AppDialogShell(onDismiss = onDismiss) {
+    AppDialogShell(onDismiss = onDismiss, dismissOnClickOutside = dismissOnClickOutside) {
         if (title != null) {
             AppDialogTitle(title)
             Spacer(Modifier.height(12.dp))
@@ -117,9 +121,17 @@ fun AppConfirmDialog(
         }
         Spacer(Modifier.height(24.dp))
         if (destructive) {
-            AppDestructiveButton(text = confirmText, onClick = onConfirm)
+            AppDestructiveButton(
+                text = confirmText,
+                onClick = onConfirm,
+                enabled = confirmEnabled,
+            )
         } else {
-            AppPrimaryButton(text = confirmText, onClick = onConfirm)
+            AppPrimaryButton(
+                text = confirmText,
+                onClick = onConfirm,
+                enabled = confirmEnabled,
+            )
         }
         Spacer(Modifier.height(8.dp))
         AppSecondaryButton(text = cancelText, onClick = onDismiss)
@@ -167,11 +179,15 @@ data class AppDialogChoice(
 @Composable
 private fun AppDialogShell(
     onDismiss: () -> Unit,
+    dismissOnClickOutside: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            dismissOnClickOutside = dismissOnClickOutside,
+        ),
     ) {
         // Pin LocalContentColor to the themed text colour — without this,
         // bodyContent slot Text() calls (e.g. the restore ConfirmationDialog
@@ -180,10 +196,18 @@ private fun AppDialogShell(
         // Box.background, not Material3 Surface, so we provide the content
         // color manually.
         CompositionLocalProvider(LocalContentColor provides AppColors.textPrimary) {
+            // Cap the shell at 60% of the screen height so the inner
+            // verticalScroll actually engages when the body is tall (the
+            // "Sauvegarde automatique" explainer, the CII export punch
+            // list, etc.). Without an upper bound, the Column grows to
+            // its natural size and the scroll modifier is a no-op.
+            val maxHeightDp = (LocalConfiguration.current.screenHeightDp * 0.6f).dp
+            val scrollState = rememberScrollState()
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 32.dp)
+                    .heightIn(max = maxHeightDp)
                     .background(AppColors.surface, shape = RoundedCornerShape(16.dp))
                     .padding(horizontal = 24.dp, vertical = 24.dp),
             ) {
@@ -192,8 +216,11 @@ private fun AppDialogShell(
                         .fillMaxWidth()
                         // Long bodies (multi-line explanations, error lists) stay
                         // reachable on short devices without breaking the padded
-                        // layout above.
-                        .verticalScroll(rememberScrollState()),
+                        // layout above. drawScrollThumb only renders when the
+                        // content actually overflows — short dialogs stay clean.
+                        .verticalScroll(scrollState)
+                        .drawScrollThumb(scrollState)
+                        .padding(end = 12.dp),
                     horizontalAlignment = Alignment.Start,
                 ) {
                     content()
@@ -223,9 +250,10 @@ private fun AppDialogBody(text: String) {
 }
 
 @Composable
-private fun AppPrimaryButton(text: String, onClick: () -> Unit) {
+private fun AppPrimaryButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
     Button(
         onClick = onClick,
+        enabled = enabled,
         modifier = Modifier.fillMaxWidth(),
         colors = ButtonDefaults.buttonColors(
             containerColor = AppColors.buttonActive,
@@ -244,9 +272,10 @@ private fun AppSecondaryButton(text: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun AppDestructiveButton(text: String, onClick: () -> Unit) {
+private fun AppDestructiveButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
     Button(
         onClick = onClick,
+        enabled = enabled,
         modifier = Modifier.fillMaxWidth(),
         colors = ButtonDefaults.buttonColors(
             containerColor = AppColors.dangerAccent,

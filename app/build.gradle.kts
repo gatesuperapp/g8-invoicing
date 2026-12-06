@@ -32,8 +32,8 @@ android {
         minSdk = 26
 
         targetSdk = 36
-        versionCode = 69
-        versionName = "2.4"
+        versionCode = 70
+        versionName = "2.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -150,4 +150,11 @@ dependencies {
 
     // Popup
     implementation("androidx.datastore:datastore-preferences:1.2.1")
+
+    // WorkManager — periodic background DB backup (gStore "Sauvegarde auto" module)
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
+
+    // DocumentFile — SAF tree wrapper used to find/create the backup zip
+    // inside the user's chosen folder (Nextcloud, SD card, Syncthing, ...)
+    implementation("androidx.documentfile:documentfile:1.1.0")
 }

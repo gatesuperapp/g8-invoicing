@@ -15,16 +15,28 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import app.cash.sqldelight.db.SqlDriver
+import com.a4a.g8invoicing.backup.BackupEvent
+import com.a4a.g8invoicing.backup.BackupOutcome
+import com.a4a.g8invoicing.backup.BackupRepository
+import com.a4a.g8invoicing.backup.BackupScheduler
+import com.a4a.g8invoicing.backup.FirstRunOutcome
+import com.a4a.g8invoicing.pdf.PdfFolderEvent
+import com.a4a.g8invoicing.pdf.PdfFolderRepository
 import com.a4a.g8invoicing.data.RestoreManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import g8invoicing.ClientOrIssuerQueries
 import g8invoicing.DeliveryNoteQueries
 import g8invoicing.InvoiceQueries
 import g8invoicing.ProductQueries
 import com.a4a.g8invoicing.data.ClientOrIssuerLocalDataSourceInterface
+import androidx.datastore.preferences.core.edit
 import com.a4a.g8invoicing.data.CreditNoteLocalDataSourceInterface
 import com.a4a.g8invoicing.data.CurrentCompanyRepository
 import com.a4a.g8invoicing.data.DeliveryNoteLocalDataSourceInterface
@@ -55,9 +67,43 @@ import com.a4a.g8invoicing.data.auth.AuthResult
 import com.a4a.g8invoicing.data.auth.AuthState
 import com.a4a.g8invoicing.data.auth.SubscriptionRepository
 import com.a4a.g8invoicing.shared.resources.Res
+import com.a4a.g8invoicing.shared.resources.backup_nudge_body_1
+import com.a4a.g8invoicing.shared.resources.backup_nudge_body_2
+import com.a4a.g8invoicing.shared.resources.backup_nudge_later
+import com.a4a.g8invoicing.shared.resources.backup_nudge_pick_folder
+import com.a4a.g8invoicing.shared.resources.backup_nudge_title
 import com.a4a.g8invoicing.shared.resources.about_contact_email
 import com.a4a.g8invoicing.shared.resources.account_auth_link_expired
 import com.a4a.g8invoicing.shared.resources.account_auth_login_failed
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_error_dialog_confirm
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_error_dialog_message
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_error_dialog_title
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_first_run_error_message
+import com.a4a.g8invoicing.shared.resources.account_backup_error_support_body
+import com.a4a.g8invoicing.shared.resources.account_backup_error_support_close
+import com.a4a.g8invoicing.shared.resources.account_backup_error_support_cta
+import com.a4a.g8invoicing.shared.resources.account_backup_error_support_subject
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_first_run_error_title
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_first_run_success_message
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_first_run_success_title
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_now_success_message
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_now_success_title
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_restore_missing
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_stale_dialog_message
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_stale_dialog_title
+import com.a4a.g8invoicing.shared.resources.account_backup_unify_no
+import com.a4a.g8invoicing.shared.resources.account_backup_unify_question
+import com.a4a.g8invoicing.shared.resources.account_backup_unify_title
+import com.a4a.g8invoicing.shared.resources.account_backup_unify_yes
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_drive_warning_change
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_drive_warning_keep
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_drive_warning_message
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_drive_warning_title
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_setup_cancel
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_setup_message
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_setup_pick_folder
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_setup_title
+import com.a4a.g8invoicing.shared.resources.ok
 import com.a4a.g8invoicing.ui.navigation.NavGraph
 import com.a4a.g8invoicing.ui.navigation.Screen
 import com.a4a.g8invoicing.ui.screens.AuthMessageDialog
@@ -69,6 +115,8 @@ import com.a4a.g8invoicing.ui.screens.ExportResult
 import com.a4a.g8invoicing.ui.screens.exportDatabaseToDownloads
 import com.a4a.g8invoicing.ui.screens.snapshotDatabaseInternally
 import com.a4a.g8invoicing.ui.screens.sendDatabaseByEmail
+import com.a4a.g8invoicing.ui.shared.AppConfirmDialog
+import com.a4a.g8invoicing.ui.shared.AppInfoDialog
 import com.a4a.g8invoicing.ui.shared.FirstLaunchIssuerNameDialog
 import com.a4a.g8invoicing.ui.shared.Migration19Actions
 import com.a4a.g8invoicing.ui.shared.Migration19Context
@@ -165,8 +213,208 @@ fun MainCompose(
 
     // Restore flow — activated from Account > Sauvegarde. Rendered outside
     // NavGraph so its dialogs stack on top of every screen the user may be
-    // on when they trigger the restore.
+    // on when they trigger the restore. [restoreInitialUri], when non-null,
+    // routes straight to Validating against that zip (skips the SAF picker).
+    // Used by the auto-backup Restore button to point at the configured
+    // folder's `g8-invoicing-backup.zip`.
     var showRestoreFlow by remember { mutableStateOf(false) }
+    var restoreInitialUri by remember { mutableStateOf<Uri?>(null) }
+    // Timestamp of the found zip (via BackupState.lastRunEpochMs) — surfaced
+    // on the confirmation dialog so the user sees *which* backup they're
+    // about to restore ("J'ai trouvé une sauvegarde du dd/MM/yyyy HH:mm…").
+    var restoreInitialBackupEpochMs by remember { mutableStateOf<Long?>(null) }
+
+    // --- Recurring-backup module wiring (gStore "Sauvegarde auto") -------
+    //
+    // The controller sits in `:app` (BackupRepository), registered against
+    // both its concrete class and the shared BackupController interface.
+    // GStore (common) and Account (common) only touch the interface; this
+    // Compose host owns the Android-only plumbing: the SAF tree picker
+    // launcher, the first-run outcome dialog, and the cold-start error
+    // dialog shown once per launch when the last background backup failed.
+    val backupRepo: BackupRepository = koinInject()
+    val backupState by backupRepo.state.collectAsState()
+    // Intermediate setup modal shown before the SAF tree picker on first
+    // activation, so users understand *why* the system file picker is about
+    // to open. Skipped on "Change folder" (user already knows the flow).
+    var showBackupSetupDialog by remember { mutableStateOf(false) }
+    var firstRunSuccessFolder by remember { mutableStateOf<String?>(null) }
+    var firstRunErrorMessage by remember { mutableStateOf<String?>(null) }
+    // Separate state from the first-run dialogs so the "Backup now" result
+    // can render its own message (no "Les prochaines s'exécuteront…" preamble,
+    // and no "première sauvegarde" phrasing).
+    var backupNowSuccessFolder by remember { mutableStateOf<String?>(null) }
+    var backupNowErrorMessage by remember { mutableStateOf<String?>(null) }
+    var backupRestoreMissingShown by remember { mutableStateOf(false) }
+    // Shown exactly once per cold-launch when the last background backup
+    // failed. The repo keeps lastError in Settings so a user-dismissed
+    // dialog can still surface next time the app starts if the problem
+    // persists (worker will have overwritten lastError on the next run).
+    var coldStartBackupError by remember { mutableStateOf<String?>(null) }
+    var coldStartBackupErrorConsumed by remember { mutableStateOf(false) }
+    // Silent-stale cold-start dialog: active module, no recorded error,
+    // but no backup in 3+ days. Shares the consumed flag with the error
+    // dialog so only one of the two can pop per cold launch.
+    var coldStartBackupStaleDays by remember { mutableStateOf<Int?>(null) }
+
+    // When the user picks a Google Drive folder, defer the activation and
+    // pop a warning first — Drive refuses to persist SAF write permission
+    // so the backup would die after a couple of worker runs.
+    var pendingDrivePickUri by remember { mutableStateOf<Uri?>(null) }
+
+    // Whether the next SAF pick is a one-shot save (Mon Compte inactive
+    // view > "Sauvegarder maintenant" row) or a full activation (gStore
+    // toggle + "Activer la sauvegarde automatique" row). Flipped before
+    // each `folderPickerLauncher.launch` call; read by the callback to
+    // pass the right `activate` flag to the repo.
+    var pickIsOneShot by remember { mutableStateOf(false) }
+
+    val runFolderActivation: (Uri, Boolean) -> Unit = { uri, oneShot ->
+        coroutineScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                backupRepo.onFolderPicked(uri, activate = !oneShot)
+            }
+            when (outcome) {
+                is FirstRunOutcome.Success -> {
+                    // Activation path (oneShot=false) triggers the "unify PDF folder"
+                    // prompt whose title literally says "Sauvegarde automatique
+                    // activée" — showing that for a one-shot pick would wrongly
+                    // signal that recurring backups turned on. One-shot reuses the
+                    // lightweight "Sauvegarde effectuée" info dialog instead.
+                    if (oneShot) {
+                        backupNowSuccessFolder = outcome.folderDisplayName
+                    } else {
+                        firstRunSuccessFolder = outcome.folderDisplayName
+                    }
+                }
+                is FirstRunOutcome.Error -> firstRunErrorMessage = outcome.message
+            }
+        }
+    }
+
+    val folderPickerLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocumentTree()
+    ) { uri: Uri? ->
+        val oneShot = pickIsOneShot
+        pickIsOneShot = false
+        if (uri == null) return@rememberLauncherForActivityResult
+        if (uri.authority?.contains("google.android.apps.docs", ignoreCase = true) == true) {
+            pendingDrivePickUri = uri
+            // Re-arm the flag so the Drive-warning "Garder" path knows
+            // whether this pick was a one-shot. Reset again after the
+            // warning dialog resolves.
+            pickIsOneShot = oneShot
+        } else {
+            runFolderActivation(uri, oneShot)
+        }
+    }
+
+    // ---- PDF folder picker ----------------------------------------------
+    //
+    // Independent from the backup folder: the user can route PDF exports
+    // to a different location (e.g. local Documents folder) while the
+    // auto-backup writes to a cloud-synced folder.
+    val pdfFolderRepo: PdfFolderRepository = koinInject()
+    val pdfFolderPickerLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocumentTree()
+    ) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        coroutineScope.launch {
+            withContext(Dispatchers.IO) {
+                pdfFolderRepo.onFolderPicked(uri)
+            }
+        }
+    }
+    LaunchedEffect(Unit) {
+        pdfFolderRepo.events.collect { event ->
+            when (event) {
+                PdfFolderEvent.ChangeRequested -> pdfFolderPickerLauncher.launch(null)
+            }
+        }
+    }
+
+    // Observe one-shot controller events (activation / change folder /
+    // restore requests) emitted by the gStore switch and the Mon Compte
+    // buttons, and drive the matching Android flow here.
+    LaunchedEffect(Unit) {
+        backupRepo.events.collect { event ->
+            when (event) {
+                BackupEvent.ActivationRequested -> {
+                    // First-time activation: explain what's about to happen
+                    // before the system file picker takes over. User taps
+                    // "Choisir le dossier" to proceed to the picker.
+                    showBackupSetupDialog = true
+                }
+                BackupEvent.ChangeFolderRequested -> {
+                    pickIsOneShot = false
+                    folderPickerLauncher.launch(null)
+                }
+                BackupEvent.OneShotPickRequested -> {
+                    pickIsOneShot = true
+                    folderPickerLauncher.launch(null)
+                }
+                BackupEvent.RestoreRequested -> {
+                    val zipUri = withContext(Dispatchers.IO) {
+                        backupRepo.getBackupZipUri()
+                    }
+                    if (zipUri == null) {
+                        backupRestoreMissingShown = true
+                    } else {
+                        restoreInitialUri = zipUri
+                        restoreInitialBackupEpochMs = backupRepo.state.value.lastRunEpochMs
+                        showRestoreFlow = true
+                    }
+                }
+                BackupEvent.BackupNowRequested -> {
+                    // On-demand backup to the configured folder. Same code
+                    // path as the periodic worker so there's a single zip
+                    // write definition to maintain.
+                    val outcome = withContext(Dispatchers.IO) {
+                        backupRepo.runOnceBlocking()
+                    }
+                    when (outcome) {
+                        is BackupOutcome.Success ->
+                            backupNowSuccessFolder = backupRepo.state.value
+                                .folderDisplayName.orEmpty()
+                        is BackupOutcome.Error -> backupNowErrorMessage = outcome.message
+                    }
+                }
+            }
+        }
+    }
+
+    // Cold-start error surface: if the last background backup failed and
+    // the module is still active, show a one-shot dialog so the user
+    // knows to re-check their folder. Also catches the silent-stale case
+    // (module active, no error, but nothing has run in > 3 days — Doze,
+    // battery saver, network, …). Consumed on dismiss to avoid flipping
+    // back on every recomposition. Error takes priority over stale: if
+    // both apply, only the error dialog shows.
+    LaunchedEffect(backupState.isActive, backupState.lastError, backupState.lastRunEpochMs) {
+        if (coldStartBackupErrorConsumed || !backupState.isActive) return@LaunchedEffect
+        val err = backupState.lastError
+        if (err != null) {
+            coldStartBackupError = err
+            return@LaunchedEffect
+        }
+        val lastRun = backupState.lastRunEpochMs ?: return@LaunchedEffect
+        val ageMs = System.currentTimeMillis() - lastRun
+        val days = ageMs / (24L * 60L * 60L * 1000L)
+        if (days >= 3) coldStartBackupStaleDays = days.toInt()
+    }
+
+    // On app start, re-arm the periodic worker if the module is active.
+    // WorkManager's UPDATE policy means this is a no-op when the schedule
+    // is already live; it rescues the schedule after an app reinstall /
+    // "clear data" where WorkManager state was wiped but Settings (held
+    // in EncryptedSharedPreferences) survived.
+    LaunchedEffect(Unit) {
+        if (backupRepo.isActive()) {
+            val folderUri = backupRepo.getFolderUri()
+            val nextcloud = folderUri?.authority?.startsWith("com.nextcloud") == true
+            BackupScheduler.schedule(context, nextcloud)
+        }
+    }
 
     LaunchedEffect(Unit) {
         localeManager.initializeLocale()
@@ -540,10 +788,14 @@ fun MainCompose(
         // only carries the Language picker). Suppressed while the 1.8
         // onboarding wizard is pending. Mark SEEN=true immediately per product
         // decision.
-        val systemCountry = com.a4a.g8invoicing.SystemRegionSnapshot.formatCountry
-        val eInvoiceWillShow = eInvoice && !migration19Pending && systemCountry == "FR"
-        if (eInvoiceWillShow) {
-            showEInvoiceIntro = true
+        // E-invoice intro retired in 2.5 — shipped originally in 1.8 for
+        // FR users. At this point anyone on 2.3+ has already seen it; users
+        // jumping from pre-1.8 straight to 2.5 don't need to be nudged
+        // mid-upgrade about a FR obligation that evolved anyway. Still mark
+        // the flag seen when the flow would have fired so the boot check
+        // doesn't re-check on every cold start.
+        val eInvoiceWillShow = false
+        if (eInvoice && !migration19Pending) {
             setSeenEInvoiceIntro(context)
         }
         // The 2.0 dark-mode migration prompt is retired in 2.4 — users
@@ -572,6 +824,7 @@ fun MainCompose(
                 deliveryNoteQueries,
                 productQueries,
                 clientOrIssuerQueries,
+                isAutoBackupActive = backupRepo.state.value.isActive,
             )
         }
     }
@@ -641,12 +894,29 @@ fun MainCompose(
     }
 
     if (showBackupDialog) {
-        DatabaseExportDialog(
-            context = context,
-            onDismiss = { showBackupDialog = false },
-            onResult = { file ->
+        com.a4a.g8invoicing.ui.shared.AppConfirmDialog(
+            title = stringResource(Res.string.backup_nudge_title),
+            body = stringResource(Res.string.backup_nudge_body_1) +
+                "\n\n" +
+                stringResource(Res.string.backup_nudge_body_2),
+            confirmText = stringResource(Res.string.backup_nudge_pick_folder),
+            cancelText = stringResource(Res.string.backup_nudge_later),
+            onConfirm = {
                 showBackupDialog = false
-                backupExportedFile = file
+                coroutineScope.launch {
+                    context.dataStore.edit { it[PrefKeys.HAS_SEEN_POPUP] = true }
+                }
+                // Activate the module via the controller — same flow as
+                // toggling the gStore card ON (opens the explainer modal
+                // then the SAF folder picker, module flips to active after
+                // the first backup succeeds).
+                backupRepo.requestActivation()
+            },
+            onDismiss = {
+                showBackupDialog = false
+                coroutineScope.launch {
+                    context.dataStore.edit { it[PrefKeys.HAS_SEEN_POPUP] = true }
+                }
             },
         )
     }
@@ -851,8 +1121,152 @@ fun MainCompose(
     G8InvoicingTheme(useDarkTheme = useDarkTheme) {
         DatabaseRestoreFlow(
             active = showRestoreFlow,
-            onDismiss = { showRestoreFlow = false },
+            onDismiss = {
+                showRestoreFlow = false
+                restoreInitialUri = null
+                restoreInitialBackupEpochMs = null
+            },
+            initialUri = restoreInitialUri,
+            initialBackupEpochMs = restoreInitialBackupEpochMs,
         )
+
+        // Backup module feedback dialogs — wrapped in the theme so the
+        // AppInfoDialog surface tokens resolve against the current mode.
+        if (showBackupSetupDialog) {
+            AppConfirmDialog(
+                title = stringResource(Res.string.account_backup_auto_setup_title),
+                body = stringResource(Res.string.account_backup_auto_setup_message),
+                confirmText = stringResource(Res.string.account_backup_auto_setup_pick_folder),
+                cancelText = stringResource(Res.string.account_backup_auto_setup_cancel),
+                onConfirm = {
+                    showBackupSetupDialog = false
+                    pickIsOneShot = false
+                    folderPickerLauncher.launch(null)
+                },
+                onDismiss = { showBackupSetupDialog = false },
+            )
+        }
+        pendingDrivePickUri?.let { drivUri ->
+            val oneShotIntent = pickIsOneShot
+            // Primary CTA (violet, on top) is "Changer de dossier" — the
+            // recommended action since Drive refuses to persist SAF write
+            // permission. Secondary (outlined, below) = "Garder ce dossier"
+            // for users who really want to try anyway.
+            AppConfirmDialog(
+                title = stringResource(Res.string.account_backup_auto_drive_warning_title),
+                body = stringResource(Res.string.account_backup_auto_drive_warning_message),
+                confirmText = stringResource(Res.string.account_backup_auto_drive_warning_change),
+                cancelText = stringResource(Res.string.account_backup_auto_drive_warning_keep),
+                onConfirm = {
+                    pendingDrivePickUri = null
+                    folderPickerLauncher.launch(null)
+                },
+                onDismiss = {
+                    pendingDrivePickUri = null
+                    pickIsOneShot = false
+                    runFolderActivation(drivUri, oneShotIntent)
+                },
+                // Scrim tap would silently fall into onDismiss and proceed
+                // with the Drive activation — a dangerous default given the
+                // dialog's whole purpose is to warn users off that path.
+                dismissOnClickOutside = false,
+            )
+        }
+        firstRunSuccessFolder?.let {
+            // Combined success + unify-folders prompt. "Oui" copies the
+            // backup folder URI into the PdfFolderRepository so PDFs
+            // start landing in the same tree. "Non" leaves the PDF
+            // destination untouched (default Téléchargements).
+            AppConfirmDialog(
+                title = stringResource(Res.string.account_backup_unify_title),
+                body = stringResource(Res.string.account_backup_unify_question),
+                confirmText = stringResource(Res.string.account_backup_unify_yes),
+                cancelText = stringResource(Res.string.account_backup_unify_no),
+                onConfirm = {
+                    val backupUri = backupRepo.getFolderUri()
+                    if (backupUri != null) {
+                        coroutineScope.launch {
+                            withContext(Dispatchers.IO) {
+                                pdfFolderRepo.onFolderPicked(backupUri)
+                            }
+                        }
+                    }
+                    firstRunSuccessFolder = null
+                },
+                onDismiss = { firstRunSuccessFolder = null },
+            )
+        }
+        firstRunErrorMessage?.let { msg ->
+            BackupErrorDialog(
+                title = stringResource(Res.string.account_backup_auto_first_run_error_title),
+                body = stringResource(
+                    Res.string.account_backup_auto_first_run_error_message,
+                    msg,
+                ),
+                rawError = msg,
+                context = context,
+                onDismiss = { firstRunErrorMessage = null },
+            )
+        }
+        backupNowSuccessFolder?.let { folder ->
+            AppInfoDialog(
+                title = stringResource(Res.string.account_backup_auto_now_success_title),
+                body = stringResource(
+                    Res.string.account_backup_auto_now_success_message,
+                    folder,
+                ),
+                confirmText = stringResource(Res.string.ok),
+                onDismiss = { backupNowSuccessFolder = null },
+            )
+        }
+        backupNowErrorMessage?.let { msg ->
+            BackupErrorDialog(
+                title = stringResource(Res.string.account_backup_auto_first_run_error_title),
+                body = stringResource(
+                    Res.string.account_backup_auto_first_run_error_message,
+                    msg,
+                ),
+                rawError = msg,
+                context = context,
+                onDismiss = { backupNowErrorMessage = null },
+            )
+        }
+        if (backupRestoreMissingShown) {
+            AppInfoDialog(
+                body = stringResource(Res.string.account_backup_auto_restore_missing),
+                confirmText = stringResource(Res.string.ok),
+                onDismiss = { backupRestoreMissingShown = false },
+            )
+        }
+        coldStartBackupError?.let { err ->
+            BackupErrorDialog(
+                title = stringResource(Res.string.account_backup_auto_error_dialog_title),
+                body = stringResource(
+                    Res.string.account_backup_auto_error_dialog_message,
+                    err,
+                ),
+                rawError = err,
+                context = context,
+                onDismiss = {
+                    coldStartBackupError = null
+                    coldStartBackupErrorConsumed = true
+                },
+            )
+        }
+        coldStartBackupStaleDays?.let { days ->
+            AppInfoDialog(
+                title = stringResource(Res.string.account_backup_auto_stale_dialog_title),
+                body = stringResource(
+                    Res.string.account_backup_auto_stale_dialog_message,
+                    days,
+                ),
+                confirmText = stringResource(Res.string.account_backup_auto_error_dialog_confirm),
+                onDismiss = {
+                    coldStartBackupStaleDays = null
+                    coldStartBackupErrorConsumed = true
+                },
+            )
+        }
     }
 
     // First-launch onboarding overlay. Rendered AFTER G8InvoicingTheme so it
@@ -894,4 +1308,40 @@ fun MainCompose(
             },
         )
     }
+}
+
+// Shared error dialog for every backup failure (first-run, "Sauvegarder
+// maintenant", silent cold-start). Primary CTA launches the mail client
+// with the raw diagnostic string pre-filled so the user can send it to
+// support in one tap. Falls back to a plain close if no mail app resolves.
+@Composable
+private fun BackupErrorDialog(
+    title: String,
+    body: String,
+    rawError: String,
+    context: android.content.Context,
+    onDismiss: () -> Unit,
+) {
+    val contactEmail = stringResource(Res.string.about_contact_email)
+    val subject = stringResource(Res.string.account_backup_error_support_subject)
+    val emailBody = stringResource(Res.string.account_backup_error_support_body, rawError)
+    AppConfirmDialog(
+        title = title,
+        body = body,
+        confirmText = stringResource(Res.string.account_backup_error_support_cta),
+        cancelText = stringResource(Res.string.account_backup_error_support_close),
+        onConfirm = {
+            val intent = Intent(Intent.ACTION_SENDTO).apply {
+                data = Uri.parse("mailto:")
+                putExtra(Intent.EXTRA_EMAIL, arrayOf(contactEmail))
+                putExtra(Intent.EXTRA_SUBJECT, subject)
+                putExtra(Intent.EXTRA_TEXT, emailBody)
+            }
+            if (intent.resolveActivity(context.packageManager) != null) {
+                context.startActivity(intent)
+            }
+            onDismiss()
+        },
+        onDismiss = onDismiss,
+    )
 }

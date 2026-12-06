@@ -502,26 +502,51 @@ class PdfGeneratorImpl(
         val footerText = document.footerText.text.trim().takeIf { it.isNotEmpty() }
         val watermarkText = document.watermarkText?.takeIf { it.isNotBlank() }
         if (paymentTerms != null || footerText != null || watermarkText != null) {
+            val invoiceDueDate = (document as? InvoiceState)?.dueDate
+                ?.substringBefore(" ")
+                ?.takeIf { it.isNotBlank() }
+            // Mirrors the preview's DocumentBasicTemplateFooter.hasPaymentHeader
+            // gate: the hairline only reads as "separator" when a payment
+            // section (grey box or standalone due-date line) sits above it.
+            // Delivery notes / credit notes / quotes without a payment block
+            // hit the else branch and skip the divider.
+            val hasPaymentHeader = document.showCurrencyAndAutoTaxColumn &&
+                (showPaymentBox || invoiceDueDate != null)
             // When only the standalone due-date line sits above (no grey box,
             // no payment-terms prose), sit the footer directly under it at
             // ~6pt — matches master's tight interline. The separator + wide
             // 20pt margin only fires when there's a real payment section
             // above that needs a visual break.
             val isStandaloneDueDateOnly = !showPaymentBox &&
-                document is InvoiceState &&
-                !document.dueDate.substringBefore(" ").isBlank() &&
+                invoiceDueDate != null &&
                 paymentTerms == null
-            if (isStandaloneDueDateOnly) {
-                if (footerText != null) doc.add(
-                    createFooter(footerText, fontSize, precededByTerms = false)
-                        .setMarginTop(2f)
-                )
-                if (watermarkText != null) doc.add(createWatermark(watermarkText))
-            } else {
-                doc.add(createSeparator(topMargin = 20f))
-                if (paymentTerms != null) doc.add(createPaymentTermsBlock(paymentTerms, fontSize))
-                if (footerText != null) doc.add(createFooter(footerText, fontSize, paymentTerms != null))
-                if (watermarkText != null) doc.add(createWatermark(watermarkText))
+            when {
+                isStandaloneDueDateOnly -> {
+                    if (footerText != null) doc.add(
+                        createFooter(footerText, fontSize, precededByTerms = false)
+                            .setMarginTop(2f)
+                    )
+                    if (watermarkText != null) doc.add(createWatermark(watermarkText))
+                }
+                hasPaymentHeader -> {
+                    doc.add(createSeparator(topMargin = 20f))
+                    if (paymentTerms != null) doc.add(createPaymentTermsBlock(paymentTerms, fontSize))
+                    if (footerText != null) doc.add(createFooter(footerText, fontSize, paymentTerms != null))
+                    if (watermarkText != null) doc.add(createWatermark(watermarkText))
+                }
+                else -> {
+                    // No payment header above — keep the preview's 20dp
+                    // breathing room between totals and the footer trio, but
+                    // skip the divider (nothing above to separate from, BL /
+                    // avoir / devis with just a footer text or watermark).
+                    if (paymentTerms != null) {
+                        doc.add(createPaymentTermsBlock(paymentTerms, fontSize).setMarginTop(20f))
+                        if (footerText != null) doc.add(createFooter(footerText, fontSize, precededByTerms = true))
+                    } else if (footerText != null) {
+                        doc.add(createFooter(footerText, fontSize, precededByTerms = false).setMarginTop(20f))
+                    }
+                    if (watermarkText != null) doc.add(createWatermark(watermarkText))
+                }
             }
         }
 

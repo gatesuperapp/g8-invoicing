@@ -22,6 +22,7 @@ import androidx.navigation.NavController
 import com.a4a.g8invoicing.data.auth.ActivatedModulesRepository
 import com.a4a.g8invoicing.shared.resources.Res
 import com.a4a.g8invoicing.shared.resources.appbar_products
+import com.a4a.g8invoicing.shared.resources.product_empty_cta
 import com.a4a.g8invoicing.ui.navigation.Category
 import com.a4a.g8invoicing.ui.navigation.TopBar
 import com.a4a.g8invoicing.ui.screens.shared.ScaffoldWithDimmedOverlay
@@ -193,21 +194,30 @@ fun ProductList(
                 }
                 // No need to have pull to refresh because it's a flow,
                 // thus the list is updated when anything changes in db
-                ProductListContent(
-                    products = filteredProducts,
-                    onProductClick = onClickListItem,
-                    addToSelectedList = {
-                        selectedItems.add(it)
-                        selectedMode.value = true
-                    },
-                    removeFromSelectedList = {
-                        selectedItems.remove(it)
-                        if (selectedItems.isEmpty()) {
-                            selectedMode.value = false
-                        }
-                    },
-                    keyToUnselectAll = keyToResetCheckboxes.value
-                )
+                if (productsUiState.products.isEmpty() && searchQuery.text.isEmpty()
+                    && selectedCategoryFilter == null
+                ) {
+                    EmptyListMascot(
+                        buttonLabel = stringResource(Res.string.product_empty_cta),
+                        onCreate = onClickNew,
+                    )
+                } else {
+                    ProductListContent(
+                        products = filteredProducts,
+                        onProductClick = onClickListItem,
+                        addToSelectedList = {
+                            selectedItems.add(it)
+                            selectedMode.value = true
+                        },
+                        removeFromSelectedList = {
+                            selectedItems.remove(it)
+                            if (selectedItems.isEmpty()) {
+                                selectedMode.value = false
+                            }
+                        },
+                        keyToUnselectAll = keyToResetCheckboxes.value
+                    )
+                }
             }
         }
 

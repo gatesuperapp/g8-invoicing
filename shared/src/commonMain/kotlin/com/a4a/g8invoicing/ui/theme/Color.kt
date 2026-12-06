@@ -24,6 +24,10 @@ val ColorGreyDraft = Color(0xFFB0AEAA)
 val ColorSent = Color(0xFF7E96B8)
 val ColorGreenPaid = Color(0xFF12B76A)
 val ColorRedLate = Color(0xFFDC2A2A)
+// Warning amber — used for "stale but not failed" states (e.g. backup
+// hasn't run in > 48 h but no error was recorded). Sits between the
+// neutral grey of healthy status and the red of a hard failure.
+val ColorOrangeAmber = Color(0xFFCC7A00)
 val ColorReminded = Color(0xFFBC8FB0)
 val ColorCancelled = Color(0xFFFFF4CC)
 

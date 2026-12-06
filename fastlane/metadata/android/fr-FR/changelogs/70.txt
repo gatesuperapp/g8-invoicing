@@ -1,0 +1,1 @@
+Nouveau module gratuit « Sauvegarde automatique » : tes données (clients, produits, documents) sont zippées et copiées toutes les 24 h dans le dossier que tu choisis — local, carte SD, Nextcloud, Syncthing… À activer dans Mon compte > Sauvegarde des données.

@@ -27,6 +27,10 @@ import com.a4a.g8invoicing.data.ProductCategoryLocalDataSource
 import com.a4a.g8invoicing.data.ProductCategoryLocalDataSourceInterface
 import com.a4a.g8invoicing.data.ProductTaxLocalDataSource
 import com.a4a.g8invoicing.data.ProductTaxLocalDataSourceInterface
+import com.a4a.g8invoicing.backup.BackupRepository
+import com.a4a.g8invoicing.backup.BackupController
+import com.a4a.g8invoicing.pdf.PdfFolderController
+import com.a4a.g8invoicing.pdf.PdfFolderRepository
 import com.a4a.g8invoicing.data.auth.ActivatedModulesRepository
 import com.a4a.g8invoicing.data.auth.AuthApiClient
 import com.a4a.g8invoicing.data.auth.AuthInterceptor
@@ -76,6 +80,9 @@ val appModule = module {
 
     // Currency Manager (singleton)
     single { CurrencyManager() }
+
+    // Dismissible intro cards (Info / Mon compte / gStore).
+    single { com.a4a.g8invoicing.data.IntroDismissPrefs() }
 
     // Which company (issuer master) the user is currently working under.
     single { CurrentCompanyRepository() }
@@ -129,6 +136,28 @@ val appModule = module {
     single { AuthRepository(get(), get(), get()) }
     single { SubscriptionRepository(get(), get(), get()) }
     single { ActivatedModulesRepository(get()) }
+
+    // Backup module (recurring SAF backup — "Sauvegarde auto" gStore
+    // module). Registered against both the concrete class (for the
+    // WorkManager job + MainActivity Android plumbing) and the shared
+    // BackupController interface (for GStoreViewModel / Account in
+    // commonMain).
+    single { BackupRepository(androidContext(), get(), get(), get()) }
+    single<BackupController> { get<BackupRepository>() }
+
+    // PDF output folder (SAF-picked, optional). Null URI → MediaStore
+    // default (Download/g8). The default display label stays hardcoded
+    // to the FR "Téléchargements"; it's only visible before the user
+    // picks a folder, and the Composable layer re-localises via its own
+    // stringResource call when needed (see PdfFolderLine in Account).
+    single {
+        PdfFolderRepository(
+            context = androidContext(),
+            settings = get(),
+            defaultDisplayName = "Téléchargements",
+        )
+    }
+    single<PdfFolderController> { get<PdfFolderRepository>() }
 
     // Factur-X: CII XML file writer + share sheet (Android actual). Injected
     // into whatever screen fires "Export CII".

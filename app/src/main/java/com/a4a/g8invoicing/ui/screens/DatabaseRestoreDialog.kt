@@ -45,19 +45,27 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 // TODO(i18n): all copy is hardcoded FR — extract to strings.xml via the
 // `translations` branch once this ships. The strings live here (not in a
 // resources file) because per CLAUDE.md rules the release/1.9 branch cannot
 // touch values*/strings.xml directly.
 private object RestoreCopy {
-    const val CONFIRM_TITLE = "Restaurer une sauvegarde"
     const val CONFIRM_BODY_INTRO = "Si tu souhaites restaurer tes données à partir d'une sauvegarde de ta base de données g8, tu peux continuer.\n\n"
     const val CONFIRM_BODY_WARNING_PREFIX = "⚠️ Attention"
     const val CONFIRM_BODY_WARNING_MID = ", la restauration va "
     const val CONFIRM_BODY_WARNING_EMPHASIS = "écraser"
     const val CONFIRM_BODY_WARNING_SUFFIX = " toutes les données qui sont actuellement dans l'application.\n\nL'application se fermera, relance-la pour finaliser."
+    const val CONFIRM_FOUND_PREFIX = "J'ai trouvé une sauvegarde du "
+    const val CONFIRM_FOUND_SUFFIX = " dans ton dossier.\nSouhaites-tu la restaurer ?\n\n"
+    const val CONFIRM_TYPE_HINT = "Pour confirmer, écris "
+    const val CONFIRM_TYPE_KEYWORD = "restaurer"
+    const val CONFIRM_TYPE_SUFFIX = " ci-dessous :"
     const val CONFIRM_YES = "Je suis sûr·e de moi"
+    const val CONFIRM_VALIDATE = "Valider"
     const val CONFIRM_NO = "Annuler"
 
     const val PICK_TITLE = "Sélectionner un fichier"
@@ -77,6 +85,7 @@ private object RestoreCopy {
 
 private sealed class RestoreStep {
     data object Confirmation : RestoreStep()
+    data object TypeConfirmation : RestoreStep()
     data object PickFile : RestoreStep()
     data object Validating : RestoreStep()
     data class Error(val message: String) : RestoreStep()
@@ -92,22 +101,23 @@ private sealed class RestoreStep {
 fun DatabaseRestoreFlow(
     active: Boolean,
     onDismiss: () -> Unit,
+    // Pre-selected zip URI, used by the Sauvegarde auto "Restaurer" button
+    // to skip the manual SAF picker and point straight at the auto-backup
+    // file inside the user's configured folder. The confirmation step
+    // (destructive warning) still runs — restore always wipes the current
+    // DB, regardless of the source.
+    initialUri: Uri? = null,
+    // Last-run timestamp of the pre-selected zip. When non-null, the
+    // confirmation dialog prepends a "J'ai trouvé une sauvegarde du …"
+    // sentence so the user sees which snapshot they're about to restore.
+    initialBackupEpochMs: Long? = null,
 ) {
     if (!active) return
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var step by remember { mutableStateOf<RestoreStep>(RestoreStep.Confirmation) }
 
-    val pickerLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri: Uri? ->
-        if (uri == null) {
-            // User backed out of the SAF picker — return to the intermediate
-            // step so they can retry without going through the confirmation
-            // again.
-            step = RestoreStep.PickFile
-            return@rememberLauncherForActivityResult
-        }
+    val runValidation: (Uri) -> Unit = { uri ->
         step = RestoreStep.Validating
         scope.launch {
             val (result, staging) = withContext(Dispatchers.IO) {
@@ -124,9 +134,38 @@ fun DatabaseRestoreFlow(
         }
     }
 
+    val pickerLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri == null) {
+            // User backed out of the SAF picker — return to the intermediate
+            // step so they can retry without going through the confirmation
+            // again.
+            step = RestoreStep.PickFile
+            return@rememberLauncherForActivityResult
+        }
+        runValidation(uri)
+    }
+
     when (val s = step) {
         RestoreStep.Confirmation -> ConfirmationDialog(
-            onConfirm = { step = RestoreStep.PickFile },
+            foundBackupLabel = initialBackupEpochMs?.let { formatBackupTimestamp(it) },
+            onConfirm = { step = RestoreStep.TypeConfirmation },
+            onCancel = onDismiss,
+        )
+        RestoreStep.TypeConfirmation -> TypeConfirmationDialog(
+            onConfirm = {
+                step = if (initialUri != null) {
+                    // Auto-backup Restore button: validate the pre-pointed
+                    // zip directly. The picker step is skipped — the user
+                    // already chose the folder when they activated the
+                    // module.
+                    runValidation(initialUri)
+                    RestoreStep.Validating
+                } else {
+                    RestoreStep.PickFile
+                }
+            },
             onCancel = onDismiss,
         )
         RestoreStep.PickFile -> PickFileDialog(
@@ -140,6 +179,12 @@ fun DatabaseRestoreFlow(
         is RestoreStep.Error -> ErrorDialog(message = s.message, onDismiss = onDismiss)
         is RestoreStep.Ready -> ReadyDialog(
             onConfirm = {
+                // Safety snapshot of the live DB before we queue the
+                // incoming backup. `filesDir/backups/` survives the process
+                // kill — if the user realises hours later that the restored
+                // data was wrong, they can recover the previous state via
+                // the internal snapshot folder (no external SAF needed).
+                snapshotDatabaseInternally(context, "before_restore")
                 RestoreManager.queueRestore(context, s.stagingFile)
                 killApp(context)
             },
@@ -148,11 +193,12 @@ fun DatabaseRestoreFlow(
 }
 
 @Composable
-private fun ConfirmationDialog(onConfirm: () -> Unit, onCancel: () -> Unit) {
-    // Annotated body (bold "Attention" + "écraser" spans) plugged via
-    // bodyContent — plain body= only handles single-style strings.
+private fun ConfirmationDialog(
+    foundBackupLabel: String?,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit,
+) {
     AppConfirmDialog(
-        title = RestoreCopy.CONFIRM_TITLE,
         confirmText = RestoreCopy.CONFIRM_YES,
         cancelText = RestoreCopy.CONFIRM_NO,
         onConfirm = onConfirm,
@@ -160,7 +206,15 @@ private fun ConfirmationDialog(onConfirm: () -> Unit, onCancel: () -> Unit) {
         bodyContent = {
             Text(
                 buildAnnotatedString {
-                    append(RestoreCopy.CONFIRM_BODY_INTRO)
+                    if (foundBackupLabel != null) {
+                        append(RestoreCopy.CONFIRM_FOUND_PREFIX)
+                        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                            append(foundBackupLabel)
+                        }
+                        append(RestoreCopy.CONFIRM_FOUND_SUFFIX)
+                    } else {
+                        append(RestoreCopy.CONFIRM_BODY_INTRO)
+                    }
                     withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
                         append(RestoreCopy.CONFIRM_BODY_WARNING_PREFIX)
                     }
@@ -174,6 +228,77 @@ private fun ConfirmationDialog(onConfirm: () -> Unit, onCancel: () -> Unit) {
         },
     )
 }
+
+@Composable
+private fun TypeConfirmationDialog(
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    // Type-to-confirm guard: the user must spell the keyword exactly (case
+    // and accent-insensitive) before the primary CTA unlocks. Second step
+    // of the restore flow — the destructive warning is repeated here so the
+    // user reads it right next to the input they have to type.
+    var typed by remember { mutableStateOf("") }
+    val matches = normalize(typed) == normalize(RestoreCopy.CONFIRM_TYPE_KEYWORD)
+
+    AppConfirmDialog(
+        confirmText = RestoreCopy.CONFIRM_VALIDATE,
+        cancelText = RestoreCopy.CONFIRM_NO,
+        onConfirm = onConfirm,
+        onDismiss = onCancel,
+        confirmEnabled = matches,
+        bodyContent = {
+            Text(
+                buildAnnotatedString {
+                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                        append(RestoreCopy.CONFIRM_BODY_WARNING_PREFIX)
+                    }
+                    append(RestoreCopy.CONFIRM_BODY_WARNING_MID)
+                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                        append(RestoreCopy.CONFIRM_BODY_WARNING_EMPHASIS)
+                    }
+                    append(RestoreCopy.CONFIRM_BODY_WARNING_SUFFIX)
+                }
+            )
+            Spacer(Modifier.height(16.dp))
+            Text(
+                buildAnnotatedString {
+                    append(RestoreCopy.CONFIRM_TYPE_HINT)
+                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                        append("« ${RestoreCopy.CONFIRM_TYPE_KEYWORD} »")
+                    }
+                    append(RestoreCopy.CONFIRM_TYPE_SUFFIX)
+                }
+            )
+            Spacer(Modifier.height(8.dp))
+            androidx.compose.material3.OutlinedTextField(
+                value = typed,
+                onValueChange = { typed = it },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = AppColors.accent,
+                    cursorColor = AppColors.accent,
+                ),
+            )
+        },
+    )
+}
+
+private fun normalize(input: String): String =
+    input.trim().lowercase().let { s ->
+        // Strip common French accents so "Sauvegarde" and "sauvegardé"
+        // both pass; keeps the safeguard without being pedantic.
+        s.replace('é', 'e').replace('è', 'e').replace('ê', 'e').replace('ë', 'e')
+    }
+
+private val backupTimestampFormatter: DateTimeFormatter =
+    DateTimeFormatter.ofPattern("dd/MM/yyyy 'à' HH:mm")
+
+private fun formatBackupTimestamp(epochMs: Long): String =
+    backupTimestampFormatter.format(
+        Instant.ofEpochMilli(epochMs).atZone(ZoneId.systemDefault())
+    )
 
 @Composable
 private fun PickFileDialog(onPick: () -> Unit, onCancel: () -> Unit) {

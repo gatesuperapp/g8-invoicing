@@ -54,14 +54,13 @@ fun NavGraph(
         navController = navController,
         startDestination = Screen.InvoiceList.name,
     ) {
-        // About
+        // About (Info root) + 6 sub-pages
         about(
             navController = navController,
             onClickCategory = handleCategoryClick,
             onClickBack = {
                 navigateBack(navController)
             },
-            onShareContent = onShareContent,
             onComposeEmail = onComposeEmail,
             showCategoryButton = showCategoryButton
         )

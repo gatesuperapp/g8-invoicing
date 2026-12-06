@@ -66,6 +66,7 @@ import com.a4a.g8invoicing.shared.resources.first_launch_settings_cta
 import com.a4a.g8invoicing.shared.resources.first_launch_settings_intro
 import com.a4a.g8invoicing.shared.resources.first_launch_settings_name_label
 import com.a4a.g8invoicing.shared.resources.first_launch_welcome_amigo
+import com.a4a.g8invoicing.shared.resources.first_launch_welcome_body
 import com.a4a.g8invoicing.shared.resources.first_launch_welcome_title
 import com.a4a.g8invoicing.shared.resources.account_dark_mode_switch
 import com.a4a.g8invoicing.shared.resources.onboarding_darkmode_body
@@ -168,28 +169,21 @@ fun FirstLaunchIssuerNameDialog(
                 contentAlignment = Alignment.Center,
             ) {
                 when (step) {
-                    Step.Welcome -> WelcomeStep(onNext = { step = Step.Liberty })
-                    Step.Liberty -> LibertyStep(onNext = { step = Step.Settings })
+                    // Merged Welcome + Liberty into a single intro slide.
+                    // Dark-mode step removed: the theme reads the system
+                    // default via isSystemInDarkTheme() until the user
+                    // toggles it manually in Mon compte > Apparence.
+                    Step.Welcome -> WelcomeStep(onNext = { step = Step.Settings })
                     Step.Settings -> SettingsStep(
                         name = name,
                         onNameChange = { name = it },
                         placeholder = namePlaceholder,
                         country = country,
                         onOpenPicker = { showCountryPicker = true },
-                        onSubmit = { step = Step.DarkMode },
+                        onSubmit = { step = Step.Completion },
                         onSkip = {
                             name = TextFieldValue(text = "", selection = TextRange(0))
                             country = defaultCountry
-                            step = Step.DarkMode
-                        },
-                    )
-                    Step.DarkMode -> DarkModeStep(
-                        onEnable = {
-                            onPickDarkMode(true)
-                            step = Step.Completion
-                        },
-                        onSkip = {
-                            onPickDarkMode(false)
                             step = Step.Completion
                         },
                     )
@@ -208,16 +202,14 @@ fun FirstLaunchIssuerNameDialog(
     }
 }
 
-private enum class Step { Welcome, Liberty, Settings, DarkMode, Completion }
+private enum class Step { Welcome, Settings, Completion }
 
 private fun previousStep(step: Step): Step = when (step) {
     Step.Welcome -> Step.Welcome
-    Step.Liberty -> Step.Welcome
-    Step.Settings -> Step.Liberty
-    Step.DarkMode -> Step.Settings
+    Step.Settings -> Step.Welcome
     // Not reachable — TopBar hides the back button on the completion
     // slide since we're already about to persist and dismiss.
-    Step.Completion -> Step.DarkMode
+    Step.Completion -> Step.Settings
 }
 
 @Composable
@@ -258,13 +250,21 @@ private fun WelcomeStep(onNext: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         LottieMascotSlot { BatSmilingEyes(modifier = Modifier.size(120.dp), initialDelayMs = 1000L) }
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(24.dp))
         StepTitle(stringResource(Res.string.first_launch_welcome_title))
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(14.dp))
         Text(
             text = stringResource(Res.string.first_launch_welcome_amigo),
             style = MaterialTheme.typography.textBody.copy(color = AppColors.textSecondary),
             textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(24.dp))
+        Text(
+            text = stringResource(Res.string.first_launch_welcome_body),
+            style = MaterialTheme.typography.textBody,
+            textAlign = TextAlign.Center,
+            lineHeight = 24.sp,
+            modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(40.dp))
         PrimaryCta(

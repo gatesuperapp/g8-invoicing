@@ -79,6 +79,7 @@ import com.a4a.g8invoicing.ui.shared.OnboardingDialog
 import com.a4a.g8invoicing.ui.shared.WhatsNewDialog
 import com.a4a.g8invoicing.ui.shared.animations.BatOpenMouth
 import com.a4a.g8invoicing.ui.shared.animations.BatSmilingEyes
+import com.a4a.g8invoicing.shared.resources.invoice_empty_cta
 import com.a4a.g8invoicing.ui.shared.animations.LottieMascotHalo
 import com.a4a.g8invoicing.ui.states.InvoiceState
 import com.a4a.g8invoicing.ui.states.InvoicesUiState
@@ -319,7 +320,10 @@ fun InvoiceList(
                 }
 
                 if (documentsUiState.documentStates.isEmpty() && showEmptyState) {
-                    DisplayBatHelperWelcome()
+                    EmptyListMascot(
+                        buttonLabel = stringResource(Res.string.invoice_empty_cta),
+                        onCreate = onClickNew,
+                    )
                 } else if (documentsUiState.documentStates.isNotEmpty()) {
                     Column {
                         DocumentListContent(

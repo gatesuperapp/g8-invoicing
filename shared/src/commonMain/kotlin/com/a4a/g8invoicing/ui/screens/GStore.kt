@@ -21,7 +21,11 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.outlined.Business
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.ShoppingBag
+import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.LocalShipping
@@ -59,7 +63,9 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavController
+import com.a4a.g8invoicing.backup.BackupController
 import com.a4a.g8invoicing.data.auth.ActivatedModulesRepository
+import com.a4a.g8invoicing.ui.navigation.Screen
 import com.a4a.g8invoicing.data.auth.isPremium
 import com.a4a.g8invoicing.data.models.PersonType
 import com.a4a.g8invoicing.shared.resources.Res
@@ -89,10 +95,16 @@ import com.a4a.g8invoicing.shared.resources.gstore_module_sales_order_detail
 import com.a4a.g8invoicing.shared.resources.gstore_module_sales_order_title
 import com.a4a.g8invoicing.shared.resources.gstore_module_product_categories_desc
 import com.a4a.g8invoicing.shared.resources.gstore_module_product_categories_detail
+import com.a4a.g8invoicing.shared.resources.gstore_intro_body
+import com.a4a.g8invoicing.shared.resources.gstore_intro_title
 import com.a4a.g8invoicing.shared.resources.gstore_module_product_categories_title
+import com.a4a.g8invoicing.shared.resources.gstore_premium_learn_more
 import com.a4a.g8invoicing.shared.resources.gstore_module_quote_tagging_desc
 import com.a4a.g8invoicing.shared.resources.gstore_module_quote_tagging_detail
 import com.a4a.g8invoicing.shared.resources.gstore_module_quote_tagging_title
+import com.a4a.g8invoicing.shared.resources.gstore_module_backup_recurring_desc
+import com.a4a.g8invoicing.shared.resources.gstore_module_backup_recurring_detail
+import com.a4a.g8invoicing.shared.resources.gstore_module_backup_recurring_title
 import com.a4a.g8invoicing.shared.resources.gstore_module_multi_entreprise_deactivate_blocked
 import com.a4a.g8invoicing.shared.resources.gstore_module_multi_entreprise_desc
 import com.a4a.g8invoicing.shared.resources.gstore_module_multi_entreprise_detail
@@ -137,6 +149,19 @@ private data class GStoreModule(
 )
 
 private val MODULES = listOf(
+    // Recurring DB backup via SAF to Nextcloud / local / SD card /
+    // Syncthing. Free. Toggle ON opens a folder picker + runs an
+    // immediate first backup (see onModuleToggle below). The actual
+    // activation is driven by BackupController once the first run
+    // succeeds — this list entry is purely the gStore card display.
+    GStoreModule(
+        id = ActivatedModulesRepository.MODULE_BACKUP_RECURRING,
+        titleRes = Res.string.gstore_module_backup_recurring_title,
+        descRes = Res.string.gstore_module_backup_recurring_desc,
+        detailRes = Res.string.gstore_module_backup_recurring_detail,
+        icon = Icons.Outlined.CloudSync,
+        isFree = true,
+    ),
     GStoreModule(
         id = ActivatedModulesRepository.MODULE_DELIVERY_NOTE,
         titleRes = Res.string.gstore_module_delivery_note_title,
@@ -303,30 +328,63 @@ fun GStore(
     // Tapping a card opens a fullscreen detail dialog for that module. Null = no dialog.
     var selectedModule: GStoreModule? by remember { mutableStateOf(null) }
 
+    // Backup controller — the recurring-backup module is activated by
+    // asking the user for a folder, not by flipping a bit. We route its
+    // toggle through the controller, which emits a BackupEvent that
+    // MainActivity picks up to launch the SAF tree picker.
+    val backupController: BackupController = koinInject()
+
     // Route every module toggle here so the multi-entreprise guard sits in
-    // one place. Deactivation-with-multiple-issuers → dialog; everything
-    // else falls through to the VM's toggle path (which itself gates on
+    // one place. Deactivation-with-multiple-issuers → dialog;
+    // backup-recurring → folder picker via BackupController;
+    // everything else → VM's toggle path (which itself gates on
     // FREE_MODULES / premium).
     val onModuleToggle: (String) -> Unit = { moduleId ->
         val isDeactivating = moduleId in activated
-        if (moduleId == ActivatedModulesRepository.MODULE_MULTI_ENTREPRISE &&
-            isDeactivating && issuerCount > 1
-        ) {
-            showMultiEntrepriseBlockedDialog = true
-        } else {
-            viewModel.toggleModule(moduleId)
+        when {
+            moduleId == ActivatedModulesRepository.MODULE_MULTI_ENTREPRISE &&
+                isDeactivating && issuerCount > 1 -> {
+                showMultiEntrepriseBlockedDialog = true
+            }
+            moduleId == ActivatedModulesRepository.MODULE_BACKUP_RECURRING -> {
+                if (isDeactivating) backupController.requestDisable()
+                else backupController.requestActivation()
+            }
+            else -> {
+                viewModel.toggleModule(moduleId)
+            }
         }
+    }
+
+    val introPrefs: com.a4a.g8invoicing.data.IntroDismissPrefs = koinInject()
+    var introDismissed by remember {
+        mutableStateOf(introPrefs.isDismissed(com.a4a.g8invoicing.data.IntroDismissPrefs.KEY_GSTORE))
     }
 
     ScaffoldWithDimmedOverlay(
         isDimmed = isDimActive.value,
         onDismissDim = { isDimActive.value = false },
+        containerColor = AppColors.screenGrouped,
         topBar = {
             com.a4a.g8invoicing.ui.navigation.TopBar(
                 title = stringResource(Res.string.gstore_title),
                 navController = navController,
                 onClickBackArrow = onClickBack,
-                isCancelCtaDisplayed = false
+                isCancelCtaDisplayed = false,
+                appBarAction = if (introDismissed) {
+                    com.a4a.g8invoicing.ui.navigation.AppBarAction(
+                        icon = Icons.Outlined.Info,
+                        description = "",
+                        iconSizeDp = 18,
+                        iconColor = AppColors.textPale,
+                        onClick = {
+                            introPrefs.setDismissed(
+                                com.a4a.g8invoicing.data.IntroDismissPrefs.KEY_GSTORE, false
+                            )
+                            introDismissed = false
+                        },
+                    )
+                } else null,
             )
         },
         bottomBar = {
@@ -354,15 +412,74 @@ fun GStore(
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
-                top = 28.dp,
-                bottom = 4.dp,
+                top = 112.dp,
+                // Scaffold padding pulls the bottom-bar height off-screen;
+                // add it back here so the last module row keeps its 40dp of
+                // breathing room above the GeneralBottomBar.
+                bottom = padding.calculateBottomPadding() + 40.dp,
             ),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
+            modifier = Modifier.fillMaxSize(),
         ) {
+            if (!introDismissed) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    androidx.compose.foundation.layout.BoxWithConstraints(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(AppColors.surface, RoundedCornerShape(16.dp)),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 26.dp, bottom = 26.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .background(
+                                        AppColors.accent.copy(alpha = 0.12f),
+                                        RoundedCornerShape(10.dp),
+                                    ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.ShoppingBag,
+                                    contentDescription = null,
+                                    tint = AppColors.accent,
+                                )
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Text(
+                                text = stringResource(Res.string.gstore_intro_body),
+                                modifier = Modifier.weight(1f).padding(top = 2.dp, end = 20.dp),
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    color = AppColors.textSecondary,
+                                    lineHeight = 20.sp,
+                                ),
+                            )
+                        }
+                        Text(
+                            text = "✕",
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .clickable {
+                                    introPrefs.setDismissed(
+                                        com.a4a.g8invoicing.data.IntroDismissPrefs.KEY_GSTORE,
+                                        true,
+                                    )
+                                    introDismissed = true
+                                }
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                color = AppColors.textPale,
+                                fontSize = 14.sp,
+                            ),
+                        )
+                    }
+                    Spacer(Modifier.height(40.dp))
+                }
+            }
+
             items(visibleModules) { module ->
                 GStoreModuleCard(
                     title = stringResource(module.titleRes),
@@ -389,6 +506,8 @@ fun GStore(
                             prefix = stringResource(Res.string.gstore_footer_free),
                             linkLabel = websiteLabel,
                             onClickLink = { uriHandler.openUri(websiteUrl) },
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Start,
+                            horizontalPadding = 15.dp,
                         )
                         Spacer(modifier = Modifier.height(20.dp))
                     }
@@ -414,19 +533,22 @@ fun GStore(
     if (showPremiumHint) {
         PremiumHintDialog(
             message = premiumOnlyMessage,
+            learnMoreLabel = stringResource(Res.string.gstore_premium_learn_more),
+            onLearnMore = {
+                showPremiumHint = false
+                navController.navigate(Screen.AccountPremiumBenefits.name)
+            },
             onDismiss = { showPremiumHint = false },
         )
     }
 
     if (showMultiEntrepriseBlockedDialog) {
-        // Reuse PremiumHintDialog's compact centered look — matches the
-        // existing "you tapped a locked switch" vocabulary the user
-        // already recognises from the premium gate. Explains the rule
-        // in one line without pretending to offer an override.
         PremiumHintDialog(
             message = stringResource(
                 Res.string.gstore_module_multi_entreprise_deactivate_blocked
             ),
+            learnMoreLabel = null,
+            onLearnMore = {},
             onDismiss = { showMultiEntrepriseBlockedDialog = false },
         )
     }
@@ -435,24 +557,37 @@ fun GStore(
 @Composable
 private fun PremiumHintDialog(
     message: String,
+    learnMoreLabel: String?,
+    onLearnMore: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     Dialog(onDismissRequest = onDismiss) {
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp)
-                .clickable(onClick = onDismiss)
                 .background(AppColors.surface, shape = RoundedCornerShape(14.dp))
                 .padding(horizontal = 20.dp, vertical = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 text = message,
                 style = MaterialTheme.typography.textBodySmall.copy(color = AppColors.textSecondary),
                 lineHeight = 20.sp,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onDismiss),
             )
+            if (learnMoreLabel != null) {
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = learnMoreLabel,
+                    style = MaterialTheme.typography.textBodySmall.copy(color = AppColors.accent),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.clickable(onClick = onLearnMore).padding(4.dp),
+                )
+            }
         }
     }
 }
@@ -535,7 +670,7 @@ private fun GStoreModuleCard(
                     checkedThumbColor = Color.White,
                     checkedTrackColor = AppColors.switchCheckedTrack,
                     uncheckedThumbColor = AppColors.switchUncheckedThumb,
-                    uncheckedTrackColor = if (isUnlocked) AppColors.switchUncheckedTrackLocked else AppColors.switchUncheckedTrack,
+                    uncheckedTrackColor = AppColors.switchUncheckedTrackLocked,
                     uncheckedBorderColor = Color.Transparent,
                 ),
             )
@@ -642,7 +777,7 @@ private fun ModuleDetailDialog(
                         checkedThumbColor = Color.White,
                         checkedTrackColor = AppColors.switchCheckedTrack,
                         uncheckedThumbColor = AppColors.switchUncheckedThumb,
-                        uncheckedTrackColor = if (isUnlocked) AppColors.switchUncheckedTrackLocked else AppColors.switchUncheckedTrack,
+                        uncheckedTrackColor = AppColors.switchUncheckedTrackLocked,
                         uncheckedBorderColor = Color.Transparent,
                     ),
                 )

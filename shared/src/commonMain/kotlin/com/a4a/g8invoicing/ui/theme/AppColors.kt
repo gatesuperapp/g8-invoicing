@@ -22,6 +22,10 @@ import androidx.compose.ui.graphics.Color
 data class AppColorScheme(
     // Surfaces / backgrounds
     val screen: Color,
+    // Warm light grey used as the background of iOS-style grouped list
+    // pages (Info / Mon compte / gStore). Sits between [screen] and
+    // [surface] so the white group cards still read as elevated.
+    val screenGrouped: Color,
     val surface: Color,
     val surfaceSubtle: Color,
     val surfaceMuted: Color,
@@ -96,11 +100,12 @@ data class AppColorScheme(
 
 val LightAppColors = AppColorScheme(
     screen        = Color(0xFFF9F9F9),
+    screenGrouped = Color(0xFFF3F1EF),
     surface       = Color(0xFFFFFFFF),
     surfaceSubtle = Color(0xFFF5F5F5),
     surfaceMuted  = Color(0xFFEEEEEE),
     bottomBar     = Color(0xFFC1C1C1),
-    inputSurface  = Color(0xFFF0F0F0),   // matches the legacy TopBar SearchFieldGrey
+    inputSurface  = Color(0xFFE8E4E0),   // warm grey, dark enough to read on top of screenGrouped (#F3F1EF)
     ripple        = Color(0xFF000000),   // preserves the legacy pure-black ripple ink
     switchUncheckedThumb       = Color(0xFFFFFFFF),  // unchanged from legacy Switch defaults
     switchUncheckedTrack       = Color(0xFFE5E2E7),  // matches the gStore locked-off track
@@ -154,6 +159,7 @@ val DarkAppColors = AppColorScheme(
     // layered by lightness: screen (base) < surface (card) < surfaceSubtle
     // (list row) < surfaceMuted (greyed panel).
     screen        = Color(0xFF1E1B21),
+    screenGrouped = Color(0xFF231F26),
     surface       = Color(0xFF272229),
     surfaceSubtle = Color(0xFF2E2830),
     surfaceMuted  = Color(0xFF35303B),
@@ -185,7 +191,11 @@ val DarkAppColors = AppColorScheme(
     separatorForm = Color(0xFF3A3540),
 
     accent        = Color(0xFFD48ED3),   // matches textLink — one violet everywhere
-    buttonActive  = Color(0xFFD48ED3),
+    // Buttons sit on a dark surface — the soft #D48ED3 washes out against
+    // dark cards and gives a weak 2:1 contrast with the white label. The
+    // deeper #7B2A82 (sibling of switchCheckedTrack #7A2179) jumps to ~8:1
+    // against white and reads as an actual pressable surface.
+    buttonActive  = Color(0xFF7B2A82),
     buttonDisabled= Color(0xFF3A3A3A),
     dangerAccent  = Color(0xFFEF5350),   // Material Red 400 — softer on dark
 

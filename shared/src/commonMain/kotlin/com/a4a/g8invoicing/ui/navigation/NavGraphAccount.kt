@@ -9,6 +9,14 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.a4a.g8invoicing.ui.screens.Account
+import com.a4a.g8invoicing.ui.screens.AccountBackupDataScreen
+import com.a4a.g8invoicing.ui.screens.AccountBackupPdfScreen
+import com.a4a.g8invoicing.ui.screens.AccountCurrencyScreen
+import com.a4a.g8invoicing.ui.screens.AccountLanguageScreen
+import com.a4a.g8invoicing.ui.screens.AccountPremiumBenefitsScreen
+import com.a4a.g8invoicing.ui.screens.AccountPremiumInfoScreen
+import com.a4a.g8invoicing.ui.screens.AccountPremiumManageScreen
+import com.a4a.g8invoicing.ui.screens.AccountPremiumScreen
 import com.a4a.g8invoicing.ui.screens.ExportResult
 import com.a4a.g8invoicing.ui.shared.PlatformBackHandler
 import com.a4a.g8invoicing.ui.shared.currentTimeMillis
@@ -63,6 +71,56 @@ fun NavGraphBuilder.account(
             expandSection = section,
             isDarkMode = isDarkMode,
             onSetDarkMode = onSetDarkMode,
+        )
+    }
+
+    composable(route = Screen.AccountPremium.name) {
+        AccountPremiumScreen(
+            navController = navController,
+            onClickBack = { navController.navigateUp() },
+        )
+    }
+    composable(route = Screen.AccountPremiumBenefits.name) {
+        AccountPremiumBenefitsScreen(
+            navController = navController,
+            onClickBack = { navController.navigateUp() },
+        )
+    }
+    composable(route = Screen.AccountPremiumManage.name) {
+        AccountPremiumManageScreen(
+            navController = navController,
+            onClickBack = { navController.navigateUp() },
+        )
+    }
+    composable(route = Screen.AccountPremiumInfo.name) {
+        AccountPremiumInfoScreen(
+            navController = navController,
+            onClickBack = { navController.navigateUp() },
+        )
+    }
+    composable(route = Screen.AccountBackupPdf.name) {
+        AccountBackupPdfScreen(
+            navController = navController,
+            onClickBack = { navController.navigateUp() },
+        )
+    }
+    composable(route = Screen.AccountBackupData.name) {
+        AccountBackupDataScreen(
+            navController = navController,
+            onClickBack = { navController.navigateUp() },
+            onRestoreDatabase = onRestoreDatabase,
+        )
+    }
+    composable(route = Screen.AccountCurrency.name) {
+        AccountCurrencyScreen(
+            navController = navController,
+            onClickBack = { navController.navigateUp() },
+        )
+    }
+    composable(route = Screen.AccountLanguage.name) {
+        AccountLanguageScreen(
+            navController = navController,
+            onClickBack = { navController.navigateUp() },
         )
     }
 }

@@ -1,0 +1,1 @@
+Neues kostenloses Modul „Automatische Sicherung": Deine Daten (Kunden, Produkte, Dokumente) werden alle 24 h in den Ordner deiner Wahl kopiert — lokaler Speicher, SD-Karte, Nextcloud, Syncthing… Zu aktivieren unter Mein Konto > Datensicherung.

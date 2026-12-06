@@ -1,0 +1,1 @@
+New free "Automatic backup" module: your data (clients, products, documents) is zipped and copied every 24 h to the folder of your choice — local storage, SD card, Nextcloud, Syncthing… Enable it in My account > Data backup.

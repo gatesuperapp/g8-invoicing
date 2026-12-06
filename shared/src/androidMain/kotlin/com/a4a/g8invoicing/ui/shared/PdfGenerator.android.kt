@@ -9,15 +9,21 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
 import androidx.core.content.FileProvider
+import androidx.documentfile.provider.DocumentFile
 import com.a4a.g8invoicing.ui.states.DocumentState
 import java.io.File
 
 /**
- * Android Context holder for PDF operations.
- * Must be set before using PdfFileManager.
+ * Android Context holder for PDF operations. Also carries an optional
+ * [customPdfFolderUriProvider] — when non-null and the provider returns a
+ * Uri, PDFs are written into that SAF tree via ContentResolver instead of
+ * the default MediaStore Download/g8 insert. Wired at application
+ * startup by G8Invoicing.onCreate; falls back to the system default when
+ * either the provider is null or the user hasn't picked a custom folder.
  */
 object AndroidPdfContext {
     var context: Context? = null
+    var customPdfFolderUriProvider: (() -> Uri?)? = null
 
     // Cache for last exported PDF URI (Android 10+)
     var lastExportedPdfUri: Uri? = null
@@ -51,31 +57,14 @@ actual class PdfFileManager actual constructor() {
         val tempFile = File(tempFilePath)
 
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            // Android 10+: use MediaStore. Let MediaStore auto-suffix on name
-            // collision (e.g. "F001 (1).pdf") so re-exporting doesn't clobber the
-            // previous PDF. Previously we tried to delete first, which succeeded
-            // for credit notes (silent overwrite) but not for invoices.
-            val contentValues = ContentValues().apply {
-                put(MediaStore.Downloads.DISPLAY_NAME, finalFileName)
-                put(MediaStore.Downloads.MIME_TYPE, "application/pdf")
-                put(MediaStore.Downloads.RELATIVE_PATH, "Download/g8")
+            val customUri = AndroidPdfContext.customPdfFolderUriProvider?.invoke()
+            val targetUri = if (customUri != null) {
+                writeToCustomFolder(customUri, tempFile, finalFileName)
+            } else {
+                writeToMediaStoreDownloads(tempFile, finalFileName)
             }
-
-            val resolver = context.contentResolver
-            // insert() returns null on failure (e.g. filename too long, quota, disk
-            // full). Throwing surfaces the failure through the exporter's try/catch;
-            // silently continuing would leave the UI in ExportStatus.DONE with no file.
-            val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues)
-                ?: throw IllegalStateException("MediaStore.insert returned null for $finalFileName")
-
-            resolver.openOutputStream(uri)?.use { outputStream ->
-                tempFile.inputStream().use { inputStream ->
-                    inputStream.copyTo(outputStream)
-                }
-            }
-            AndroidPdfContext.lastExportedPdfUri = uri
+            AndroidPdfContext.lastExportedPdfUri = targetUri
             AndroidPdfContext.lastExportedPdfFileName = finalFileName
-
             tempFile.delete()
             finalFileName
         } else {
@@ -87,6 +76,49 @@ actual class PdfFileManager actual constructor() {
             tempFile.delete()
             destPath
         }
+    }
+
+    // Android 10+ writer — original path when the user hasn't picked a
+    // custom folder. MediaStore auto-suffixes on name collision (e.g.
+    // "F001 (1).pdf") so re-exporting doesn't clobber the previous PDF.
+    private fun writeToMediaStoreDownloads(tempFile: File, finalFileName: String): Uri {
+        val contentValues = ContentValues().apply {
+            put(MediaStore.Downloads.DISPLAY_NAME, finalFileName)
+            put(MediaStore.Downloads.MIME_TYPE, "application/pdf")
+            put(MediaStore.Downloads.RELATIVE_PATH, "Download/g8")
+        }
+        val resolver = context.contentResolver
+        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues)
+            ?: throw IllegalStateException("MediaStore.insert returned null for $finalFileName")
+        resolver.openOutputStream(uri)?.use { outputStream ->
+            tempFile.inputStream().use { it.copyTo(outputStream) }
+        }
+        return uri
+    }
+
+    // Android 10+ writer — user picked a custom SAF folder. We overwrite
+    // on same name (`findFile` + delete) so the behaviour matches the
+    // MediaStore path's "replace the file for that invoice" when the user
+    // re-exports. MediaStore would have auto-suffixed, but inside a user
+    // folder they probably expect the newer PDF to replace the older one
+    // for the same invoice number.
+    private fun writeToCustomFolder(
+        treeUri: Uri,
+        tempFile: File,
+        finalFileName: String,
+    ): Uri {
+        val tree = DocumentFile.fromTreeUri(context, treeUri)
+            ?: throw IllegalStateException("Custom PDF folder inaccessible: $treeUri")
+        if (!tree.canWrite()) {
+            throw IllegalStateException("No write permission on PDF folder (permission lost?)")
+        }
+        tree.findFile(finalFileName)?.delete()
+        val target = tree.createFile("application/pdf", finalFileName)
+            ?: throw IllegalStateException("Could not create $finalFileName in custom folder")
+        context.contentResolver.openOutputStream(target.uri, "wt")?.use { outputStream ->
+            tempFile.inputStream().use { it.copyTo(outputStream) }
+        } ?: throw IllegalStateException("Could not open $finalFileName for writing")
+        return target.uri
     }
 
     actual fun deleteTempFile(filePath: String) {

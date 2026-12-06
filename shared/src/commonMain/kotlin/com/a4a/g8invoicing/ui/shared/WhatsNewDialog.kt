@@ -40,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.a4a.g8invoicing.shared.resources.Res
+import com.a4a.g8invoicing.shared.resources.whats_new_backup_auto_description
+import com.a4a.g8invoicing.shared.resources.whats_new_backup_auto_title
 import com.a4a.g8invoicing.shared.resources.whats_new_close
 import com.a4a.g8invoicing.shared.resources.whats_new_discover
 import com.a4a.g8invoicing.shared.resources.whats_new_done
@@ -64,11 +66,17 @@ fun WhatsNewDialog(
     appVersion: String = "",
     onDismiss: () -> Unit
 ) {
-    val featurePages = emptyList<WhatsNewPage>()
-    // Dialog no-ops when there is nothing to show (2.4 ships its single
-    // notice via a dedicated dialog in MainCompose, so the list is empty).
-    // LaunchedEffect-wrapped onDismiss so the state write happens off the
-    // composition thread; a direct call would loop recomposition.
+    // 2.5 release — single slide about the auto-backup module.
+    val featurePages = listOf(
+        WhatsNewPage(
+            emoji = "☁️",
+            title = stringResource(Res.string.whats_new_backup_auto_title),
+            description = stringResource(Res.string.whats_new_backup_auto_description),
+        ),
+    )
+    // Dialog no-ops when there is nothing to show (kept for future releases
+    // that ship their own dedicated notice). LaunchedEffect-wrapped onDismiss
+    // so the state write happens off the composition thread.
     if (featurePages.isEmpty()) {
         LaunchedEffect(Unit) { onDismiss() }
         return

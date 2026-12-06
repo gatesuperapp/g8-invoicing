@@ -12,6 +12,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -91,6 +92,8 @@ import com.a4a.g8invoicing.data.LocaleManager
 import com.a4a.g8invoicing.data.currencyDisplayName
 import com.a4a.g8invoicing.data.currencySymbol
 import com.a4a.g8invoicing.ui.screens.shared.CurrencyPicker
+import com.a4a.g8invoicing.backup.BackupController
+import com.a4a.g8invoicing.pdf.PdfFolderController
 import com.a4a.g8invoicing.data.auth.SubscriptionState
 import com.a4a.g8invoicing.data.auth.isPremium
 import com.a4a.g8invoicing.shared.resources.Res
@@ -107,8 +110,17 @@ import com.a4a.g8invoicing.shared.resources.about_language_system
 import com.a4a.g8invoicing.shared.resources.about_title_language
 import com.a4a.g8invoicing.shared.resources.account_currency_title
 import com.a4a.g8invoicing.shared.resources.account_currency_and_language_title
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.Switch
 import com.a4a.g8invoicing.ui.shared.AlertDialogDeleteDocument
+import com.a4a.g8invoicing.ui.shared.AppChoiceDialog
+import com.a4a.g8invoicing.ui.shared.AppDialogChoice
 import com.a4a.g8invoicing.ui.shared.CollapsibleSection
+import com.a4a.g8invoicing.ui.shared.SettingsGroup
+import com.a4a.g8invoicing.ui.shared.SettingsGroupLabel
+import com.a4a.g8invoicing.ui.shared.SettingsHeaderBlock
+import com.a4a.g8invoicing.ui.shared.SettingsRow
 import com.a4a.g8invoicing.ui.shared.FormInputsValidator
 import com.a4a.g8invoicing.ui.shared.WebsiteFooter
 import com.a4a.g8invoicing.shared.resources.account_auth_email_label
@@ -119,8 +131,6 @@ import com.a4a.g8invoicing.shared.resources.account_auth_error
 import com.a4a.g8invoicing.shared.resources.account_auth_invalid_email
 import com.a4a.g8invoicing.shared.resources.account_auth_link_sent
 import com.a4a.g8invoicing.shared.resources.account_auth_send_link
-import com.a4a.g8invoicing.shared.resources.account_auth_subtitle
-import com.a4a.g8invoicing.shared.resources.account_auth_title
 import com.a4a.g8invoicing.shared.resources.account_add_company
 import com.a4a.g8invoicing.shared.resources.account_appearance_title
 import com.a4a.g8invoicing.shared.resources.account_dark_mode_switch
@@ -144,10 +154,37 @@ import com.a4a.g8invoicing.shared.resources.about_download_database
 import com.a4a.g8invoicing.shared.resources.about_title_backup
 import com.a4a.g8invoicing.shared.resources.account_auth_link_expired
 import com.a4a.g8invoicing.shared.resources.account_auth_login_failed
+import com.a4a.g8invoicing.shared.resources.account_header_description
+import com.a4a.g8invoicing.shared.resources.account_premium_activated
+import com.a4a.g8invoicing.shared.resources.account_premium_deactivated
+import com.a4a.g8invoicing.shared.resources.account_row_backup_data
+import com.a4a.g8invoicing.shared.resources.account_row_currency
+import com.a4a.g8invoicing.shared.resources.account_row_language
+import com.a4a.g8invoicing.shared.resources.account_row_backup_pdf
+import com.a4a.g8invoicing.shared.resources.account_row_dark_mode
+import com.a4a.g8invoicing.shared.resources.account_row_premium
+import com.a4a.g8invoicing.shared.resources.account_section_appearance
+import com.a4a.g8invoicing.shared.resources.account_section_backup
+import com.a4a.g8invoicing.shared.resources.account_section_preferences
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_ago_days
+import com.a4a.g8invoicing.shared.resources.account_backup_data_inactive_body
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_ago_hours
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_ago_just_now
+import com.a4a.g8invoicing.shared.resources.account_backup_auto_ago_minutes
+import com.a4a.g8invoicing.shared.resources.account_backup_cta_restore
+import com.a4a.g8invoicing.shared.resources.account_backup_cta_save
+import com.a4a.g8invoicing.shared.resources.account_backup_cta_save_now
 import com.a4a.g8invoicing.shared.resources.account_backup_dialog_message
 import com.a4a.g8invoicing.shared.resources.account_backup_dialog_no
 import com.a4a.g8invoicing.shared.resources.account_backup_dialog_title
 import com.a4a.g8invoicing.shared.resources.account_backup_dialog_yes
+import com.a4a.g8invoicing.shared.resources.account_backup_premium_teaser
+import com.a4a.g8invoicing.shared.resources.account_backup_row_folder_label
+import com.a4a.g8invoicing.shared.resources.account_backup_row_subtitle_backup
+import com.a4a.g8invoicing.shared.resources.account_backup_row_subtitle_pdf
+import com.a4a.g8invoicing.shared.resources.account_backup_row_subtitle_unified
+import com.a4a.g8invoicing.shared.resources.account_backup_status_last
+import com.a4a.g8invoicing.shared.resources.account_backup_status_never
 import com.a4a.g8invoicing.shared.resources.account_delete_cta
 import com.a4a.g8invoicing.shared.resources.account_delete_dialog_cancel
 import com.a4a.g8invoicing.shared.resources.account_delete_dialog_confirm
@@ -168,6 +205,7 @@ import com.a4a.g8invoicing.ui.theme.AppColors
 import com.a4a.g8invoicing.ui.theme.ColorDarkGrayTransp
 import com.a4a.g8invoicing.ui.theme.ColorHotPink
 import com.a4a.g8invoicing.ui.theme.ColorOrange
+import com.a4a.g8invoicing.ui.theme.ColorOrangeAmber
 import com.a4a.g8invoicing.ui.theme.ColorRedLate
 import com.a4a.g8invoicing.ui.states.ClientOrIssuerState
 import com.a4a.g8invoicing.ui.viewmodels.ClientOrIssuerListViewModel
@@ -256,16 +294,35 @@ fun Account(
         }
     }
 
+    val introPrefs: com.a4a.g8invoicing.data.IntroDismissPrefs = koinInject()
+    var introDismissed by remember {
+        mutableStateOf(introPrefs.isDismissed(com.a4a.g8invoicing.data.IntroDismissPrefs.KEY_ACCOUNT))
+    }
+
     ScaffoldWithDimmedOverlay(
         isDimmed = isDimActive.value,
         onDismissDim = { isDimActive.value = false },
-        containerColor = AppColors.surface,
+        containerColor = AppColors.screenGrouped,
         topBar = {
             com.a4a.g8invoicing.ui.navigation.TopBar(
                 title = stringResource(Res.string.drawer_my_account),
                 navController = navController,
                 onClickBackArrow = onClickBack,
-                isCancelCtaDisplayed = false
+                isCancelCtaDisplayed = false,
+                appBarAction = if (introDismissed) {
+                    com.a4a.g8invoicing.ui.navigation.AppBarAction(
+                        icon = Icons.Outlined.Info,
+                        description = "",
+                        iconSizeDp = 18,
+                        iconColor = AppColors.textPale,
+                        onClick = {
+                            introPrefs.setDismissed(
+                                com.a4a.g8invoicing.data.IntroDismissPrefs.KEY_ACCOUNT, false
+                            )
+                            introDismissed = false
+                        },
+                    )
+                } else null,
             )
         },
         bottomBar = {
@@ -279,156 +336,174 @@ fun Account(
             )
         },
     ) { _ ->
-        // Mirror the Infos screen: ignore Scaffold's content padding and lay out from
-        // the top of the screen, the TopBar overlaying. Single 130dp top padding (not
-        // stacked with the TopBar's ~64dp) keeps the visual rhythm identical to Infos.
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(AppColors.screenGrouped),
+        ) {
             Column(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
-                    .padding(
-                        top = 130.dp,
-                        bottom = 140.dp,
-                        start = 40.dp,
-                        end = 40.dp,
-                    )
+                    .padding(top = 120.dp, bottom = 140.dp, start = 16.dp, end = 16.dp)
                     .fillMaxSize(),
-                verticalArrangement = Arrangement.Top,
-                horizontalAlignment = Alignment.Start
             ) {
-                // ============ Auth section (no title — per design) ============
-                if (uiState.isLoggedIn) {
-                    val subscriptionState by viewModel.subscriptionState.collectAsState()
-                    LoggedInContent(
-                        email = uiState.userEmail,
-                        subscriptionState = subscriptionState,
-                        onLogout = { viewModel.logout() },
-                        onOpenManageSubscription = { fallbackUrl ->
-                            viewModel.openCustomerPortal(fallbackUrl) { url ->
-                                uriHandler.openUri(url)
-                            }
+                val subscriptionState by viewModel.subscriptionState.collectAsState()
+                val isPremium = subscriptionState.isPremium()
+
+                if (!introDismissed) {
+                    SettingsHeaderBlock(
+                        description = stringResource(Res.string.account_header_description),
+                        icon = androidx.compose.material.icons.Icons.Outlined.Person,
+                        onDismiss = {
+                            introPrefs.setDismissed(
+                                com.a4a.g8invoicing.data.IntroDismissPrefs.KEY_ACCOUNT, true
+                            )
+                            introDismissed = true
                         },
-                    )
-                } else {
-                    LoggedOutContent(
-                        uiState = uiState,
-                        onSubmit = { viewModel.requestMagicLink(it) },
-                        onClearError = { viewModel.clearError() },
-                        onClearSuccess = { viewModel.clearSuccess() },
-                        uriHandler = uriHandler,
                     )
                 }
 
-                Spacer(modifier = Modifier.height(30.dp))
-
-                CollapsibleSection(title = stringResource(Res.string.about_title_backup)) {
-                    Text(
-                        modifier = Modifier.padding(bottom = 16.dp),
-                        text = stringResource(Res.string.about_backup_text)
+                // Premium block
+                SettingsGroup {
+                    SettingsRow(
+                        label = stringResource(Res.string.account_row_premium),
+                        value = stringResource(
+                            if (isPremium) Res.string.account_premium_activated
+                            else Res.string.account_premium_deactivated
+                        ),
+                        showDivider = false,
+                        onClick = { navController.navigate(Screen.AccountPremium.name) },
                     )
-
-                    Button(
-                        modifier = Modifier
-                            .align(Alignment.CenterHorizontally)
-                            .border(
-                                BorderStroke(width = 4.dp, brush = ctaBrush),
-                                shape = RoundedCornerShape(50)
-                            ),
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp),
-                        onClick = {
-                            val result = onExportDatabase()
-                            when (result) {
-                                is ExportResult.Success -> {
-                                    exportedFilePath = result.filePath
-                                    showSendDatabaseByEmailDialog = true
-                                }
-                                is ExportResult.Error -> {
-                                    exportErrorMessage = result.message
-                                    showExportErrorDialog = true
-                                }
-                            }
-                        },
-                    ) {
-                        Text(stringResource(Res.string.about_download_database))
-                    }
-
-                    // Secondary CTA under the download button — opens the
-                    // restore flow (SAF picker → validation → kill process →
-                    // Application.onCreate applies the swap on next launch).
-                    // TODO(i18n): "Restaurer" hardcoded; extract via the
-                    // translations branch (e.g. `account_restore_database`).
-                    TextButton(
-                        modifier = Modifier.align(Alignment.CenterHorizontally),
-                        onClick = onRestoreDatabase,
-                    ) {
-                        Text(
-                            text = "Restaurer",
-                            color = AppColors.accent,
-                        )
-                    }
                 }
 
-                Spacer(modifier = Modifier.height(30.dp))
+                // Sauvegarde block
+                SettingsGroupLabel(
+                    stringResource(Res.string.account_section_backup)
+                )
+                SettingsGroup {
+                    SettingsRow(
+                        label = stringResource(Res.string.account_row_backup_pdf),
+                        onClick = { navController.navigate(Screen.AccountBackupPdf.name) },
+                    )
+                    SettingsRow(
+                        label = stringResource(Res.string.account_row_backup_data),
+                        showDivider = false,
+                        onClick = { navController.navigate(Screen.AccountBackupData.name) },
+                    )
+                }
 
+                // Mes entreprises block
                 val myCompaniesTitle = if (issuersCount <= 1) {
                     stringResource(Res.string.drawer_my_company)
                 } else {
                     stringResource(Res.string.account_my_companies)
                 }
-                CollapsibleSection(
-                    title = myCompaniesTitle,
-                    initiallyExpanded = expandSection == "my_companies",
-                ) {
+                SettingsGroupLabel(myCompaniesTitle)
+                SettingsGroup {
                     MyCompaniesSection(navController = navController)
                 }
 
-                Spacer(modifier = Modifier.height(30.dp))
-
-                CollapsibleSection(title = stringResource(Res.string.account_currency_and_language_title)) {
-                    CurrencySelector()
-                    Spacer(modifier = Modifier.height(8.dp))
-                    LanguageSelector()
+                // Préférences — rows that navigate to dedicated sub-pages.
+                val currencyManager: com.a4a.g8invoicing.data.CurrencyManager = koinInject()
+                val localeManager: com.a4a.g8invoicing.data.LocaleManager = koinInject()
+                val currentCurrency = currencyManager.currentCurrency
+                val currentLanguage = localeManager.currentLanguage
+                val languageLabel = when (currentLanguage) {
+                    com.a4a.g8invoicing.data.AppLanguage.SYSTEM ->
+                        stringResource(Res.string.about_language_system)
+                    com.a4a.g8invoicing.data.AppLanguage.FRENCH ->
+                        stringResource(Res.string.about_language_french)
+                    com.a4a.g8invoicing.data.AppLanguage.ENGLISH ->
+                        stringResource(Res.string.about_language_english)
+                    com.a4a.g8invoicing.data.AppLanguage.GERMAN ->
+                        stringResource(Res.string.about_language_german)
+                    com.a4a.g8invoicing.data.AppLanguage.SPANISH ->
+                        stringResource(Res.string.about_language_spanish)
                 }
-
-                Spacer(modifier = Modifier.height(30.dp))
-
-                CollapsibleSection(title = stringResource(Res.string.account_appearance_title)) {
-                    AppearanceSection(
-                        isDarkMode = isDarkMode,
-                        onSetDarkMode = onSetDarkMode,
+                SettingsGroupLabel(
+                    stringResource(Res.string.account_section_preferences)
+                )
+                SettingsGroup {
+                    SettingsRow(
+                        label = stringResource(Res.string.account_row_currency),
+                        value = currentCurrency,
+                        onClick = { navController.navigate(Screen.AccountCurrency.name) },
+                    )
+                    SettingsRow(
+                        label = stringResource(Res.string.account_row_language),
+                        value = languageLabel,
+                        showDivider = false,
+                        onClick = { navController.navigate(Screen.AccountLanguage.name) },
                     )
                 }
 
-                // "Avancé" — only relevant while logged in, since the only action
-                // (account deletion) targets the server-side user record.
-                if (uiState.isLoggedIn) {
-                    Spacer(modifier = Modifier.height(30.dp))
-
-                    CollapsibleSection(title = stringResource(Res.string.account_section_advanced)) {
-                        Text(
-                            modifier = Modifier
-                                .clickable(enabled = !uiState.isDeleting) {
-                                    showDeleteAccountDialog = true
-                                },
-                            text = stringResource(Res.string.account_delete_cta),
-                            style = MaterialTheme.typography.textSecondary.copy(
-                                color = ColorRedLate,
-                                textDecoration = TextDecoration.Underline,
-                            ),
-                        )
-                    }
+                // Apparence
+                SettingsGroupLabel(
+                    stringResource(Res.string.account_section_appearance)
+                )
+                SettingsGroup {
+                    SettingsRow(
+                        label = stringResource(Res.string.account_row_dark_mode),
+                        showChevron = false,
+                        showDivider = false,
+                        trailing = {
+                            // requiredSize constrains both the layout size
+                            // and the tap target so the row stays at 44dp;
+                            // scale only transforms the visual, not the
+                            // intrinsic 52×32 dp Material3 Switch bounds.
+                            Box(
+                                modifier = Modifier.requiredSize(width = 40.dp, height = 24.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Switch(
+                                    checked = isDarkMode,
+                                    onCheckedChange = onSetDarkMode,
+                                    modifier = Modifier.scale(0.7f),
+                                    colors = androidx.compose.material3.SwitchDefaults.colors(
+                                        checkedThumbColor = androidx.compose.ui.graphics.Color.White,
+                                        checkedTrackColor = AppColors.switchCheckedTrack,
+                                        checkedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+                                        uncheckedThumbColor = AppColors.switchUncheckedThumb,
+                                        uncheckedTrackColor = AppColors.switchUncheckedTrack,
+                                        uncheckedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+                                    ),
+                                )
+                            }
+                        },
+                    )
                 }
 
-                Spacer(modifier = Modifier.height(100.dp))
+                // Avancé — delete account hidden behind a hint-style row
+                if (uiState.isLoggedIn) {
+                    Spacer(modifier = Modifier.height(24.dp))
+                    Text(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                            .clickable(enabled = !uiState.isDeleting) {
+                                showDeleteAccountDialog = true
+                            },
+                        text = stringResource(Res.string.account_delete_cta),
+                        style = MaterialTheme.typography.textSecondary.copy(
+                            color = ColorRedLate,
+                            textDecoration = TextDecoration.Underline,
+                        ),
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
 
                 val websiteUrl = stringResource(Res.string.account_website_url)
                 WebsiteFooter(
                     prefix = stringResource(Res.string.gstore_footer_free),
                     linkLabel = stringResource(Res.string.account_website_label),
                     onClickLink = { uriHandler.openUri(websiteUrl) },
+                    textAlign = TextAlign.Start,
+                    horizontalPadding = 15.dp,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 LegalLinksFooter(uriHandler = uriHandler)
+                Spacer(modifier = Modifier.height(40.dp))
             }
         }
 
@@ -615,7 +690,7 @@ private const val OFFLINE_MESSAGE_FR =
     "Tu sembles hors-ligne.. ou ta connexion internet (Wi-Fi ou données mobile) est instable."
 
 @Composable
-private fun ColumnScope.LoggedOutContent(
+internal fun ColumnScope.LoggedOutContent(
     uiState: AccountUiState,
     onSubmit: (String) -> Unit,
     onClearError: () -> Unit,
@@ -627,12 +702,6 @@ private fun ColumnScope.LoggedOutContent(
     // value. We don't want to flash a red error while they're still typing.
     var hasAttemptedSubmit by remember { mutableStateOf(false) }
 
-    Text(
-        text = stringResource(Res.string.account_auth_title),
-        style = MaterialTheme.typography.textBodyBold,
-    )
-
-    Spacer(modifier = Modifier.height(16.dp))
 
     val violetSelectionColors = TextSelectionColors(
         handleColor = Color.Transparent,
@@ -1063,6 +1132,238 @@ private fun LanguageSelector(
 // (textBodyBold label taking the remaining width, Switch scale(0.8f) with
 // violet track / white thumb / transparent borders) so this new toggle
 // doesn't invent a style.
+/**
+ * Mon Compte > Sauvegarde section — row-based layout.
+ *
+ * A single composable renders three visual states gated on
+ * (isPremium, backupState.isActive):
+ *
+ *  - Non-premium / Premium + module OFF: one "Dossier" row for the
+ *    PDF+manual-export location, a status line with alert colouring,
+ *    a side-by-side [Sauvegarder] [Restaurer] action row, and a
+ *    tappable premium teaser that navigates to the gStore module.
+ *  - Premium + module ON: same shell; the Dossier row splits into two
+ *    lines when the PDF folder and the auto-backup folder don't match
+ *    (so the user sees both); the status line reads the auto-backup
+ *    last-run; the primary CTA becomes "Sauvegarder maintenant";
+ *    teaser is hidden.
+ *
+ * The 30-day alert threshold flips the status line amber when either
+ * no backup has ever been made or the last one is too old — the user
+ * doesn't have to read a paragraph to know they're at risk.
+ */
+@Composable
+private fun ColumnScope.BackupSection(
+    isPremium: Boolean,
+    navController: NavController,
+    onExportDatabase: () -> ExportResult,
+    onRestoreDatabase: () -> Unit,
+    onPickedExport: (String) -> Unit,
+    onExportFailed: (String) -> Unit,
+) {
+    val backupController: BackupController = koinInject()
+    val backupState by backupController.state.collectAsState()
+    val pdfController: PdfFolderController = koinInject()
+    val pdfState by pdfController.state.collectAsState()
+
+    val isAutoActive = isPremium && backupState.isActive
+    val backupFolderName = backupState.folderDisplayName
+
+    CollapsibleSection(title = stringResource(Res.string.about_title_backup)) {
+        // Folder row(s): unified when the PDF folder is the same as the
+        // auto-backup folder (or auto isn't active), two rows when the
+        // user split them.
+        val foldersMatch = backupFolderName != null &&
+            pdfState.isCustom &&
+            pdfState.displayName == backupFolderName
+        if (isAutoActive && !foldersMatch && backupFolderName != null) {
+            FolderRow(
+                label = stringResource(Res.string.account_backup_row_subtitle_pdf),
+                folderDisplay = pdfState.displayName,
+                onClick = { pdfController.requestChangeFolder() },
+            )
+            FolderRow(
+                label = stringResource(Res.string.account_backup_row_subtitle_backup),
+                folderDisplay = backupFolderName,
+                onClick = { backupController.requestChangeFolder() },
+            )
+        } else {
+            FolderRow(
+                label = stringResource(Res.string.account_backup_row_folder_label),
+                folderDisplay = pdfState.displayName,
+                subtitle = stringResource(Res.string.account_backup_row_subtitle_unified),
+                onClick = { pdfController.requestChangeFolder() },
+            )
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        BackupStatusLine(state = backupState, isAutoActive = isAutoActive)
+        if (!isAutoActive) {
+            Text(
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                text = stringResource(Res.string.account_backup_data_inactive_body),
+                style = MaterialTheme.typography.textBodySmall.copy(color = AppColors.textSecondary),
+                textAlign = TextAlign.Start,
+            )
+        }
+
+        Spacer(Modifier.height(16.dp))
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Button(
+                onClick = {
+                    if (isAutoActive) {
+                        backupController.requestBackupNow()
+                    } else {
+                        when (val result = onExportDatabase()) {
+                            is ExportResult.Success -> {
+                                backupController.markManualExport()
+                                onPickedExport(result.filePath)
+                            }
+                            is ExportResult.Error -> onExportFailed(result.message)
+                        }
+                    }
+                },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = AppColors.buttonActive,
+                    contentColor = AppColors.textOnAccent,
+                ),
+            ) {
+                Text(stringResource(
+                    if (isAutoActive) Res.string.account_backup_cta_save_now
+                    else Res.string.account_backup_cta_save
+                ))
+            }
+            Spacer(Modifier.width(4.dp))
+            TextButton(onClick = onRestoreDatabase) {
+                Text(
+                    text = stringResource(Res.string.account_backup_cta_restore),
+                    color = AppColors.accent,
+                )
+            }
+        }
+
+        if (!isAutoActive) {
+            Spacer(Modifier.height(16.dp))
+            // Premium teaser routes INTO the app (gStore module) rather
+            // than an external URL: Play Store policy forbids linking to
+            // external subscription acquisition flows.
+            Text(
+                text = stringResource(Res.string.account_backup_premium_teaser),
+                color = AppColors.accent,
+                style = MaterialTheme.typography.textBodySmall,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { navController.navigate(Screen.GStore.name) }
+                    .padding(vertical = 6.dp),
+            )
+        }
+    }
+}
+
+/**
+ * List row with a label on the left, a folder arborescence on the right,
+ * and a trailing chevron. Tapping anywhere on the row opens the matching
+ * folder picker (PDF or backup — caller passes the right [onClick]).
+ */
+@Composable
+private fun FolderRow(
+    label: String,
+    folderDisplay: String,
+    onClick: () -> Unit,
+    subtitle: String? = null,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = label,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.textBody,
+            )
+            Text(
+                text = folderDisplay,
+                style = MaterialTheme.typography.textBody.copy(color = AppColors.textSecondary),
+            )
+            Text(
+                text = " ›",
+                color = AppColors.textSecondary,
+                style = MaterialTheme.typography.textBody,
+            )
+        }
+        if (subtitle != null) {
+            Text(
+                modifier = Modifier.padding(top = 2.dp),
+                text = subtitle,
+                style = MaterialTheme.typography.textBodySmall.copy(color = AppColors.textSecondary),
+            )
+        }
+    }
+}
+
+/**
+ * Single-line status: "Dernière sauvegarde : il y a 3 h ✓" in neutral
+ * grey when a save happened within the alert window, "Dernière
+ * sauvegarde : jamais ⚠" (or the age for a stale run) in warning amber
+ * otherwise. Uses the max of auto + manual timestamps so non-premium
+ * users who just hit Sauvegarder see their action acknowledged.
+ */
+@Composable
+private fun BackupStatusLine(state: com.a4a.g8invoicing.backup.BackupState, isAutoActive: Boolean) {
+    val lastEffective = listOfNotNull(
+        state.lastRunEpochMs.takeIf { it != null && it > 0 },
+        state.lastManualExportEpochMs.takeIf { it != null && it > 0 },
+    ).maxOrNull()
+    val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
+    val ageMs = lastEffective?.let { now - it }
+    val hasHardError = isAutoActive && state.lastError != null
+    val isAlert = hasHardError || ageMs == null || ageMs > ALERT_THRESHOLD_MS
+    val color = if (isAlert) ColorOrangeAmber else AppColors.textSecondary
+    val icon = if (isAlert) "⚠" else "✓"
+    val whenPart = ageMs?.let { formatRelativeAge(it) }
+        ?: stringResource(Res.string.account_backup_status_never)
+    Text(
+        modifier = Modifier.fillMaxWidth(),
+        text = stringResource(Res.string.account_backup_status_last, "$whenPart $icon"),
+        style = MaterialTheme.typography.textBody.copy(color = color),
+        textAlign = TextAlign.Start,
+    )
+}
+
+// Alert threshold for the status line: 30 days without any successful
+// save (auto or manual) flips the row amber. 30d matches a conservative
+// "worst you'd lose a month's work" heuristic — tight enough to prompt
+// action, loose enough to not cry wolf on casual users.
+private const val ALERT_THRESHOLD_MS: Long = 30L * 24L * 60L * 60L * 1000L
+
+@Composable
+private fun formatRelativeAge(ageMs: Long): String {
+    val minutes = ageMs / 60_000
+    val hours = ageMs / 3_600_000
+    val days = ageMs / 86_400_000
+    return when {
+        minutes < 1 -> stringResource(Res.string.account_backup_auto_ago_just_now)
+        hours < 1 -> stringResource(Res.string.account_backup_auto_ago_minutes, minutes.toInt())
+        days < 1 -> stringResource(Res.string.account_backup_auto_ago_hours, hours.toInt())
+        else -> stringResource(Res.string.account_backup_auto_ago_days, days.toInt())
+    }
+}
+
+private fun formatBackupTimestamp(epochMs: Long): String {
+    val local = Instant.fromEpochMilliseconds(epochMs)
+        .toLocalDateTime(TimeZone.currentSystemDefault())
+    val day = local.dayOfMonth.toString().padStart(2, '0')
+    val month = local.monthNumber.toString().padStart(2, '0')
+    val hour = local.hour.toString().padStart(2, '0')
+    val min = local.minute.toString().padStart(2, '0')
+    return "$day/$month/${local.year} $hour:$min"
+}
+
 @Composable
 private fun AppearanceSection(
     isDarkMode: Boolean,
@@ -1117,84 +1418,31 @@ private fun MyCompaniesSection(
     val issuers = issuersUiState.clientsOrIssuerList.orEmpty()
     val activated by modulesRepo.state.collectAsState()
     val multiEntrepriseOn = ActivatedModulesRepository.MODULE_MULTI_ENTREPRISE in activated
-    val scope = rememberCoroutineScope()
-    // Non-null when the user tapped delete on an entreprise that still has
-    // clients/products/documents attached. Triggers the alert; user can only
-    // dismiss (destructive path is deliberately not offered — data must be
-    // detached or deleted first).
-    var deleteBlocked by remember { mutableStateOf(false) }
-    // Non-null when the user tapped delete on an empty entreprise: hold until
-    // the user confirms via the AlertDialogDeleteDocument prompt. Deleting an
-    // entreprise is irreversible, so the single-tap trash affordance always
-    // routes through the shared confirm dialog first.
-    var pendingDeleteIssuer by remember { mutableStateOf<ClientOrIssuerState?>(null) }
 
-    // Deleting the last remaining entreprise would leave the doc-edit flows
-    // with no issuer to attach — the picker + numbering counter both rely on
-    // at least one existing issuer row. Hide the trash affordance in that
-    // case so the state simply can't be reached from this screen.
-    val canDeleteRow = issuers.size > 1
-    issuers.forEach { issuer ->
-        IssuerListRow(
-            issuer = issuer,
-            showDelete = canDeleteRow,
+    val lastIndex = issuers.lastIndex
+    val showAddRow = multiEntrepriseOn
+    issuers.forEachIndexed { index, issuer ->
+        val isLast = index == lastIndex && !showAddRow
+        SettingsRow(
+            label = issuer.name.text.ifEmpty { "—" },
+            showDivider = !isLast,
             onClick = {
                 navController.navigate(
                     Screen.ClientAddEdit.name + "?itemId=${issuer.id}&type=issuer"
                 )
             },
-            onDelete = {
-                val issuerId = issuer.id?.toLong()
-                if (issuerId == null) {
-                    pendingDeleteIssuer = issuer
-                } else {
-                    scope.launch {
-                        val attached = listViewModel.countAttachedForIssuer(issuerId)
-                        if (attached == 0L) {
-                            pendingDeleteIssuer = issuer
-                        } else {
-                            deleteBlocked = true
-                        }
-                    }
-                }
-            },
         )
-        Spacer(modifier = Modifier.height(8.dp))
     }
-
-    pendingDeleteIssuer?.let { issuer ->
-        AlertDialogDeleteDocument(
-            onDismissRequest = { pendingDeleteIssuer = null },
-            onConfirmation = {
-                listViewModel.deleteClientsOrIssuers(listOf(issuer))
-                pendingDeleteIssuer = null
+    if (showAddRow) {
+        SettingsRow(
+            label = stringResource(Res.string.account_add_company),
+            showDivider = false,
+            onClick = {
+                navController.navigate(Screen.ClientAddEdit.name + "?type=issuer")
             },
         )
     }
 
-    if (deleteBlocked) {
-        com.a4a.g8invoicing.ui.shared.AppInfoDialog(
-            title = stringResource(Res.string.entreprise_delete_blocked_title),
-            body = stringResource(Res.string.entreprise_delete_blocked_message),
-            confirmText = stringResource(Res.string.ok),
-            onDismiss = { deleteBlocked = false },
-        )
-    }
-
-    // "+ Ajouter une entreprise" — hidden when the multi-entreprise module is off
-    // (single-entreprise UX). The gStore card is where users go to opt in.
-    if (multiEntrepriseOn) {
-        Text(
-            style = MaterialTheme.typography.textBodySmall.copy(color = AppColors.textSecondary),
-            color = AppColors.accent,
-            modifier = Modifier
-                .padding(start = 4.dp, top = 4.dp)
-                .clickable {
-                    navController.navigate(Screen.ClientAddEdit.name + "?type=issuer")
-                },
-            text = stringResource(Res.string.account_add_company),
-        )
-    }
 }
 
 @Composable
@@ -1298,12 +1546,12 @@ private fun LegalLinksFooter(uriHandler: androidx.compose.ui.platform.UriHandler
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp),
-        contentAlignment = Alignment.Center,
+            .padding(horizontal = 15.dp),
+        contentAlignment = Alignment.CenterStart,
     ) {
         ClickableText(
             text = annotated,
-            style = MaterialTheme.typography.textSecondary.copy(textAlign = TextAlign.Center),
+            style = MaterialTheme.typography.textSecondary.copy(textAlign = TextAlign.Start),
             onClick = { offset ->
                 annotated.getStringAnnotations(tag = "terms", start = offset, end = offset)
                     .firstOrNull()?.let { uriHandler.openUri(it.item) }
