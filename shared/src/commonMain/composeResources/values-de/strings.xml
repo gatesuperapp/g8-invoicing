@@ -367,7 +367,7 @@
     <string name="account_website_label">the-gate.fr</string>
     <string name="account_website_url">https://the-gate.fr/en</string>
     <string name="account_my_companies">Meine Unternehmen</string>
-    <string name="account_add_company">+ Unternehmen hinzufügen</string>
+    <string name="account_add_company">Unternehmen hinzufügen</string>
     <string name="account_manage_companies">Meine Unternehmen verwalten</string>
     <string name="account_manage_company">Mein Unternehmen verwalten</string>
     <string name="client_type_individual">Privatperson</string>
@@ -395,12 +395,12 @@
     <string name="about_community_text">Entdecke die Neuerungen jeder Version sowie Produkt-News im</string>
     <string name="about_community_cta">g8-Forum.</string>
     <string name="about_community_link">https://forum.the-gate.fr/</string>
-    <string name="about_title_assistance">Hilfe</string>
-    <string name="about_assistance_intro">Du kannst uns jederzeit schreiben, um einen Fehler zu melden, eine Funktion vorzuschlagen oder um Hilfe zu bitten.</string>
-    <string name="about_assistance_more_lead">Du kannst auch die </string>
+    <string name="about_title_assistance">Hilfe / Kontakt</string>
+    <string name="about_assistance_intro">Du kannst uns jederzeit schreiben, um Hilfe zu bitten, eine Funktion vorzuschlagen, einen Fehler zu melden…</string>
+    <string name="about_assistance_more_lead">Du kannst auch in der </string>
     <string name="about_assistance_forum_link_text">Rubrik "Hilfe" im Forum</string>
     <string name="about_assistance_forum_link">https://forum.the-gate.fr/c/aide/7</string>
-    <string name="about_assistance_more_middle"> besuchen, die </string>
+    <string name="about_assistance_more_middle"> schreiben und die </string>
     <string name="about_assistance_tutorials_link_text">Tutorials und Ratschläge</string>
     <string name="about_assistance_tutorials_link">https://the-gate.fr/conseils-et-tutos</string>
     <string name="about_assistance_more_tail"> auf der Website durchsehen.</string>
@@ -473,7 +473,7 @@
     <string name="export_done">Export abgeschlossen</string>
     <string name="export_error">Export fehlgeschlagen.</string>
     <string name="export_permission_denied">Der Zugriff auf den Speicher ist erforderlich, um PDF-Dateien zu speichern. Sie können den Zugriff in den Einstellungen der Anwendung zulassen.</string>
-    <string name="export_done_file_location">Auf dem Gerät gespeichert (Downloads/g8)</string>
+    <string name="export_done_file_location">Gespeichert in %1$s</string>
     <string name="export_clickable_text">• ֊ •</string>
     <string name="export_info_popup">• Manchmal kann es etwas dauern, bis die Datei im Download-Ordner erscheint (neu laden kann helfen).\n\n• Wenn die Datei nicht auftaucht, kann es sein, dass sie in einem Unterordner des Download-Ordners gelandet ist (insbesondere, wenn Du einen Dateimanager vom Typ Samsung nutzt)\n\n• Du kannst die Datei auch finden, wenn Du eine Suche nach dem Dateinamen durchführst.</string>
     <string name="export_info_popup_validate">OK</string>

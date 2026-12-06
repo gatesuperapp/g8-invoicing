@@ -366,7 +366,7 @@
     <string name="account_website_label">the-gate.fr</string>
     <string name="account_website_url">https://the-gate.fr/en</string>
     <string name="account_my_companies">My companies</string>
-    <string name="account_add_company">+ Add a company</string>
+    <string name="account_add_company">Add a company</string>
     <string name="account_manage_companies">Manage my companies</string>
     <string name="account_manage_company">Manage my company</string>
     <string name="client_type_individual">Individual</string>
@@ -394,12 +394,12 @@
     <string name="about_community_text">Check out each version's new features and product news on the</string>
     <string name="about_community_cta">g8 forum.</string>
     <string name="about_community_link">https://forum.the-gate.fr/</string>
-    <string name="about_title_assistance">Support</string>
-    <string name="about_assistance_intro">You can write to us at any time to report a bug, suggest a feature, or ask for help.</string>
-    <string name="about_assistance_more_lead">You can also check out the </string>
+    <string name="about_title_assistance">Support / contact</string>
+    <string name="about_assistance_intro">You can write to us at any time to ask for help, suggest a feature, report a bug…</string>
+    <string name="about_assistance_more_lead">You can also write in the </string>
     <string name="about_assistance_forum_link_text">forum's "Help" section</string>
     <string name="about_assistance_forum_link">https://forum.the-gate.fr/c/aide/7</string>
-    <string name="about_assistance_more_middle">, browse the </string>
+    <string name="about_assistance_more_middle"> and browse the </string>
     <string name="about_assistance_tutorials_link_text">tutorials and tips</string>
     <string name="about_assistance_tutorials_link">https://the-gate.fr/en</string>
     <string name="about_assistance_more_tail"> on the website.</string>
@@ -472,7 +472,7 @@
     <string name="export_done">Export complete</string>
     <string name="export_error">Export failed.</string>
     <string name="export_permission_denied">Storage access is required to save the PDF. You can grant access in the app settings.</string>
-    <string name="export_done_file_location">Saved on device (Downloads/g8)</string>
+    <string name="export_done_file_location">Saved in %1$s</string>
     <string name="export_clickable_text">• ֊ •</string>
     <string name="export_info_popup">• The file may sometimes take a moment to appear in the downloads folder (refreshing may help). \n\n• Remember to keep a copy of the PDF in your sent emails or in a storage space, in case you lose your phone.</string>
     <string name="export_info_popup_validate">ok</string>

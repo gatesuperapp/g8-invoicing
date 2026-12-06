@@ -368,7 +368,7 @@
     <string name="account_website_label">the-gate.fr</string>
     <string name="account_website_url">https://the-gate.fr/en</string>
     <string name="account_my_companies">Mis empresas</string>
-    <string name="account_add_company">+ Añadir una empresa</string>
+    <string name="account_add_company">Añadir una empresa</string>
     <string name="account_manage_companies">Gestionar mis empresas</string>
     <string name="account_manage_company">Gestionar mi empresa</string>
     <string name="client_type_individual">Particular</string>
@@ -396,12 +396,12 @@
     <string name="about_community_text">Consulta las novedades de cada versión y las noticias del producto en el</string>
     <string name="about_community_cta">foro de g8.</string>
     <string name="about_community_link">https://forum.the-gate.fr/</string>
-    <string name="about_title_assistance">Soporte</string>
-    <string name="about_assistance_intro">Puedes escribirnos en cualquier momento para informar de un error, proponer una funcionalidad o pedir ayuda.</string>
-    <string name="about_assistance_more_lead">También puedes consultar la </string>
+    <string name="about_title_assistance">Asistencia / contacto</string>
+    <string name="about_assistance_intro">Puedes escribirnos en cualquier momento para pedir ayuda, proponer una funcionalidad, señalar un fallo…</string>
+    <string name="about_assistance_more_lead">También puedes escribir en la </string>
     <string name="about_assistance_forum_link_text">sección "Ayuda" del foro</string>
     <string name="about_assistance_forum_link">https://forum.the-gate.fr/c/aide/7</string>
-    <string name="about_assistance_more_middle">, explorar los </string>
+    <string name="about_assistance_more_middle"> y navegar por los </string>
     <string name="about_assistance_tutorials_link_text">tutoriales y consejos</string>
     <string name="about_assistance_tutorials_link">https://the-gate.fr/es</string>
     <string name="about_assistance_more_tail"> en el sitio.</string>
@@ -474,7 +474,7 @@
     <string name="export_done">Exportación completada</string>
     <string name="export_error">Error al exportar.</string>
     <string name="export_permission_denied">Se necesita acceso al almacenamiento para guardar el PDF. Puedes permitir el acceso en los ajustes de la aplicación.</string>
-    <string name="export_done_file_location">Guardado en el dispositivo (Descargas/g8) </string>
+    <string name="export_done_file_location">Guardado en %1$s</string>
     <string name="export_clickable_text">• ֊ •</string>
     <string name="export_info_popup">• El archivo puede tardar a veces un poco en aparecer en la carpeta de descargas (actualizar puede ayudar).\n\n• Si el archivo no aparece, es posible que esté en una subcarpeta de la carpeta de descargas (sobre todo si pasas por una app de archivos tipo Samsung)\n\n• También puedes encontrar el archivo haciendo una búsqueda con el nombre del archivo.</string>
     <string name="export_info_popup_validate">ok</string>
