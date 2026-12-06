@@ -125,6 +125,21 @@
     <string name="document_list_overdue_day">%1$d d overdue</string>
     <string name="document_list_overdue_days">%1$d d overdue</string>
 
+    <!-- Document list month-group headers (uppercase). Composed with the
+         year at the call site: "MARCH 2026". -->
+    <string name="month_jan_upper">JANUARY</string>
+    <string name="month_feb_upper">FEBRUARY</string>
+    <string name="month_mar_upper">MARCH</string>
+    <string name="month_apr_upper">APRIL</string>
+    <string name="month_may_upper">MAY</string>
+    <string name="month_jun_upper">JUNE</string>
+    <string name="month_jul_upper">JULY</string>
+    <string name="month_aug_upper">AUGUST</string>
+    <string name="month_sep_upper">SEPTEMBER</string>
+    <string name="month_oct_upper">OCTOBER</string>
+    <string name="month_nov_upper">NOVEMBER</string>
+    <string name="month_dec_upper">DECEMBER</string>
+
     <!-- Product Form Strings -->
     <string name="product_name">Name</string>
     <string name="product_name_input">Beetroots</string>
@@ -313,7 +328,7 @@
     <string name="account_share_content">I use the 𝕘𝟠 app to create my delivery notes and invoices in no time! Plus it's free and open-source software. Want to try it? It's free and available on the Play Store: https://play.google.com/store/apps/details?id=com.a4a.g8invoicing or on F-Droid : https://f-droid.org/fr/packages/com.a4a.g8invoicing/</string>
     <string name="account_bat_love">𝕠𝕟𝕖 𝕝𝕠𝕧𝕖</string>
     <string name="account_auth_email_label">Email</string>
-    <string name="account_auth_send_link">Receive my sign-in link</string>
+    <string name="account_auth_send_link">Validate</string>
     <string name="account_auth_link_sent">✅ An email with the sign-in link has been sent. If you don't see it, check your spam folder, and feel free to write to us at </string>
     <string name="account_auth_error">Could not send the link right now. You can try again in a few minutes, and feel free to write to us at </string>
     <string name="account_auth_link_expired">⏰ This link has expired or has already been used. You can request a new one. If the problem persists, please write to us at </string>
@@ -351,7 +366,7 @@
     <string name="account_website_label">the-gate.fr</string>
     <string name="account_website_url">https://the-gate.fr/en</string>
     <string name="account_my_companies">My companies</string>
-    <string name="account_add_company">+ Add a company</string>
+    <string name="account_add_company">Add a company</string>
     <string name="account_manage_companies">Manage my companies</string>
     <string name="account_manage_company">Manage my company</string>
     <string name="client_type_individual">Individual</string>
@@ -379,12 +394,12 @@
     <string name="about_community_text">Check out each version's new features and product news on the</string>
     <string name="about_community_cta">g8 forum.</string>
     <string name="about_community_link">https://forum.the-gate.fr/</string>
-    <string name="about_title_assistance">Support</string>
-    <string name="about_assistance_intro">You can write to us at any time to report a bug, suggest a feature, or ask for help.</string>
-    <string name="about_assistance_more_lead">You can also check out the </string>
+    <string name="about_title_assistance">Support / contact</string>
+    <string name="about_assistance_intro">You can write to us at any time to ask for help, suggest a feature, report a bug…</string>
+    <string name="about_assistance_more_lead">You can also write in the </string>
     <string name="about_assistance_forum_link_text">forum's "Help" section</string>
     <string name="about_assistance_forum_link">https://forum.the-gate.fr/c/aide/7</string>
-    <string name="about_assistance_more_middle">, browse the </string>
+    <string name="about_assistance_more_middle"> and browse the </string>
     <string name="about_assistance_tutorials_link_text">tutorials and tips</string>
     <string name="about_assistance_tutorials_link">https://the-gate.fr/en</string>
     <string name="about_assistance_more_tail"> on the website.</string>
@@ -432,9 +447,9 @@
     <string name="ok">OK</string>
     <!-- Delivery Note List Advice -->
     <string name="delivery_note_advice_convert">I learned this move in hip-hop, super cool I know. I still need to practice, I'm not super fast, I think my patagium slows down the wave. Anyway, I wanted to tell you \n\n …</string>
-    <string name="delivery_note_empty_cta">Tap «Create» to make your first delivery note</string>
-    <string name="quote_empty_cta">Tap «Create» to make your first quote</string>
-    <string name="credit_note_empty_cta">Tap «Create» to make your first credit note</string>
+    <string name="delivery_note_empty_cta">Create my first delivery note</string>
+    <string name="quote_empty_cta">Create my first quote</string>
+    <string name="credit_note_empty_cta">Create my first credit note</string>
     <string name="delivery_note_advice_convert1">that if you want to convert one or more delivery notes into an invoice, you can select them from the list by long pressing (or by clicking on the ○) \n\n …</string>
     <string name="delivery_note_advice_convert2">and click on "Invoice". It will appear in the "Invoices" tab at the top of the list with the number incremented from the previous invoice. \n\n 𝕡𝕣𝕒𝕚𝕤𝕖 𝕞𝕖</string>
     <!-- Invoice List Advice -->
@@ -457,7 +472,7 @@
     <string name="export_done">Export complete</string>
     <string name="export_error">Export failed.</string>
     <string name="export_permission_denied">Storage access is required to save the PDF. You can grant access in the app settings.</string>
-    <string name="export_done_file_location">Saved on device (Downloads/g8)</string>
+    <string name="export_done_file_location">Saved in %1$s</string>
     <string name="export_clickable_text">• ֊ •</string>
     <string name="export_info_popup">• The file may sometimes take a moment to appear in the downloads folder (refreshing may help). \n\n• Remember to keep a copy of the PDF in your sent emails or in a storage space, in case you lose your phone.</string>
     <string name="export_info_popup_validate">ok</string>
@@ -1036,7 +1051,7 @@
     <string name="appbar_sales_orders">Sales orders</string>
     <string name="sales_order_default_number">SO001</string>
     <string name="sales_order_number">Sales order N°</string>
-    <string name="sales_order_empty_cta">Tap "Create" to make your first sales order</string>
+    <string name="sales_order_empty_cta">Create my first sales order</string>
     <string name="appbar_convert_to_invoice">Invoice</string>
     <string name="appbar_convert_to_delivery_note">Delivery note</string>
     <string name="delivery_note_created_body">Your delivery note has been created!</string>
@@ -1129,4 +1144,109 @@
     <string name="info_version_row_label">Version</string>
     <string name="info_version_row_platform">Platform</string>
     <string name="info_version_updates_body">New versions are released regularly on the Play Store. Keep auto-updates enabled to benefit from the latest improvements.</string>
+
+    <!-- 2.5 release — auto-backup module, PDF folder picker, Mon compte + Infos redesign -->
+
+    <!-- Relative time units for the backup status subtitle. All positional %1$d. -->
+    <string name="account_backup_auto_ago_days">%1$d d ago</string>
+    <string name="account_backup_auto_ago_hours">%1$d h ago</string>
+    <string name="account_backup_auto_ago_just_now">just now</string>
+    <string name="account_backup_auto_ago_minutes">%1$d min ago</string>
+    <string name="account_backup_auto_backup_now">Back up now</string>
+    <string name="account_backup_auto_details_body">The backup runs automatically every 24h. It includes your clients, products and document data.\n\nGenerated PDFs are not included — they land in the phone\'s "Downloads" folder when you create them.\n\nThe backup file is named "g8-invoicing-backup.zip". It is saved in the "%1$s" folder of your phone.</string>
+    <string name="account_backup_auto_details_title">Automatic backup</string>
+    <string name="account_backup_auto_drive_warning_change">Change folder</string>
+    <string name="account_backup_auto_drive_warning_keep">Keep this folder anyway</string>
+    <string name="account_backup_auto_drive_warning_message">The automatic backup will fail quickly because Google Drive doesn\'t let apps keep access over time.\n\nTip: pick a local folder on your phone, then use an app like FolderSync or AutoSync to push it to Drive automatically.</string>
+    <string name="account_backup_auto_drive_warning_title">"( –   – )ノ) Alert! </string>
+    <string name="account_backup_auto_last_run_ok">✓ Last backup: %1$s (%2$s)</string>
+    <string name="account_backup_auto_last_run_stale">⚠ Last backup: %1$s (%2$s)</string>
+    <string name="account_backup_auto_now_success_message">Your database has been backed up to "%1$s".</string>
+    <string name="account_backup_auto_now_success_title">✅ Backup done</string>
+    <string name="account_backup_auto_restore">Restore a backup</string>
+    <string name="account_backup_auto_see_details">See details</string>
+    <string name="account_backup_auto_stale_dialog_message">Your automatic backup hasn\'t run for %1$d days. Check your folder and connection in My account &gt; Backup.</string>
+    <string name="account_backup_auto_stale_dialog_title">Automatic backup running late</string>
+    <string name="account_backup_badge_on">ON</string>
+    <string name="account_backup_cta_restore">Restore</string>
+    <string name="account_backup_cta_save_now">Back up now</string>
+    <string name="account_backup_cta_save">Back up</string>
+    <string name="account_backup_data_activated">Enabled</string>
+    <string name="account_backup_data_auto_row">Automatic backup</string>
+    <string name="account_backup_data_disable_confirm_body">Your data will no longer be backed up automatically every 24h. Your folder stays configured: you can still run a manual backup with the "Back up now" button.</string>
+    <string name="account_backup_data_disable_confirm_title">Turn off automatic backup?</string>
+    <string name="account_backup_data_disable_confirm_yes">Turn off</string>
+    <string name="account_backup_data_discover">Discover</string>
+    <string name="account_backup_data_pick_folder_placeholder">Pick one</string>
+    <string name="account_backup_error_support_body">Hi,\n\nI ran into the following error during a backup:\n\n%1$s\n\nThanks for your help!</string>
+    <string name="account_backup_error_support_close">Close</string>
+    <string name="account_backup_error_support_cta">Send to support</string>
+    <string name="account_backup_error_support_subject">[g8] Backup error</string>
+    <string name="account_backup_pdf_change_folder">Change folder</string>
+    <string name="account_backup_pdf_folder_default">Downloads</string>
+    <string name="account_backup_pdf_folder_sentence">The PDFs you export are saved in the "%1$s" folder of your phone.</string>
+    <string name="account_backup_pdf_header_body">The PDFs you export from your documents will be saved in this folder. </string>
+    <string name="account_backup_pdf_setup_message">Local storage, SD card, drive (Nextcloud or other): any location Android can reach is supported.\n\n⚠ If you pick a folder synced with an online service, you grant it access to your data and your clients\' data.</string>
+    <string name="account_backup_pdf_setup_pick_folder">Choose folder</string>
+    <string name="account_backup_pdf_setup_title">PDF folder</string>
+    <string name="account_backup_premium_teaser">✨ Auto backup to folder or cloud (Premium)</string>
+    <string name="account_backup_row_folder_label">Folder</string>
+    <string name="account_backup_row_subtitle_backup">Data backups</string>
+    <string name="account_backup_row_subtitle_pdf">PDF exports</string>
+    <string name="account_backup_row_subtitle_unified">Exported PDFs and data backups</string>
+    <string name="account_backup_status_last">Last backup: %1$s</string>
+    <string name="account_backup_status_never">never</string>
+    <string name="account_backup_unify_folder">Folder: %1$s</string>
+    <string name="account_backup_unify_no">No thanks</string>
+    <string name="account_backup_unify_question">Save PDFs in this folder too? Everything will be in one place.</string>
+    <string name="account_backup_unify_title">✅ Automatic backup enabled</string>
+    <string name="account_backup_unify_yes">Yes</string>
+    <string name="backup_nudge_body_1">Your data (clients, products, documents) is stored inside the app, only on this phone.</string>
+    <string name="backup_nudge_body_2">You can turn on automatic backup to a folder of your choice. If your drive appears in the list, you can pick it to back up to the cloud and restore on a new phone.</string>
+    <string name="backup_nudge_later">Later</string>
+    <string name="backup_nudge_pick_folder">Choose a folder</string>
+    <string name="backup_nudge_title">Back up your data</string>
+    <string name="client_empty_cta">Add my first client</string>
+    <string name="document_subtotal">Subtotal:</string>
+    <string name="document_total">Total:</string>
+    <string name="export_email_subject_sales_order">sales order</string>
+    <string name="first_launch_welcome_body">I help you manage your invoices, clients and products from your phone! You don\'t need an account and your data isn\'t shared with anyone.</string>
+    <string name="gstore_module_multi_entreprise_deactivate_blocked">You can\'t turn this module off while you have more than one company. Delete the extra companies in "My account" and come back here.</string>
+    <string name="gstore_premium_learn_more">Learn more ›</string>
+    <string name="info_news_more_intro_lead">Check out the news for each version and product updates on </string>
+    <string name="info_news_more_intro_link">the g8 forum</string>
+    <string name="info_news_more_intro_tail">.</string>
+    <string name="info_news_v18_bullets">Client/product pickers with search, recents, alphabetical sort • Documents grouped by month, days before due date • Currency ISO code on PDFs • New fields: country, VAT-exempt, intra-EU sales, product type • From an invoice, apply your edits to the product/client record • Redesigned look • More detailed PDF file name • Quotes (5 free, convertible into invoices)</string>
+    <string name="info_news_v18_date">Aug 6, 2026</string>
+    <string name="info_news_v18_title">Version 1.8 — Rosa canina</string>
+    <string name="info_news_v19_bullets">Invoice locking • Mark delivery notes and quotes with a status • Bank details (IBAN/BIC), payment methods and terms • VAT-exempt mention • Multi-company: dedicated menu, per-company numbering • Database restore button • Factur-X / ZUGFeRD and CII XML export • Customisable fonts</string>
+    <string name="info_news_v19_date">Sept 9, 2026</string>
+    <string name="info_news_v19_title">Version 1.9 — Tilia cordata</string>
+    <string name="info_news_v20_bullets">A dark mode for tired eyes</string>
+    <string name="info_news_v20_date">Oct 4, 2026</string>
+    <string name="info_news_v20_title">Version 2.0 — Cestrum nocturnum</string>
+    <string name="info_news_v21_bullets">Filter invoices by status • Product categories</string>
+    <string name="info_news_v21_date">Oct 11, 2026</string>
+    <string name="info_news_v21_title">Version 2.1</string>
+    <string name="info_news_v22_bullets">Dashboard: monthly sales, best-selling products, 12-month curve, per-client statement exportable to PDF/CSV • Sales orders, convertible into an invoice or delivery note</string>
+    <string name="info_news_v22_date">Oct 28, 2026</string>
+    <string name="info_news_v22_title">Version 2.2</string>
+    <string name="info_news_v23_bullets">Mark an invoice "Paid" or "Sent" while keeping it locked.</string>
+    <string name="info_news_v23_date">Oct 30, 2026</string>
+    <string name="info_news_v23_title">Version 2.3</string>
+    <string name="info_news_v24_bullets">Fix for a product-related bug introduced in v1.7.</string>
+    <string name="info_news_v24_date">Nov 5, 2026</string>
+    <string name="info_news_v24_title">Version 2.4</string>
+    <string name="info_news_v25_bullets">New "Automatic backup" module: your data zipped and copied every 24h into a folder of your choice • Choice of save folder for PDFs • Infos and My account sections redesign</string>
+    <string name="info_news_v25_date">Dec 7, 2026</string>
+    <string name="info_news_v25_title">Version 2.5</string>
+    <string name="info_version_row_updates">Updates</string>
+    <string name="invoice_empty_cta">Create my first invoice</string>
+    <string name="product_empty_cta">Create my first product</string>
+    <string name="whats_new_21_product_categories_description">A new module is available for premium members: the ability to sort your products using categories you define.</string>
+    <string name="whats_new_21_product_categories_title">Product categories</string>
+    <string name="whats_new_21_status_filter_description">You can now filter your invoices by status.</string>
+    <string name="whats_new_21_status_filter_title">Status filter</string>
+    <string name="whats_new_backup_auto_description">Turn on automatic backup of your data to the folder of your choice… From My account &gt; Data backup.</string>
+    <string name="whats_new_backup_auto_title">Automatic backup</string>
 </resources>

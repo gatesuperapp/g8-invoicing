@@ -126,6 +126,21 @@
     <string name="document_list_overdue_day">%1$d T. überfällig</string>
     <string name="document_list_overdue_days">%1$d T. überfällig</string>
 
+    <!-- Document list month-group headers (uppercase). Composed with the
+         year at the call site: "MÄRZ 2026". -->
+    <string name="month_jan_upper">JANUAR</string>
+    <string name="month_feb_upper">FEBRUAR</string>
+    <string name="month_mar_upper">MÄRZ</string>
+    <string name="month_apr_upper">APRIL</string>
+    <string name="month_may_upper">MAI</string>
+    <string name="month_jun_upper">JUNI</string>
+    <string name="month_jul_upper">JULI</string>
+    <string name="month_aug_upper">AUGUST</string>
+    <string name="month_sep_upper">SEPTEMBER</string>
+    <string name="month_oct_upper">OKTOBER</string>
+    <string name="month_nov_upper">NOVEMBER</string>
+    <string name="month_dec_upper">DEZEMBER</string>
+
     <!-- Product Form Strings -->
     <string name="product_name">Bezeichnung</string>
     <string name="product_name_input">Runkelrüben</string>
@@ -314,7 +329,7 @@
     <string name="account_share_content">Ich nutze die App 𝕘𝟠, um meine Lieferscheine und Rechnungen in null Komma nix zu erstellen! Außerdem handelt es sich um eine freie und engagierte Software. Möchtest du sie testen? Sie ist kostenlos und im Play Store erhältlich (https://play.google.com/store/apps/details?id=com.a4a.g8invoicing) sowie auf F-Droid: https://f-droid.org/de/packages/com.a4a.g8invoicing/</string>
     <string name="account_bat_love">𝕠𝕟𝕖 𝕝𝕠𝕧𝕖</string>
     <string name="account_auth_email_label">E-Mail</string>
-    <string name="account_auth_send_link">Meinen Anmeldelink erhalten</string>
+    <string name="account_auth_send_link">Bestätigen</string>
     <string name="account_auth_link_sent">✅ Eine E-Mail mit dem Anmeldelink wurde gesendet. Falls Sie sie nicht erhalten, prüfen Sie Ihren Spam-Ordner, und schreiben Sie uns gerne an </string>
     <string name="account_auth_error">Der Link konnte momentan nicht gesendet werden. Bitte versuchen Sie es in einigen Minuten erneut, und schreiben Sie uns gerne an </string>
     <string name="account_auth_link_expired">⏰ Dieser Link ist abgelaufen oder wurde bereits verwendet. Sie können einen neuen anfordern. Bei anhaltenden Problemen schreiben Sie uns an </string>
@@ -352,7 +367,7 @@
     <string name="account_website_label">the-gate.fr</string>
     <string name="account_website_url">https://the-gate.fr/en</string>
     <string name="account_my_companies">Meine Unternehmen</string>
-    <string name="account_add_company">+ Unternehmen hinzufügen</string>
+    <string name="account_add_company">Unternehmen hinzufügen</string>
     <string name="account_manage_companies">Meine Unternehmen verwalten</string>
     <string name="account_manage_company">Mein Unternehmen verwalten</string>
     <string name="client_type_individual">Privatperson</string>
@@ -380,12 +395,12 @@
     <string name="about_community_text">Entdecke die Neuerungen jeder Version sowie Produkt-News im</string>
     <string name="about_community_cta">g8-Forum.</string>
     <string name="about_community_link">https://forum.the-gate.fr/</string>
-    <string name="about_title_assistance">Hilfe</string>
-    <string name="about_assistance_intro">Du kannst uns jederzeit schreiben, um einen Fehler zu melden, eine Funktion vorzuschlagen oder um Hilfe zu bitten.</string>
-    <string name="about_assistance_more_lead">Du kannst auch die </string>
+    <string name="about_title_assistance">Hilfe / Kontakt</string>
+    <string name="about_assistance_intro">Du kannst uns jederzeit schreiben, um Hilfe zu bitten, eine Funktion vorzuschlagen, einen Fehler zu melden…</string>
+    <string name="about_assistance_more_lead">Du kannst auch in der </string>
     <string name="about_assistance_forum_link_text">Rubrik "Hilfe" im Forum</string>
     <string name="about_assistance_forum_link">https://forum.the-gate.fr/c/aide/7</string>
-    <string name="about_assistance_more_middle"> besuchen, die </string>
+    <string name="about_assistance_more_middle"> schreiben und die </string>
     <string name="about_assistance_tutorials_link_text">Tutorials und Ratschläge</string>
     <string name="about_assistance_tutorials_link">https://the-gate.fr/conseils-et-tutos</string>
     <string name="about_assistance_more_tail"> auf der Website durchsehen.</string>
@@ -433,9 +448,9 @@
     <string name="ok">OK</string>
     <!-- Delivery Note List Advice -->
     <string name="delivery_note_advice_convert">Ich habe diesen Move beim Hip-Hop gelernt, super stylisch, ich weiß. Ich muss noch daran arbeiten, ich bin nicht besonders schnell, meiner Meinung nach bremst meine Flughaut die Welle. Nun, was ich dir sagen wollte …\n\n …</string>
-    <string name="delivery_note_empty_cta">Tippe auf «Erstellen», um deinen ersten Lieferschein anzulegen</string>
-    <string name="quote_empty_cta">Tippe auf «Erstellen», um dein erstes Angebot anzulegen</string>
-    <string name="credit_note_empty_cta">Tippe auf «Erstellen», um deine erste Gutschrift anzulegen</string>
+    <string name="delivery_note_empty_cta">Meinen ersten Lieferschein erstellen</string>
+    <string name="quote_empty_cta">Mein erstes Angebot erstellen</string>
+    <string name="credit_note_empty_cta">Meine erste Gutschrift erstellen</string>
     <string name="delivery_note_advice_convert1">Wenn du aus einem oder mehreren Lieferscheinen eine Rechnung erstellen willst, kannst du sie in der Liste über langes Drücken (oder Klicken auf den ○) auswählen \n\n …</string>
     <string name="delivery_note_advice_convert2">und dann auf In Rechnung stellen klicken. Sie erscheint dann im Reiter Rechnungen oben in der Liste mit einer gegenüber der vorherigen Rechnung um 1 erhöhten Nummer. \n\n 𝕡𝕣𝕒𝕚𝕤𝕖 𝕞𝕖</string>
     <!-- Invoice List Advice -->
@@ -458,7 +473,7 @@
     <string name="export_done">Export abgeschlossen</string>
     <string name="export_error">Export fehlgeschlagen.</string>
     <string name="export_permission_denied">Der Zugriff auf den Speicher ist erforderlich, um PDF-Dateien zu speichern. Sie können den Zugriff in den Einstellungen der Anwendung zulassen.</string>
-    <string name="export_done_file_location">Auf dem Gerät gespeichert (Downloads/g8)</string>
+    <string name="export_done_file_location">Gespeichert in %1$s</string>
     <string name="export_clickable_text">• ֊ •</string>
     <string name="export_info_popup">• Manchmal kann es etwas dauern, bis die Datei im Download-Ordner erscheint (neu laden kann helfen).\n\n• Wenn die Datei nicht auftaucht, kann es sein, dass sie in einem Unterordner des Download-Ordners gelandet ist (insbesondere, wenn Du einen Dateimanager vom Typ Samsung nutzt)\n\n• Du kannst die Datei auch finden, wenn Du eine Suche nach dem Dateinamen durchführst.</string>
     <string name="export_info_popup_validate">OK</string>
@@ -1040,7 +1055,7 @@ Es ist ein Fehler aufgetreten :
     <string name="appbar_sales_orders">Auftragsbestätigungen</string>
     <string name="sales_order_default_number">AB001</string>
     <string name="sales_order_number">Auftragsbestätigung Nr.</string>
-    <string name="sales_order_empty_cta">Tippe auf „Erstellen", um deine erste Auftragsbestätigung anzulegen</string>
+    <string name="sales_order_empty_cta">Meine erste Auftragsbestätigung erstellen</string>
     <string name="appbar_convert_to_invoice">Rechnung</string>
     <string name="appbar_convert_to_delivery_note">Lieferschein</string>
     <string name="delivery_note_created_body">Dein Lieferschein wurde erstellt!</string>
@@ -1133,4 +1148,108 @@ Es ist ein Fehler aufgetreten :
     <string name="info_version_row_label">Version</string>
     <string name="info_version_row_platform">Plattform</string>
     <string name="info_version_updates_body">Neue Versionen werden regelmäßig im Play Store veröffentlicht. Halte die automatischen Updates aktiviert, um von den neuesten Verbesserungen zu profitieren.</string>
+
+    <!-- 2.5 release — auto-backup module, PDF folder picker, Mein Konto + Infos redesign -->
+
+    <string name="account_backup_auto_ago_days">vor %1$d T.</string>
+    <string name="account_backup_auto_ago_hours">vor %1$d Std.</string>
+    <string name="account_backup_auto_ago_just_now">gerade eben</string>
+    <string name="account_backup_auto_ago_minutes">vor %1$d Min.</string>
+    <string name="account_backup_auto_backup_now">Jetzt sichern</string>
+    <string name="account_backup_auto_details_body">Die Sicherung läuft automatisch alle 24 h. Sie umfasst deine Kund·innen, Produkte und Dokumentdaten.\n\nGenerierte PDFs sind nicht enthalten — sie werden beim Erstellen in den Ordner „Downloads" deines Telefons geladen.\n\nDie Sicherungsdatei heißt „g8-invoicing-backup.zip". Sie wird im Ordner „%1$s" deines Telefons gespeichert.</string>
+    <string name="account_backup_auto_details_title">Automatische Sicherung</string>
+    <string name="account_backup_auto_drive_warning_change">Ordner ändern</string>
+    <string name="account_backup_auto_drive_warning_keep">Diesen Ordner trotzdem behalten</string>
+    <string name="account_backup_auto_drive_warning_message">Die automatische Sicherung schlägt schnell fehl, weil Google Drive Apps keinen dauerhaften Zugriff erlaubt.\n\nTipp: Wähle einen lokalen Ordner auf dem Telefon und verwende eine App wie FolderSync oder AutoSync, um ihn automatisch zu Drive zu pushen.</string>
+    <string name="account_backup_auto_drive_warning_title">"( –   – )ノ) Alarm! </string>
+    <string name="account_backup_auto_last_run_ok">✓ Letzte Sicherung: %1$s (%2$s)</string>
+    <string name="account_backup_auto_last_run_stale">⚠ Letzte Sicherung: %1$s (%2$s)</string>
+    <string name="account_backup_auto_now_success_message">Deine Datenbank wurde in „%1$s" gesichert.</string>
+    <string name="account_backup_auto_now_success_title">✅ Sicherung abgeschlossen</string>
+    <string name="account_backup_auto_restore">Eine Sicherung wiederherstellen</string>
+    <string name="account_backup_auto_see_details">Details anzeigen</string>
+    <string name="account_backup_auto_stale_dialog_message">Deine automatische Sicherung läuft seit %1$d Tagen nicht. Überprüfe deinen Ordner und deine Verbindung in Mein Konto &gt; Sicherung.</string>
+    <string name="account_backup_auto_stale_dialog_title">Automatische Sicherung im Rückstand</string>
+    <string name="account_backup_badge_on">ON</string>
+    <string name="account_backup_cta_restore">Wiederherstellen</string>
+    <string name="account_backup_cta_save_now">Jetzt sichern</string>
+    <string name="account_backup_cta_save">Sichern</string>
+    <string name="account_backup_data_activated">Aktiviert</string>
+    <string name="account_backup_data_auto_row">Automatische Sicherung</string>
+    <string name="account_backup_data_disable_confirm_body">Deine Daten werden nicht mehr automatisch alle 24 h gesichert. Dein Ordner bleibt konfiguriert: Du kannst weiterhin manuell über den Knopf „Jetzt sichern" sichern.</string>
+    <string name="account_backup_data_disable_confirm_title">Automatische Sicherung ausschalten?</string>
+    <string name="account_backup_data_disable_confirm_yes">Ausschalten</string>
+    <string name="account_backup_data_discover">Entdecken</string>
+    <string name="account_backup_data_pick_folder_placeholder">Wählen</string>
+    <string name="account_backup_error_support_body">Hallo,\n\nIch hatte folgenden Fehler bei einer Sicherung:\n\n%1$s\n\nDanke für deine Hilfe!</string>
+    <string name="account_backup_error_support_close">Schließen</string>
+    <string name="account_backup_error_support_cta">An den Support senden</string>
+    <string name="account_backup_error_support_subject">[g8] Sicherungsfehler</string>
+    <string name="account_backup_pdf_change_folder">Ordner ändern</string>
+    <string name="account_backup_pdf_folder_default">Downloads</string>
+    <string name="account_backup_pdf_folder_sentence">Die exportierten PDFs werden im Ordner „%1$s" deines Telefons gespeichert.</string>
+    <string name="account_backup_pdf_header_body">Die PDFs, die du aus deinen Dokumenten exportierst, werden in diesem Ordner gespeichert. </string>
+    <string name="account_backup_pdf_setup_message">Lokaler Speicher, SD-Karte, Drive (Nextcloud oder andere): Jeder Ort, den Android erreichen kann, wird unterstützt.\n\n⚠ Wenn du einen mit einem Online-Dienst synchronisierten Ordner wählst, gewährst du ihm Zugriff auf deine Daten und die deiner Kund·innen.</string>
+    <string name="account_backup_pdf_setup_pick_folder">Ordner wählen</string>
+    <string name="account_backup_pdf_setup_title">PDF-Ordner</string>
+    <string name="account_backup_premium_teaser">✨ Automatische Sicherung in Ordner oder Cloud (Premium)</string>
+    <string name="account_backup_row_folder_label">Ordner</string>
+    <string name="account_backup_row_subtitle_backup">Datensicherungen</string>
+    <string name="account_backup_row_subtitle_pdf">PDF-Exporte</string>
+    <string name="account_backup_row_subtitle_unified">Exportierte PDFs und Datensicherungen</string>
+    <string name="account_backup_status_last">Letzte Sicherung: %1$s</string>
+    <string name="account_backup_status_never">nie</string>
+    <string name="account_backup_unify_folder">Ordner: %1$s</string>
+    <string name="account_backup_unify_no">Nein danke</string>
+    <string name="account_backup_unify_question">Auch die PDFs in diesem Ordner speichern? Alles an einem Ort.</string>
+    <string name="account_backup_unify_title">✅ Automatische Sicherung aktiviert</string>
+    <string name="account_backup_unify_yes">Ja</string>
+    <string name="backup_nudge_body_1">Deine Daten (Kund·innen, Produkte, Dokumente) werden nur in der App auf diesem Telefon gespeichert.</string>
+    <string name="backup_nudge_body_2">Du kannst die automatische Sicherung in einen Ordner deiner Wahl einschalten. Erscheint dein Drive in der Liste, kannst du ihn wählen, um in die Cloud zu sichern und auf einem neuen Telefon wiederherzustellen.</string>
+    <string name="backup_nudge_later">Später</string>
+    <string name="backup_nudge_pick_folder">Ordner wählen</string>
+    <string name="backup_nudge_title">Sichere deine Daten</string>
+    <string name="client_empty_cta">Meinen ersten Kunden hinzufügen</string>
+    <string name="document_subtotal">Zwischensumme:</string>
+    <string name="document_total">Gesamt:</string>
+    <string name="export_email_subject_sales_order">Auftragsbestätigung</string>
+    <string name="first_launch_welcome_body">Ich helfe dir, deine Rechnungen, Kund·innen und Produkte vom Telefon aus zu verwalten! Du brauchst kein Konto und deine Daten werden mit niemandem geteilt.</string>
+    <string name="gstore_module_multi_entreprise_deactivate_blocked">Du kannst dieses Modul nicht deaktivieren, solange du mehr als ein Unternehmen hast. Lösche die überzähligen Unternehmen in „Mein Konto" und komm dann hierher zurück.</string>
+    <string name="gstore_premium_learn_more">Mehr erfahren ›</string>
+    <string name="info_news_more_intro_lead">Entdecke die Neuigkeiten jeder Version sowie Produktnews auf </string>
+    <string name="info_news_more_intro_link">dem g8-Forum</string>
+    <string name="info_news_more_intro_tail">.</string>
+    <string name="info_news_v18_bullets">Kund·innen-/Produkt-Picker mit Suche, Zuletzt verwendet, alphabetischer Sortierung • Dokumente nach Monat gruppiert, Tage bis zur Fälligkeit • Währungs-ISO-Code auf PDFs • Neue Felder: Land, MwSt.-befreit, EU-Binnenverkäufe, Produkttyp • Übernimm deine Änderungen von einer Rechnung in die Produkt-/Kundenakte • Überarbeitetes Design • Detaillierterer PDF-Dateiname • Angebote (5 kostenlos, in Rechnungen umwandelbar)</string>
+    <string name="info_news_v18_date">6. Aug. 2026</string>
+    <string name="info_news_v18_title">Version 1.8 — Rosa canina</string>
+    <string name="info_news_v19_bullets">Rechnungssperrung • Lieferscheine und Angebote mit einem Status markieren • Bankdaten (IBAN/BIC), Zahlungsarten und -bedingungen • MwSt.-Befreiungs-Hinweis • Multi-Unternehmen: eigenes Menü, Nummerierung pro Unternehmen • Button zur Datenbankwiederherstellung • Factur-X / ZUGFeRD und CII-XML-Export • Anpassbare Schriftarten</string>
+    <string name="info_news_v19_date">9. Sept. 2026</string>
+    <string name="info_news_v19_title">Version 1.9 — Tilia cordata</string>
+    <string name="info_news_v20_bullets">Ein dunkler Modus für müde Augen</string>
+    <string name="info_news_v20_date">4. Okt. 2026</string>
+    <string name="info_news_v20_title">Version 2.0 — Cestrum nocturnum</string>
+    <string name="info_news_v21_bullets">Rechnungen nach Status filtern • Produktkategorien</string>
+    <string name="info_news_v21_date">11. Okt. 2026</string>
+    <string name="info_news_v21_title">Version 2.1</string>
+    <string name="info_news_v22_bullets">Dashboard: Verkäufe pro Monat, meistverkaufte Produkte, 12-Monats-Kurve, Kundenauszug als PDF/CSV exportierbar • Auftragsbestätigungen, umwandelbar in Rechnung oder Lieferschein</string>
+    <string name="info_news_v22_date">28. Okt. 2026</string>
+    <string name="info_news_v22_title">Version 2.2</string>
+    <string name="info_news_v23_bullets">Markiere eine Rechnung als „Bezahlt" oder „Gesendet", während sie gesperrt bleibt.</string>
+    <string name="info_news_v23_date">30. Okt. 2026</string>
+    <string name="info_news_v23_title">Version 2.3</string>
+    <string name="info_news_v24_bullets">Korrektur eines in v1.7 eingeführten Produktfehlers.</string>
+    <string name="info_news_v24_date">5. Nov. 2026</string>
+    <string name="info_news_v24_title">Version 2.4</string>
+    <string name="info_news_v25_bullets">Neues Modul „Automatische Sicherung": deine Daten alle 24 h gezippt und in einen Ordner deiner Wahl kopiert • Wahl des Speicherordners für PDFs • Überarbeitung der Bereiche Infos und Mein Konto</string>
+    <string name="info_news_v25_date">7. Dez. 2026</string>
+    <string name="info_news_v25_title">Version 2.5</string>
+    <string name="info_version_row_updates">Aktualisierungen</string>
+    <string name="invoice_empty_cta">Meine erste Rechnung erstellen</string>
+    <string name="product_empty_cta">Mein erstes Produkt erstellen</string>
+    <string name="whats_new_21_product_categories_description">Ein neues Modul ist für Premium-Mitglieder verfügbar: die Möglichkeit, deine Produkte in von dir definierte Kategorien einzuordnen.</string>
+    <string name="whats_new_21_product_categories_title">Produktkategorien</string>
+    <string name="whats_new_21_status_filter_description">Du kannst deine Rechnungen jetzt nach Status filtern.</string>
+    <string name="whats_new_21_status_filter_title">Statusfilter</string>
+    <string name="whats_new_backup_auto_description">Aktiviere die automatische Sicherung deiner Daten in einen Ordner deiner Wahl… In Mein Konto &gt; Datensicherung.</string>
+    <string name="whats_new_backup_auto_title">Automatische Sicherung</string>
 </resources>
