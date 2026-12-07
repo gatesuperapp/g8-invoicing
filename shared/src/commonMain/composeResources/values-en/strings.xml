@@ -635,7 +635,7 @@
     <!-- Issuer form: VAT exemption + intra-EU sales toggles -->
     <string name="issuer_intra_eu_sales_label">Sales outside my country (EU)</string>
     <string name="issuer_intra_eu_sales_info_modal_title">Intra-EU sales</string>
-    <string name="issuer_intra_eu_sales_info_modal_content">Check if:\n- your company is in the European Union\n- And you invoice at least one client outside your country.\n\ng8 will then ask, for each product, whether it is a service or goods — VAT rules differ.\n\nInvoicing only within your country, or outside the EU? Leave unchecked.</string>
+    <string name="issuer_intra_eu_sales_info_modal_content">Check if:\n- your company is in the European Union\n- And you invoice at least one client outside your country.\n\ng8 will then ask, for each product, whether it is a service or goods — VAT rules differ.</string>
     <string name="issuer_intra_eu_sales_info_desc">Intra-EU sales info</string>
     <string name="issuer_vat_exempt_label">VAT exemption</string>
     <string name="issuer_vat_exempt_info_modal_title">VAT exemption</string>
@@ -681,10 +681,10 @@
     <string name="gstore_module_multi_entreprise_detail">Enable this module if you invoice under several businesses (different registration numbers, separate activities…).\n\nYou'll be able to add more businesses from "My account" and switch between them from the menu.\n\nYour clients, products, numbering and bank details will be kept separate per business.</string>
     <!-- Recurring backup module (free) -->
     <string name="gstore_module_backup_recurring_title">Auto backup</string>
-    <string name="gstore_module_backup_recurring_desc">Back up your database regularly to a folder of your choice (Nextcloud, local, SD card, Syncthing)</string>
-    <string name="gstore_module_backup_recurring_detail">Enable this module to have your database zipped and copied automatically every 24h into a folder you choose.\n\nNextcloud (install the Nextcloud app on your phone), SD card, local storage, Syncthing: any folder Android can reach is supported.\n\nA single file "g8-invoicing-backup.zip" is kept up to date in the chosen folder. The configuration and backup history live in My account > Backup.</string>
+    <string name="gstore_module_backup_recurring_desc">Back up your database regularly to a folder of your choice</string>
+    <string name="gstore_module_backup_recurring_detail">Enable this module to have your database zipped and copied automatically every 24h into a folder you choose.\n\nNextcloud, SD card, local storage, Syncthing: any folder Android can reach is supported (note that some drive folders such as Google Drive won't work due to Google limiting access).\n\nA single file "g8-invoicing-backup.zip" is kept up to date in the chosen folder. The configuration and backup history live in My account &gt; Backup.</string>
     <string name="account_backup_auto_setup_title">Automatic backup</string>
-    <string name="account_backup_auto_setup_message">Your database will be zipped and copied automatically every 24h into the folder you choose.\n\nNextcloud, SD card, local storage, Syncthing: any folder Android can reach is supported.</string>
+    <string name="account_backup_auto_setup_message">Your database will be zipped and copied automatically every 24h into the folder you choose.\n\nNextcloud, SD card, local storage, Syncthing: any folder Android can reach is supported (note that some drive folders such as Google Drive won't work due to Google limiting access).</string>
     <string name="account_backup_auto_setup_pick_folder">Choose folder</string>
     <string name="account_backup_auto_setup_cancel">Cancel</string>
     <string name="account_backup_auto_first_run_success_title">✅ Backup enabled</string>
@@ -702,6 +702,36 @@
     <string name="account_backup_auto_error_dialog_message">The last automatic backup failed: %1$s\n\nCheck the configuration in My account > Backup.</string>
     <string name="account_backup_auto_error_dialog_confirm">OK</string>
     <string name="account_backup_auto_restore_missing">No backup file found in the configured folder.</string>
+
+    <!-- Database restore flow (Android dialog). -->
+    <string name="restore_confirm_body_intro">If you want to restore your data from a g8 database backup, you can continue.</string>
+    <string name="restore_confirm_warning_prefix">⚠️ Warning</string>
+    <string name="restore_confirm_warning_mid">, the restore will </string>
+    <string name="restore_confirm_warning_emphasis">overwrite</string>
+    <string name="restore_confirm_warning_suffix"> all the data currently in the app.</string>
+    <string name="restore_confirm_found_prefix">I found a backup from </string>
+    <string name="restore_confirm_found_suffix"> in your folder.\nDo you want to restore it?</string>
+    <string name="restore_confirm_type_hint">To confirm, type </string>
+    <string name="restore_confirm_type_keyword">restore</string>
+    <string name="restore_confirm_type_suffix"> below:</string>
+    <string name="restore_confirm_yes">I am sure</string>
+    <string name="restore_confirm_validate">Validate</string>
+    <string name="restore_confirm_no">Cancel</string>
+    <string name="restore_pick_title">Select a file</string>
+    <string name="restore_pick_body">Select your .zip file (or .db if your backup is from before version 1.9).</string>
+    <string name="restore_pick_upload">Choose a file</string>
+    <string name="restore_validating">Checking the backup…</string>
+    <string name="restore_error_title">Restore failed</string>
+    <string name="restore_error_downgrade">This backup comes from a more recent version of g8. Update the app before restoring it.</string>
+    <string name="restore_ok">OK</string>
+    <string name="restore_ready_title">✅  Backup loaded</string>
+    <string name="restore_ready_body">Tap Finish to close the app. Relaunch it afterwards to finalise the restore.</string>
+    <string name="restore_ready_confirm">Finish</string>
+    <string name="restore_oh_no_header">𝕠𝕙 𝕟𝕠\n((˃ᯅ˂)ノ)</string>
+    <string name="restore_friendly_message">The backup could not be loaded. Check that it is a .zip or .db file exported from g8, or tap the error to contact support:</string>
+    <string name="restore_email_subject">[g8] Backup restore error</string>
+    <string name="restore_email_body_intro">Hi,\n\nI got the following error while trying to restore a backup:\n\n</string>
+    <string name="restore_blank_error_message">(no error message)</string>
     <string name="gstore_module_cii_title">CII XML Export</string>
     <string name="gstore_module_cii_desc">Export the data in a core e-invoicing format</string>
     <string name="gstore_module_cii_detail">Enable this module to export your invoices as Cross Industry Invoice (CII), an internationally recognised e-invoicing standard.\n\nThe XML data can be read by software, including e-invoicing platforms.\n\nUnlike Factur-X, it doesn't include a PDF.</string>
@@ -1097,7 +1127,7 @@
     <string name="account_row_language">Language</string>
     <string name="account_section_appearance">Appearance</string>
     <string name="account_row_dark_mode">Dark mode</string>
-    <string name="account_premium_header_description">Find here information about premium options.</string>
+    <string name="account_premium_header_description">Discover premium options and manage your premium account.</string>
     <string name="account_premium_row_benefits">Benefits</string>
     <string name="account_premium_row_connect">Sign in</string>
     <string name="account_premium_row_manage">Manage my subscription</string>
@@ -1106,7 +1136,7 @@
     <string name="account_premium_benefits_intro">With a premium subscription:</string>
     <string name="account_premium_benefit_quotes">Unlimited quotes</string>
     <string name="account_premium_benefit_orders">Unlimited sales orders</string>
-    <string name="account_premium_benefit_conversions">Conversion and grouping: Quote → Invoice, SO → DN or Invoice</string>
+    <string name="account_premium_benefit_conversions">Conversion and grouping: Quote → Invoice, Sales order → Delivery note or Invoice</string>
     <string name="account_premium_benefit_facturx">Factur-X and CII XML export (electronic invoicing base formats)</string>
     <string name="account_premium_benefit_lockable">Mark delivery notes and quotes</string>
     <string name="account_premium_benefit_fonts">Premium fonts</string>
@@ -1153,11 +1183,11 @@
     <string name="account_backup_auto_ago_just_now">just now</string>
     <string name="account_backup_auto_ago_minutes">%1$d min ago</string>
     <string name="account_backup_auto_backup_now">Back up now</string>
-    <string name="account_backup_auto_details_body">The backup runs automatically every 24h. It includes your clients, products and document data.\n\nGenerated PDFs are not included — they land in the phone\'s "Downloads" folder when you create them.\n\nThe backup file is named "g8-invoicing-backup.zip". It is saved in the "%1$s" folder of your phone.</string>
+    <string name="account_backup_auto_details_body">The backup runs automatically every 24h. It includes your clients, products and document data.\n\nGenerated PDFs are not included — they land in the phone's "Downloads" folder when you create them.\n\nThe backup file is named "g8-invoicing-backup.zip". It is saved in the "%1$s" folder of your phone.</string>
     <string name="account_backup_auto_details_title">Automatic backup</string>
     <string name="account_backup_auto_drive_warning_change">Change folder</string>
     <string name="account_backup_auto_drive_warning_keep">Keep this folder anyway</string>
-    <string name="account_backup_auto_drive_warning_message">The automatic backup will fail quickly because Google Drive doesn\'t let apps keep access over time.\n\nTip: pick a local folder on your phone, then use an app like FolderSync or AutoSync to push it to Drive automatically.</string>
+    <string name="account_backup_auto_drive_warning_message">The automatic backup will fail quickly because Google Drive doesn't let apps keep access over time.\n\nTip: pick a local folder on your phone, then use an app like FolderSync or AutoSync to push it to Drive automatically.</string>
     <string name="account_backup_auto_drive_warning_title">"( –   – )ノ) Alert! </string>
     <string name="account_backup_auto_last_run_ok">✓ Last backup: %1$s (%2$s)</string>
     <string name="account_backup_auto_last_run_stale">⚠ Last backup: %1$s (%2$s)</string>
@@ -1165,7 +1195,7 @@
     <string name="account_backup_auto_now_success_title">✅ Backup done</string>
     <string name="account_backup_auto_restore">Restore a backup</string>
     <string name="account_backup_auto_see_details">See details</string>
-    <string name="account_backup_auto_stale_dialog_message">Your automatic backup hasn\'t run for %1$d days. Check your folder and connection in My account &gt; Backup.</string>
+    <string name="account_backup_auto_stale_dialog_message">Your automatic backup hasn't run for %1$d days. Check your folder and connection in My account &gt; Backup.</string>
     <string name="account_backup_auto_stale_dialog_title">Automatic backup running late</string>
     <string name="account_backup_badge_on">ON</string>
     <string name="account_backup_cta_restore">Restore</string>
@@ -1186,7 +1216,7 @@
     <string name="account_backup_pdf_folder_default">Downloads</string>
     <string name="account_backup_pdf_folder_sentence">The PDFs you export are saved in the "%1$s" folder of your phone.</string>
     <string name="account_backup_pdf_header_body">The PDFs you export from your documents will be saved in this folder. </string>
-    <string name="account_backup_pdf_setup_message">Local storage, SD card, drive (Nextcloud or other): any location Android can reach is supported.\n\n⚠ If you pick a folder synced with an online service, you grant it access to your data and your clients\' data.</string>
+    <string name="account_backup_pdf_setup_message">Local storage, SD card, drive (Nextcloud or other): any location Android can reach is supported.\n\n⚠ If you pick a folder synced with an online service, you grant it access to your data and your clients' data.</string>
     <string name="account_backup_pdf_setup_pick_folder">Choose folder</string>
     <string name="account_backup_pdf_setup_title">PDF folder</string>
     <string name="account_backup_premium_teaser">✨ Auto backup to folder or cloud (Premium)</string>
@@ -1210,8 +1240,8 @@
     <string name="document_subtotal">Subtotal:</string>
     <string name="document_total">Total:</string>
     <string name="export_email_subject_sales_order">sales order</string>
-    <string name="first_launch_welcome_body">I help you manage your invoices, clients and products from your phone! You don\'t need an account and your data isn\'t shared with anyone.</string>
-    <string name="gstore_module_multi_entreprise_deactivate_blocked">You can\'t turn this module off while you have more than one company. Delete the extra companies in "My account" and come back here.</string>
+    <string name="first_launch_welcome_body">I help you manage your invoices, clients and products from your phone! You don't need an account and your data isn't shared with anyone.</string>
+    <string name="gstore_module_multi_entreprise_deactivate_blocked">You can't turn this module off while you have more than one company. Delete the extra companies in "My account" and come back here.</string>
     <string name="gstore_premium_learn_more">Learn more ›</string>
     <string name="info_news_more_intro_lead">Check out the news for each version and product updates on </string>
     <string name="info_news_more_intro_link">the g8 forum</string>

@@ -640,7 +640,7 @@ Es ist ein Fehler aufgetreten :
     <!-- Issuer form: VAT exemption + intra-EU sales toggles -->
     <string name="issuer_intra_eu_sales_label">Verkäufe außerhalb meines Landes (EU)</string>
     <string name="issuer_intra_eu_sales_info_modal_title">Innergemeinschaftliche Verkäufe</string>
-    <string name="issuer_intra_eu_sales_info_modal_content">Aktiviere, wenn:\n- dein Unternehmen in der Europäischen Union ist\n- Und du mindestens eine·n Kund·in außerhalb deines Landes abrechnest.\n\ng8 fragt dich dann bei jedem Produkt, ob es sich um eine Dienstleistung oder eine Ware handelt — die MwSt.-Regeln unterscheiden sich.\n\nRechnungen nur im eigenen Land oder außerhalb der EU? Lasse es deaktiviert.</string>
+    <string name="issuer_intra_eu_sales_info_modal_content">Aktiviere, wenn:\n- dein Unternehmen in der Europäischen Union ist\n- Und du mindestens eine·n Kund·in außerhalb deines Landes abrechnest.\n\ng8 fragt dich dann bei jedem Produkt, ob es sich um eine Dienstleistung oder eine Ware handelt — die MwSt.-Regeln unterscheiden sich.</string>
     <string name="issuer_intra_eu_sales_info_desc">Info innergemeinschaftliche Verkäufe</string>
     <string name="issuer_vat_exempt_label">Kleinunternehmerregelung</string>
     <string name="issuer_vat_exempt_info_modal_title">Kleinunternehmerregelung</string>
@@ -686,10 +686,10 @@ Es ist ein Fehler aufgetreten :
     <string name="gstore_module_multi_entreprise_detail">Aktiviere dieses Modul, wenn du unter mehreren Unternehmen abrechnest (verschiedene Handelsregisternummern, getrennte Tätigkeiten…).\n\nDu kannst weitere Unternehmen unter „Mein Konto" hinzufügen und im Menü zwischen ihnen wechseln.\n\nDeine Kunden, Produkte, Nummernkreise und Bankdaten werden pro Unternehmen getrennt geführt.</string>
     <!-- Recurring backup module (free) -->
     <string name="gstore_module_backup_recurring_title">Auto-Backup</string>
-    <string name="gstore_module_backup_recurring_desc">Sichere deine Datenbank regelmäßig in einem Ordner deiner Wahl (Nextcloud, lokal, SD-Karte, Syncthing)</string>
-    <string name="gstore_module_backup_recurring_detail">Aktiviere dieses Modul, damit deine Datenbank automatisch alle 24 Std. in einem von dir gewählten Ordner als ZIP gesichert wird.\n\nNextcloud (installiere die Nextcloud-App auf deinem Telefon), SD-Karte, lokaler Speicher, Syncthing: jeder von Android erreichbare Ordner wird unterstützt.\n\nEine einzelne Datei „g8-invoicing-backup.zip" wird im gewählten Ordner aktuell gehalten. Konfiguration und Verlauf findest du unter Mein Konto > Sicherung.</string>
+    <string name="gstore_module_backup_recurring_desc">Sichere deine Datenbank regelmäßig in einem Ordner deiner Wahl</string>
+    <string name="gstore_module_backup_recurring_detail">Aktiviere dieses Modul, damit deine Datenbank automatisch alle 24 Std. in einem von dir gewählten Ordner als ZIP gesichert wird.\n\nNextcloud, SD-Karte, lokaler Speicher, Syncthing: jeder von Android erreichbare Ordner wird unterstützt (beachte, dass einige Drive-Ordner wie Google Drive aufgrund von Googles Zugriffsbeschränkungen nicht funktionieren).\n\nEine einzelne Datei „g8-invoicing-backup.zip" wird im gewählten Ordner aktuell gehalten. Konfiguration und Verlauf findest du unter Mein Konto &gt; Sicherung.</string>
     <string name="account_backup_auto_setup_title">Automatische Sicherung</string>
-    <string name="account_backup_auto_setup_message">Deine Datenbank wird automatisch alle 24 Std. als ZIP in den von dir gewählten Ordner kopiert.\n\nNextcloud, SD-Karte, lokaler Speicher, Syncthing: jeder von Android erreichbare Ordner wird unterstützt.</string>
+    <string name="account_backup_auto_setup_message">Deine Datenbank wird automatisch alle 24 Std. als ZIP in den von dir gewählten Ordner kopiert.\n\nNextcloud, SD-Karte, lokaler Speicher, Syncthing: jeder von Android erreichbare Ordner wird unterstützt (beachte, dass einige Drive-Ordner wie Google Drive aufgrund von Googles Zugriffsbeschränkungen nicht funktionieren).</string>
     <string name="account_backup_auto_setup_pick_folder">Ordner wählen</string>
     <string name="account_backup_auto_setup_cancel">Abbrechen</string>
     <string name="account_backup_auto_first_run_success_title">✅ Sicherung aktiviert</string>
@@ -707,6 +707,36 @@ Es ist ein Fehler aufgetreten :
     <string name="account_backup_auto_error_dialog_message">Die letzte automatische Sicherung ist fehlgeschlagen: %1$s\n\nPrüfe die Konfiguration unter Mein Konto > Sicherung.</string>
     <string name="account_backup_auto_error_dialog_confirm">OK</string>
     <string name="account_backup_auto_restore_missing">Keine Sicherungsdatei im konfigurierten Ordner gefunden.</string>
+
+    <!-- Database restore flow (Android dialog). -->
+    <string name="restore_confirm_body_intro">Wenn du deine Daten aus einer g8-Datenbank-Sicherung wiederherstellen möchtest, kannst du fortfahren.</string>
+    <string name="restore_confirm_warning_prefix">⚠️ Achtung</string>
+    <string name="restore_confirm_warning_mid">, die Wiederherstellung wird </string>
+    <string name="restore_confirm_warning_emphasis">überschreiben</string>
+    <string name="restore_confirm_warning_suffix"> alle Daten, die aktuell in der App sind.</string>
+    <string name="restore_confirm_found_prefix">Ich habe eine Sicherung vom </string>
+    <string name="restore_confirm_found_suffix"> in deinem Ordner gefunden.\nMöchtest du sie wiederherstellen?</string>
+    <string name="restore_confirm_type_hint">Zur Bestätigung tippe </string>
+    <string name="restore_confirm_type_keyword">wiederherstellen</string>
+    <string name="restore_confirm_type_suffix"> unten ein:</string>
+    <string name="restore_confirm_yes">Ich bin mir sicher</string>
+    <string name="restore_confirm_validate">Bestätigen</string>
+    <string name="restore_confirm_no">Abbrechen</string>
+    <string name="restore_pick_title">Datei auswählen</string>
+    <string name="restore_pick_body">Wähle deine .zip-Datei (oder .db, falls deine Sicherung älter als Version 1.9 ist).</string>
+    <string name="restore_pick_upload">Datei wählen</string>
+    <string name="restore_validating">Sicherung wird geprüft…</string>
+    <string name="restore_error_title">Wiederherstellung fehlgeschlagen</string>
+    <string name="restore_error_downgrade">Diese Sicherung stammt aus einer neueren Version von g8. Aktualisiere die App, bevor du sie wiederherstellst.</string>
+    <string name="restore_ok">OK</string>
+    <string name="restore_ready_title">✅  Sicherung geladen</string>
+    <string name="restore_ready_body">Tippe auf Fertig, um die App zu schließen. Starte sie danach neu, um die Wiederherstellung abzuschließen.</string>
+    <string name="restore_ready_confirm">Fertig</string>
+    <string name="restore_oh_no_header">𝕠𝕙 𝕟𝕠\n((˃ᯅ˂)ノ)</string>
+    <string name="restore_friendly_message">Die Sicherung konnte nicht geladen werden. Überprüfe, ob es sich um eine aus g8 exportierte .zip- oder .db-Datei handelt, oder tippe auf den Fehler, um den Support zu kontaktieren:</string>
+    <string name="restore_email_subject">[g8] Fehler bei der Wiederherstellung</string>
+    <string name="restore_email_body_intro">Hallo,\n\nIch hatte folgenden Fehler beim Wiederherstellen einer Sicherung:\n\n</string>
+    <string name="restore_blank_error_message">(keine Fehlermeldung)</string>
     <string name="gstore_module_cii_title">CII-XML-Export</string>
     <string name="gstore_module_cii_desc">Daten in einem Standard-E-Invoicing-Format exportieren</string>
     <string name="gstore_module_cii_detail">Aktiviere dieses Modul, um deine Rechnungen im Format Cross Industry Invoice (CII) zu exportieren — einer international anerkannten Norm für elektronische Rechnungen.\n\nDie XML-Daten sind für Software lesbar, insbesondere für E-Invoicing-Plattformen.\n\nIm Unterschied zu ZUGFeRD enthält CII kein PDF.</string>
@@ -1101,7 +1131,7 @@ Es ist ein Fehler aufgetreten :
     <string name="account_row_language">Sprache</string>
     <string name="account_section_appearance">Darstellung</string>
     <string name="account_row_dark_mode">Dunkler Modus</string>
-    <string name="account_premium_header_description">Informationen zu den Premium-Optionen.</string>
+    <string name="account_premium_header_description">Entdecke die Premium-Optionen und verwalte dein Premium-Konto.</string>
     <string name="account_premium_row_benefits">Vorteile</string>
     <string name="account_premium_row_connect">Anmeldung</string>
     <string name="account_premium_row_manage">Abonnement verwalten</string>
