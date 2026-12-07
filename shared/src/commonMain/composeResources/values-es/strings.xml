@@ -645,7 +645,7 @@ Une erreur s'est produite :
     <!-- Issuer form: VAT exemption + intra-EU sales toggles -->
     <string name="issuer_intra_eu_sales_label">Ventas fuera de mi país (UE)</string>
     <string name="issuer_intra_eu_sales_info_modal_title">Ventas intracomunitarias</string>
-    <string name="issuer_intra_eu_sales_info_modal_content">Marca si:\n- tu empresa está en la Unión Europea\n- Y facturas al menos a un cliente fuera de tu país.\n\ng8 te preguntará entonces, para cada producto, si se trata de un servicio o de un bien — las reglas de IVA difieren.\n\n¿Facturación solo en tu país, o fuera de la UE? Déjalo desmarcado.</string>
+    <string name="issuer_intra_eu_sales_info_modal_content">Marca si:\n- tu empresa está en la Unión Europea\n- Y facturas al menos a un cliente fuera de tu país.\n\ng8 te preguntará entonces, para cada producto, si se trata de un servicio o de un bien — las reglas de IVA difieren.</string>
     <string name="issuer_intra_eu_sales_info_desc">Info ventas intracomunitarias</string>
     <string name="issuer_vat_exempt_label">Franquicia de IVA</string>
     <string name="issuer_vat_exempt_info_modal_title">Franquicia de IVA</string>
@@ -691,10 +691,10 @@ Une erreur s'est produite :
     <string name="gstore_module_multi_entreprise_detail">Activa este módulo si facturas bajo varias empresas (distintos NIF/CIF, actividades separadas…).\n\nPodrás añadir más empresas desde «Mi cuenta» y cambiar entre ellas desde el menú.\n\nTus clientes, productos, numeración y datos bancarios se mantendrán separados por empresa.</string>
     <!-- Recurring backup module (free) -->
     <string name="gstore_module_backup_recurring_title">Copia automática</string>
-    <string name="gstore_module_backup_recurring_desc">Guarda tu base de datos con regularidad en una carpeta a tu elección (Nextcloud, local, tarjeta SD, Syncthing)</string>
-    <string name="gstore_module_backup_recurring_detail">Activa este módulo para que tu base de datos se comprima en ZIP y se copie automáticamente cada 24 h en una carpeta que elijas.\n\nNextcloud (instala la app de Nextcloud en tu teléfono), tarjeta SD, almacenamiento local, Syncthing: cualquier carpeta accesible por Android está soportada.\n\nSe mantiene un único archivo «g8-invoicing-backup.zip» actualizado en la carpeta elegida. La configuración y el historial están en Mi cuenta > Copia de seguridad.</string>
+    <string name="gstore_module_backup_recurring_desc">Guarda tu base de datos con regularidad en una carpeta a tu elección</string>
+    <string name="gstore_module_backup_recurring_detail">Activa este módulo para que tu base de datos se comprima en ZIP y se copie automáticamente cada 24 h en una carpeta que elijas.\n\nNextcloud, tarjeta SD, almacenamiento local, Syncthing: cualquier carpeta accesible por Android está soportada (ten en cuenta que algunas carpetas de drive como Google Drive no funcionan debido a que Google limita el acceso).\n\nSe mantiene un único archivo «g8-invoicing-backup.zip» actualizado en la carpeta elegida. La configuración y el historial están en Mi cuenta &gt; Copia de seguridad.</string>
     <string name="account_backup_auto_setup_title">Copia de seguridad automática</string>
-    <string name="account_backup_auto_setup_message">Tu base de datos se comprimirá en ZIP y se copiará automáticamente cada 24 h en la carpeta que elijas.\n\nNextcloud, tarjeta SD, almacenamiento local, Syncthing: cualquier carpeta accesible por Android está soportada.</string>
+    <string name="account_backup_auto_setup_message">Tu base de datos se comprimirá en ZIP y se copiará automáticamente cada 24 h en la carpeta que elijas.\n\nNextcloud, tarjeta SD, almacenamiento local, Syncthing: cualquier carpeta accesible por Android está soportada (ten en cuenta que algunas carpetas de drive como Google Drive no funcionan debido a que Google limita el acceso).</string>
     <string name="account_backup_auto_setup_pick_folder">Elegir carpeta</string>
     <string name="account_backup_auto_setup_cancel">Cancelar</string>
     <string name="account_backup_auto_first_run_success_title">✅ Copia activada</string>
@@ -712,6 +712,36 @@ Une erreur s'est produite :
     <string name="account_backup_auto_error_dialog_message">La última copia automática ha fallado: %1$s\n\nComprueba la configuración en Mi cuenta > Copia de seguridad.</string>
     <string name="account_backup_auto_error_dialog_confirm">De acuerdo</string>
     <string name="account_backup_auto_restore_missing">No se encontró ningún archivo de copia en la carpeta configurada.</string>
+
+    <!-- Database restore flow (Android dialog). -->
+    <string name="restore_confirm_body_intro">Si quieres restaurar tus datos a partir de una copia de tu base de datos g8, puedes continuar.</string>
+    <string name="restore_confirm_warning_prefix">⚠️ Atención</string>
+    <string name="restore_confirm_warning_mid">, la restauración va a </string>
+    <string name="restore_confirm_warning_emphasis">sobrescribir</string>
+    <string name="restore_confirm_warning_suffix"> todos los datos que están actualmente en la aplicación.</string>
+    <string name="restore_confirm_found_prefix">Encontré una copia del </string>
+    <string name="restore_confirm_found_suffix"> en tu carpeta.\n¿Quieres restaurarla?</string>
+    <string name="restore_confirm_type_hint">Para confirmar, escribe </string>
+    <string name="restore_confirm_type_keyword">restaurar</string>
+    <string name="restore_confirm_type_suffix"> a continuación:</string>
+    <string name="restore_confirm_yes">Estoy seguro·a</string>
+    <string name="restore_confirm_validate">Validar</string>
+    <string name="restore_confirm_no">Cancelar</string>
+    <string name="restore_pick_title">Seleccionar un archivo</string>
+    <string name="restore_pick_body">Selecciona tu archivo .zip (o .db si tu copia es anterior a la versión 1.9).</string>
+    <string name="restore_pick_upload">Elegir un archivo</string>
+    <string name="restore_validating">Verificando la copia…</string>
+    <string name="restore_error_title">Restauración imposible</string>
+    <string name="restore_error_downgrade">Esta copia viene de una versión más reciente de g8. Actualiza la aplicación antes de restaurarla.</string>
+    <string name="restore_ok">OK</string>
+    <string name="restore_ready_title">✅  Copia cargada</string>
+    <string name="restore_ready_body">Toca Terminar para cerrar la aplicación. Vuelve a abrirla después para finalizar la restauración.</string>
+    <string name="restore_ready_confirm">Terminar</string>
+    <string name="restore_oh_no_header">𝕠𝕙 𝕟𝕠\n((˃ᯅ˂)ノ)</string>
+    <string name="restore_friendly_message">La copia no se pudo cargar. Comprueba que sea un archivo .zip o .db exportado desde g8, o toca el error para contactar con el soporte:</string>
+    <string name="restore_email_subject">[g8] Error de restauración de copia</string>
+    <string name="restore_email_body_intro">Hola,\n\nTuve el siguiente error al intentar restaurar una copia:\n\n</string>
+    <string name="restore_blank_error_message">(sin mensaje de error)</string>
     <string name="gstore_module_cii_title">Exportar XML CII</string>
     <string name="gstore_module_cii_desc">Exportar los datos en un formato base de facturación electrónica</string>
     <string name="gstore_module_cii_detail">Activa este módulo para exportar tus facturas en formato Cross Industry Invoice (CII), una norma de facturación electrónica reconocida a nivel internacional.\n\nSus datos XML son legibles por software, en particular por plataformas de facturación electrónica.\n\nA diferencia de Factur-X, no incluye un PDF.</string>
@@ -1103,7 +1133,7 @@ Une erreur s'est produite :
     <string name="account_row_language">Idioma</string>
     <string name="account_section_appearance">Apariencia</string>
     <string name="account_row_dark_mode">Modo oscuro</string>
-    <string name="account_premium_header_description">Aquí encontrarás información sobre las opciones premium.</string>
+    <string name="account_premium_header_description">Descubre las opciones premium y gestiona tu cuenta premium.</string>
     <string name="account_premium_row_benefits">Ventajas</string>
     <string name="account_premium_row_connect">Conexión</string>
     <string name="account_premium_row_manage">Gestionar mi suscripción</string>
@@ -1112,7 +1142,7 @@ Une erreur s'est produite :
     <string name="account_premium_benefits_intro">Con la suscripción premium:</string>
     <string name="account_premium_benefit_quotes">Presupuestos ilimitados</string>
     <string name="account_premium_benefit_orders">Órdenes de compra ilimitadas</string>
-    <string name="account_premium_benefit_conversions">Conversión y agrupación: Presupuesto → Factura, PO → Albarán o Factura</string>
+    <string name="account_premium_benefit_conversions">Conversión y agrupación: Presupuesto → Factura, Pedido de venta → Albarán o Factura</string>
     <string name="account_premium_benefit_facturx">Exportación Factur-X y CII XML (formatos básicos de facturación electrónica)</string>
     <string name="account_premium_benefit_lockable">Marcar albaranes y presupuestos</string>
     <string name="account_premium_benefit_fonts">Fuentes premium</string>

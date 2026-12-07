@@ -413,7 +413,7 @@
     <string name="product_type_info_desc">Info type de produit</string>
     <string name="issuer_intra_eu_sales_label">Ventes hors de mon pays (UE)</string>
     <string name="issuer_intra_eu_sales_info_modal_title">Ventes intra-UE</string>
-    <string name="issuer_intra_eu_sales_info_modal_content">Coche si :\n- ton entreprise est dans l'Union européenne\n- Et que tu factures au moins un client hors de ton pays.\n\ng8 te demandera alors, pour chaque produit, s'il s'agit d'un service ou d'un bien — les règles de TVA diffèrent.\n\nFacturation uniquement dans ton pays, ou hors UE ? Laisse décoché.</string>
+    <string name="issuer_intra_eu_sales_info_modal_content">Coche si :\n- ton entreprise est dans l'Union européenne\n- Et que tu factures au moins un client hors de ton pays.\n\ng8 te demandera alors, pour chaque produit, s'il s'agit d'un service ou d'un bien — les règles de TVA diffèrent.</string>
     <string name="issuer_intra_eu_sales_info_desc">Info ventes intra-UE</string>
     <string name="issuer_vat_exempt_label">Franchise en base de TVA</string>
     <string name="issuer_vat_exempt_info_modal_title">Franchise en base de TVA</string>
@@ -677,11 +677,11 @@
          Nextcloud app), local storage, SD card, Syncthing-Fork, etc. -->
     <string name="gstore_module_backup_recurring_title">Sauvegarde auto</string>
     <string name="gstore_module_backup_recurring_desc">Enregistre tes données automatiquement dans un dossier ou sur le cloud</string>
-    <string name="gstore_module_backup_recurring_detail">Active ce module pour que ta base de données soit zippée et copiée automatiquement toutes les 24 h dans un dossier de ton choix.\n\nStockage local, carte SD, drive (Nextcloud ou autre) : tout dossier accessible par Android est accepté. Un seul fichier « g8-invoicing-backup.zip » est maintenu à jour dans le dossier choisi.\n\nLa configuration se trouve dans "Mon compte" > "Sauvegarde".</string>
+    <string name="gstore_module_backup_recurring_detail">Active ce module pour que ta base de données soit zippée et copiée automatiquement toutes les 24 h dans un dossier de ton choix.\n\nStockage local, carte SD, drive (Nextcloud ou autre) : tout dossier accessible par Android est accepté (attention, certains dossiers de drive comme Google Drive ne fonctionnent pas, Google limitant les accès). Un seul fichier « g8-invoicing-backup.zip » est maintenu à jour dans le dossier choisi.\n\nLa configuration se trouve dans "Mon compte" > "Sauvegarde".</string>
     <!-- Setup flow (shown after toggling the gStore card ON, before the SAF
          tree picker opens) -->
     <string name="account_backup_auto_setup_title">Sauvegarde automatique</string>
-    <string name="account_backup_auto_setup_message">Ta base de données sera zippée et copiée toutes les 24 h dans le dossier de ton choix. \n\n• Pour synchroniser avec un drive : choisis l'emplacement de ton drive, la sauvegarde s'y synchronisera automatiquement \n(⚠ Tu donnes à ce service tiers un accès à tes données et à celles de tes client·es).\n\n• Pour synchroniser vers ton ordinateur : installe Syncthing-Fork sur le téléphone et Syncthing sur ton PC, cela synchronisera le dossier sans passer par un cloud.</string>
+    <string name="account_backup_auto_setup_message">Ta base de données sera zippée et copiée toutes les 24 h dans le dossier de ton choix. \n\n• Pour synchroniser avec un drive : choisis l'emplacement de ton drive, la sauvegarde s'y synchronisera automatiquement \n(⚠ Tu donnes à ce service tiers un accès à tes données et à celles de tes client·es. Attention, certains dossiers comme Google Drive ne fonctionnent pas, Google limitant les accès).\n\n• Pour synchroniser vers ton ordinateur : installe Syncthing-Fork sur le téléphone et Syncthing sur ton PC, cela synchronisera le dossier sans passer par un cloud.</string>
     <string name="account_backup_auto_setup_pick_folder">Choisir le dossier</string>
     <string name="account_backup_auto_setup_cancel">Annuler</string>
     <!-- Shown if the user still picks a Google Drive folder despite the
@@ -793,6 +793,42 @@
     <string name="account_backup_auto_stale_dialog_message">Ta sauvegarde automatique n'a pas tourné depuis %1$d jours. Vérifie ton dossier et ta connexion dans Mon compte > Sauvegarde.</string>
     <!-- When active + restore tapped but the expected zip isn't in the folder -->
     <string name="account_backup_auto_restore_missing">Aucun fichier de sauvegarde trouvé dans le dossier configuré.</string>
+
+    <!-- Database restore flow (Android dialog). Two-step confirmation
+         (narrative + type-to-confirm) → SAF picker → validating →
+         "Terminer" screen that kills the process so the boot-time swap
+         runs on next launch. -->
+    <string name="restore_confirm_body_intro">Si tu souhaites restaurer tes données à partir d'une sauvegarde de ta base de données g8, tu peux continuer.</string>
+    <string name="restore_confirm_warning_prefix">⚠️ Attention</string>
+    <string name="restore_confirm_warning_mid">, la restauration va </string>
+    <string name="restore_confirm_warning_emphasis">écraser</string>
+    <string name="restore_confirm_warning_suffix"> toutes les données qui sont actuellement dans l'application.</string>
+    <string name="restore_confirm_found_prefix">J'ai trouvé une sauvegarde du </string>
+    <string name="restore_confirm_found_suffix"> dans ton dossier.\nSouhaites-tu la restaurer ?</string>
+    <string name="restore_confirm_type_hint">Pour confirmer, écris </string>
+    <!-- Validation keyword the user has to type exactly (case + accent
+         insensitive) before the "Valider" CTA unlocks. Localised so each
+         user types in their own language. -->
+    <string name="restore_confirm_type_keyword">restaurer</string>
+    <string name="restore_confirm_type_suffix"> ci-dessous :</string>
+    <string name="restore_confirm_yes">Je suis sûr·e de moi</string>
+    <string name="restore_confirm_validate">Valider</string>
+    <string name="restore_confirm_no">Annuler</string>
+    <string name="restore_pick_title">Sélectionner un fichier</string>
+    <string name="restore_pick_body">Sélectionne ton fichier .zip (ou .db si ta sauvegarde date d'avant la version 1.9).</string>
+    <string name="restore_pick_upload">Choisir un fichier</string>
+    <string name="restore_validating">Vérification de la sauvegarde…</string>
+    <string name="restore_error_title">Restauration impossible</string>
+    <string name="restore_error_downgrade">Cette sauvegarde vient d'une version plus récente de g8. Mets à jour l'application avant de la restaurer.</string>
+    <string name="restore_ok">OK</string>
+    <string name="restore_ready_title">✅  Sauvegarde chargée</string>
+    <string name="restore_ready_body">Appuie sur Terminer pour fermer l'application. Relance-la ensuite pour finaliser la restauration.</string>
+    <string name="restore_ready_confirm">Terminer</string>
+    <string name="restore_oh_no_header">𝕠𝕙 𝕟𝕠\n((˃ᯅ˂)ノ)</string>
+    <string name="restore_friendly_message">La sauvegarde n'a pas pu être chargée. Vérifie que c'est bien un fichier .zip ou .db exporté depuis g8, ou clique sur l'erreur pour contacter le support :</string>
+    <string name="restore_email_subject">[g8] Erreur de restauration de sauvegarde</string>
+    <string name="restore_email_body_intro">Bonjour,\n\nJ'ai eu l'erreur suivante en essayant de restaurer une sauvegarde :\n\n</string>
+    <string name="restore_blank_error_message">(pas de message d'erreur)</string>
     <!-- CII XML export gStore module — same structured data as Factur-X but
          delivered as a raw XML file, for international platforms that don't
          accept the Factur-X PDF/A-3 container yet. Independent of client
@@ -970,7 +1006,7 @@
     <string name="account_row_dark_mode">Mode sombre</string>
 
     <!-- Premium sub-pages -->
-    <string name="account_premium_header_description">Retrouve ici les informations sur les options premium.</string>
+    <string name="account_premium_header_description">Découvre les options premium et gère ton compte premium.</string>
     <string name="account_premium_row_benefits">Avantages</string>
     <string name="account_premium_row_connect">Connexion</string>
     <string name="account_premium_row_manage">Gérer mon abonnement</string>
@@ -978,7 +1014,7 @@
     <string name="account_premium_benefits_intro">Avec l'abonnement premium :</string>
     <string name="account_premium_benefit_quotes">Devis illimités</string>
     <string name="account_premium_benefit_orders">Bons de commande illimités</string>
-    <string name="account_premium_benefit_conversions">Conversion et regroupement : Devis → Facture, BC → BL, BC -> Facture</string>
+    <string name="account_premium_benefit_conversions">Conversion et regroupement : Devis → Facture, Bon de commande → Bon de livraison ou Facture</string>
     <string name="account_premium_benefit_facturx">Export Factur-X et CII XML (formats socle de facturation électronique)</string>
     <string name="account_premium_benefit_lockable">Marquer les BLs et devis</string>
     <string name="account_premium_benefit_fonts">Polices premium</string>
