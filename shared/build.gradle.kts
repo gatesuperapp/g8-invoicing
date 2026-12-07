@@ -123,7 +123,7 @@ kotlin {
                 implementation("androidx.security:security-crypto:1.1.0")
                 // SAF tree access for user-picked PDF output folder — same
                 // artifact as the app module's backup folder plumbing.
-                implementation("androidx.documentfile:documentfile:1.0.1")
+                implementation("androidx.documentfile:documentfile:1.1.0")
                 // Material3 pinned above what CMP 1.8.2 bundles, to pull in the fix
                 // for ModalBottomSheet + IME anchor wobble (Google b/289824811,
                 // commit Ied801). Without this override the sheet re-runs its
