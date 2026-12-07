@@ -894,31 +894,37 @@ fun MainCompose(
     }
 
     if (showBackupDialog) {
-        com.a4a.g8invoicing.ui.shared.AppConfirmDialog(
-            title = stringResource(Res.string.backup_nudge_title),
-            body = stringResource(Res.string.backup_nudge_body_1) +
-                "\n\n" +
-                stringResource(Res.string.backup_nudge_body_2),
-            confirmText = stringResource(Res.string.backup_nudge_pick_folder),
-            cancelText = stringResource(Res.string.backup_nudge_later),
-            onConfirm = {
-                showBackupDialog = false
-                coroutineScope.launch {
-                    context.dataStore.edit { it[PrefKeys.HAS_SEEN_POPUP] = true }
-                }
-                // Activate the module via the controller — same flow as
-                // toggling the gStore card ON (opens the explainer modal
-                // then the SAF folder picker, module flips to active after
-                // the first backup succeeds).
-                backupRepo.requestActivation()
-            },
-            onDismiss = {
-                showBackupDialog = false
-                coroutineScope.launch {
-                    context.dataStore.edit { it[PrefKeys.HAS_SEEN_POPUP] = true }
-                }
-            },
-        )
+        // Wrapped in the theme like the other top-level modals: the dialog
+        // renders outside the NavGraph's G8InvoicingTheme scope so without
+        // this wrapper AppColors fall back to the light palette even when
+        // the rest of the app is in dark mode.
+        G8InvoicingTheme(useDarkTheme = useDarkTheme) {
+            com.a4a.g8invoicing.ui.shared.AppConfirmDialog(
+                title = stringResource(Res.string.backup_nudge_title),
+                body = stringResource(Res.string.backup_nudge_body_1) +
+                    "\n\n" +
+                    stringResource(Res.string.backup_nudge_body_2),
+                confirmText = stringResource(Res.string.backup_nudge_pick_folder),
+                cancelText = stringResource(Res.string.backup_nudge_later),
+                onConfirm = {
+                    showBackupDialog = false
+                    coroutineScope.launch {
+                        context.dataStore.edit { it[PrefKeys.HAS_SEEN_POPUP] = true }
+                    }
+                    // Activate the module via the controller — same flow as
+                    // toggling the gStore card ON (opens the explainer modal
+                    // then the SAF folder picker, module flips to active after
+                    // the first backup succeeds).
+                    backupRepo.requestActivation()
+                },
+                onDismiss = {
+                    showBackupDialog = false
+                    coroutineScope.launch {
+                        context.dataStore.edit { it[PrefKeys.HAS_SEEN_POPUP] = true }
+                    }
+                },
+            )
+        }
     }
 
     backupExportedFile?.let { file ->

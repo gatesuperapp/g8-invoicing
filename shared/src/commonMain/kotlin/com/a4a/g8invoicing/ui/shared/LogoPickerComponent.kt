@@ -29,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.dp
 import com.a4a.g8invoicing.ui.theme.AppColors
@@ -152,13 +151,14 @@ fun LogoPickerComponent(
                 // Display filename chip with remove button
                 Row(
                     modifier = Modifier
-                        .background(Color(0xFFE0E0E0), RoundedCornerShape(4.dp))
+                        .background(AppColors.surfaceMuted, RoundedCornerShape(4.dp))
                         .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = currentLogoPath.substringAfterLast("/"),
                         style = MaterialTheme.typography.bodyMedium,
+                        color = AppColors.textPrimary,
                         modifier = Modifier.weight(1f, fill = false)
                     )
                     IconButton(
