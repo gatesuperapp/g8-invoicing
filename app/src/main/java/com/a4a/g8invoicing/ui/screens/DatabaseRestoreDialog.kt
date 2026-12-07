@@ -18,7 +18,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,50 +37,47 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.a4a.g8invoicing.data.RestoreManager
+import com.a4a.g8invoicing.shared.resources.Res
+import com.a4a.g8invoicing.shared.resources.about_contact_email
+import com.a4a.g8invoicing.shared.resources.restore_blank_error_message
+import com.a4a.g8invoicing.shared.resources.restore_confirm_body_intro
+import com.a4a.g8invoicing.shared.resources.restore_confirm_found_prefix
+import com.a4a.g8invoicing.shared.resources.restore_confirm_found_suffix
+import com.a4a.g8invoicing.shared.resources.restore_confirm_no
+import com.a4a.g8invoicing.shared.resources.restore_confirm_type_hint
+import com.a4a.g8invoicing.shared.resources.restore_confirm_type_keyword
+import com.a4a.g8invoicing.shared.resources.restore_confirm_type_suffix
+import com.a4a.g8invoicing.shared.resources.restore_confirm_validate
+import com.a4a.g8invoicing.shared.resources.restore_confirm_warning_emphasis
+import com.a4a.g8invoicing.shared.resources.restore_confirm_warning_mid
+import com.a4a.g8invoicing.shared.resources.restore_confirm_warning_prefix
+import com.a4a.g8invoicing.shared.resources.restore_confirm_warning_suffix
+import com.a4a.g8invoicing.shared.resources.restore_confirm_yes
+import com.a4a.g8invoicing.shared.resources.restore_email_body_intro
+import com.a4a.g8invoicing.shared.resources.restore_email_subject
+import com.a4a.g8invoicing.shared.resources.restore_error_downgrade
+import com.a4a.g8invoicing.shared.resources.restore_error_title
+import com.a4a.g8invoicing.shared.resources.restore_friendly_message
+import com.a4a.g8invoicing.shared.resources.restore_oh_no_header
+import com.a4a.g8invoicing.shared.resources.restore_ok
+import com.a4a.g8invoicing.shared.resources.restore_pick_body
+import com.a4a.g8invoicing.shared.resources.restore_pick_title
+import com.a4a.g8invoicing.shared.resources.restore_pick_upload
+import com.a4a.g8invoicing.shared.resources.restore_ready_body
+import com.a4a.g8invoicing.shared.resources.restore_ready_confirm
+import com.a4a.g8invoicing.shared.resources.restore_ready_title
+import com.a4a.g8invoicing.shared.resources.restore_validating
 import com.a4a.g8invoicing.ui.shared.AppConfirmDialog
 import com.a4a.g8invoicing.ui.shared.AppInfoDialog
 import com.a4a.g8invoicing.ui.theme.AppColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.stringResource
 import java.io.File
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-
-// TODO(i18n): all copy is hardcoded FR — extract to strings.xml via the
-// `translations` branch once this ships. The strings live here (not in a
-// resources file) because per CLAUDE.md rules the release/1.9 branch cannot
-// touch values*/strings.xml directly.
-private object RestoreCopy {
-    const val CONFIRM_BODY_INTRO = "Si tu souhaites restaurer tes données à partir d'une sauvegarde de ta base de données g8, tu peux continuer.\n\n"
-    const val CONFIRM_BODY_WARNING_PREFIX = "⚠️ Attention"
-    const val CONFIRM_BODY_WARNING_MID = ", la restauration va "
-    const val CONFIRM_BODY_WARNING_EMPHASIS = "écraser"
-    const val CONFIRM_BODY_WARNING_SUFFIX = " toutes les données qui sont actuellement dans l'application.\n\nL'application se fermera, relance-la pour finaliser."
-    const val CONFIRM_FOUND_PREFIX = "J'ai trouvé une sauvegarde du "
-    const val CONFIRM_FOUND_SUFFIX = " dans ton dossier.\nSouhaites-tu la restaurer ?\n\n"
-    const val CONFIRM_TYPE_HINT = "Pour confirmer, écris "
-    const val CONFIRM_TYPE_KEYWORD = "restaurer"
-    const val CONFIRM_TYPE_SUFFIX = " ci-dessous :"
-    const val CONFIRM_YES = "Je suis sûr·e de moi"
-    const val CONFIRM_VALIDATE = "Valider"
-    const val CONFIRM_NO = "Annuler"
-
-    const val PICK_TITLE = "Sélectionner un fichier"
-    const val PICK_BODY = "Sélectionne ton fichier .zip (ou .db si ta sauvegarde date d'avant la version 1.9)."
-    const val PICK_UPLOAD = "Choisir un fichier"
-
-    const val VALIDATING = "Vérification de la sauvegarde…"
-
-    const val ERROR_TITLE = "Restauration impossible"
-    const val ERROR_DOWNGRADE = "Cette sauvegarde vient d'une version plus récente de g8. Mets à jour l'application avant de la restaurer."
-    const val OK = "OK"
-
-    const val READY_TITLE = "✅  Sauvegarde chargée"
-    const val READY_BODY = "Appuie sur Terminer pour fermer l'application. Relance-la ensuite pour finaliser la restauration."
-    const val READY_CONFIRM = "Terminer"
-}
 
 private sealed class RestoreStep {
     data object Confirmation : RestoreStep()
@@ -117,6 +113,10 @@ fun DatabaseRestoreFlow(
     val scope = rememberCoroutineScope()
     var step by remember { mutableStateOf<RestoreStep>(RestoreStep.Confirmation) }
 
+    // Read at composition time — the stringResource call can't run from
+    // inside the (non-Composable) validation lambda below.
+    val errorDowngradeMessage = stringResource(Res.string.restore_error_downgrade)
+
     val runValidation: (Uri) -> Unit = { uri ->
         step = RestoreStep.Validating
         scope.launch {
@@ -127,7 +127,7 @@ fun DatabaseRestoreFlow(
                 is RestoreManager.ValidationResult.Ok ->
                     RestoreStep.Ready(staging!!)
                 is RestoreManager.ValidationResult.DowngradeBlocked ->
-                    RestoreStep.Error(RestoreCopy.ERROR_DOWNGRADE)
+                    RestoreStep.Error(errorDowngradeMessage)
                 is RestoreManager.ValidationResult.Error ->
                     RestoreStep.Error(result.reason)
             }
@@ -198,31 +198,43 @@ private fun ConfirmationDialog(
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
 ) {
+    val intro = stringResource(Res.string.restore_confirm_body_intro)
+    val foundPrefix = stringResource(Res.string.restore_confirm_found_prefix)
+    val foundSuffix = stringResource(Res.string.restore_confirm_found_suffix)
+    val warningPrefix = stringResource(Res.string.restore_confirm_warning_prefix)
+    val warningMid = stringResource(Res.string.restore_confirm_warning_mid)
+    val warningEmphasis = stringResource(Res.string.restore_confirm_warning_emphasis)
+    val warningSuffix = stringResource(Res.string.restore_confirm_warning_suffix)
+
     AppConfirmDialog(
-        confirmText = RestoreCopy.CONFIRM_YES,
-        cancelText = RestoreCopy.CONFIRM_NO,
+        confirmText = stringResource(Res.string.restore_confirm_yes),
+        cancelText = stringResource(Res.string.restore_confirm_no),
         onConfirm = onConfirm,
         onDismiss = onCancel,
         bodyContent = {
             Text(
                 buildAnnotatedString {
                     if (foundBackupLabel != null) {
-                        append(RestoreCopy.CONFIRM_FOUND_PREFIX)
+                        append(foundPrefix)
                         withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
                             append(foundBackupLabel)
                         }
-                        append(RestoreCopy.CONFIRM_FOUND_SUFFIX)
+                        append(foundSuffix)
                     } else {
-                        append(RestoreCopy.CONFIRM_BODY_INTRO)
+                        append(intro)
                     }
+                    // Trailing paragraph break lives in code rather than inside
+                    // the intro/suffix strings so the pure localized sentences
+                    // stay reusable in other contexts.
+                    append("\n\n")
                     withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                        append(RestoreCopy.CONFIRM_BODY_WARNING_PREFIX)
+                        append(warningPrefix)
                     }
-                    append(RestoreCopy.CONFIRM_BODY_WARNING_MID)
+                    append(warningMid)
                     withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                        append(RestoreCopy.CONFIRM_BODY_WARNING_EMPHASIS)
+                        append(warningEmphasis)
                     }
-                    append(RestoreCopy.CONFIRM_BODY_WARNING_SUFFIX)
+                    append(warningSuffix)
                 }
             )
         },
@@ -239,11 +251,18 @@ private fun TypeConfirmationDialog(
     // of the restore flow — the destructive warning is repeated here so the
     // user reads it right next to the input they have to type.
     var typed by remember { mutableStateOf("") }
-    val matches = normalize(typed) == normalize(RestoreCopy.CONFIRM_TYPE_KEYWORD)
+    val keyword = stringResource(Res.string.restore_confirm_type_keyword)
+    val matches = normalize(typed) == normalize(keyword)
+    val warningPrefix = stringResource(Res.string.restore_confirm_warning_prefix)
+    val warningMid = stringResource(Res.string.restore_confirm_warning_mid)
+    val warningEmphasis = stringResource(Res.string.restore_confirm_warning_emphasis)
+    val warningSuffix = stringResource(Res.string.restore_confirm_warning_suffix)
+    val typeHint = stringResource(Res.string.restore_confirm_type_hint)
+    val typeSuffix = stringResource(Res.string.restore_confirm_type_suffix)
 
     AppConfirmDialog(
-        confirmText = RestoreCopy.CONFIRM_VALIDATE,
-        cancelText = RestoreCopy.CONFIRM_NO,
+        confirmText = stringResource(Res.string.restore_confirm_validate),
+        cancelText = stringResource(Res.string.restore_confirm_no),
         onConfirm = onConfirm,
         onDismiss = onCancel,
         confirmEnabled = matches,
@@ -251,23 +270,23 @@ private fun TypeConfirmationDialog(
             Text(
                 buildAnnotatedString {
                     withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                        append(RestoreCopy.CONFIRM_BODY_WARNING_PREFIX)
+                        append(warningPrefix)
                     }
-                    append(RestoreCopy.CONFIRM_BODY_WARNING_MID)
+                    append(warningMid)
                     withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                        append(RestoreCopy.CONFIRM_BODY_WARNING_EMPHASIS)
+                        append(warningEmphasis)
                     }
-                    append(RestoreCopy.CONFIRM_BODY_WARNING_SUFFIX)
+                    append(warningSuffix)
                 }
             )
             Spacer(Modifier.height(16.dp))
             Text(
                 buildAnnotatedString {
-                    append(RestoreCopy.CONFIRM_TYPE_HINT)
+                    append(typeHint)
                     withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                        append("« ${RestoreCopy.CONFIRM_TYPE_KEYWORD} »")
+                        append("« $keyword »")
                     }
-                    append(RestoreCopy.CONFIRM_TYPE_SUFFIX)
+                    append(typeSuffix)
                 }
             )
             Spacer(Modifier.height(8.dp))
@@ -303,10 +322,10 @@ private fun formatBackupTimestamp(epochMs: Long): String =
 @Composable
 private fun PickFileDialog(onPick: () -> Unit, onCancel: () -> Unit) {
     AppConfirmDialog(
-        title = RestoreCopy.PICK_TITLE,
-        body = RestoreCopy.PICK_BODY,
-        confirmText = RestoreCopy.PICK_UPLOAD,
-        cancelText = RestoreCopy.CONFIRM_NO,
+        title = stringResource(Res.string.restore_pick_title),
+        body = stringResource(Res.string.restore_pick_body),
+        confirmText = stringResource(Res.string.restore_pick_upload),
+        cancelText = stringResource(Res.string.restore_confirm_no),
         onConfirm = onPick,
         onDismiss = onCancel,
     )
@@ -339,7 +358,7 @@ private fun ValidatingDialog() {
                 )
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    text = RestoreCopy.VALIDATING,
+                    text = stringResource(Res.string.restore_validating),
                     color = AppColors.textPrimary,
                 )
             }
@@ -357,11 +376,12 @@ private fun ErrorDialog(message: String, onDismiss: () -> Unit) {
     // support the exact stack" makes triage vastly easier than expecting
     // them to screenshot + type an intro.
     val uriHandler = LocalUriHandler.current
-    val displayError = message.ifBlank { "(pas de message d'erreur)" }
+    val blankFallback = stringResource(Res.string.restore_blank_error_message)
+    val displayError = message.ifBlank { blankFallback }
     val mailtoUrl = buildMailtoUrl(
-        address = RESTORE_CONTACT_EMAIL,
-        subject = RESTORE_EMAIL_SUBJECT,
-        body = RESTORE_EMAIL_BODY_INTRO + displayError,
+        address = stringResource(Res.string.about_contact_email),
+        subject = stringResource(Res.string.restore_email_subject),
+        body = stringResource(Res.string.restore_email_body_intro) + displayError,
     )
     val annotated = buildAnnotatedString {
         pushStringAnnotation(tag = "mailto", annotation = mailtoUrl)
@@ -377,19 +397,19 @@ private fun ErrorDialog(message: String, onDismiss: () -> Unit) {
     }
 
     AppInfoDialog(
-        title = RestoreCopy.ERROR_TITLE,
-        confirmText = RestoreCopy.OK,
+        title = stringResource(Res.string.restore_error_title),
+        confirmText = stringResource(Res.string.restore_ok),
         onDismiss = onDismiss,
         bodyContent = {
             Text(
-                text = RESTORE_OH_NO_HEADER,
+                text = stringResource(Res.string.restore_oh_no_header),
                 style = MaterialTheme.typography.bodyLarge.copy(color = AppColors.textPrimary),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(16.dp))
             Text(
-                text = RESTORE_FRIENDLY_MESSAGE,
+                text = stringResource(Res.string.restore_friendly_message),
                 style = MaterialTheme.typography.bodyMedium.copy(color = AppColors.textSecondary),
             )
             Spacer(Modifier.height(12.dp))
@@ -406,17 +426,6 @@ private fun ErrorDialog(message: String, onDismiss: () -> Unit) {
         },
     )
 }
-
-// TODO(i18n): promote to strings.xml on the translations branch post-1.9.
-// Same interim-const convention as PdfExportErrorDialog + AppConfirmDialog
-// bodies elsewhere in this file.
-private const val RESTORE_OH_NO_HEADER = "𝕠𝕙 𝕟𝕠\n((˃ᯅ˂)ノ)"
-private const val RESTORE_CONTACT_EMAIL = "contact@the-gate.fr"
-private const val RESTORE_EMAIL_SUBJECT = "[g8] Erreur de restauration de sauvegarde"
-private const val RESTORE_EMAIL_BODY_INTRO =
-    "Bonjour,\n\nJ'ai eu l'erreur suivante en essayant de restaurer une sauvegarde :\n\n"
-private const val RESTORE_FRIENDLY_MESSAGE =
-    "La sauvegarde n'a pas pu être chargée. Vérifie que c'est bien un fichier .zip ou .db exporté depuis g8, ou clique sur l'erreur pour contacter le support :"
 
 /**
  * Mirror of PdfExportErrorDialog.buildMailtoUrl / percentEncode — kept
@@ -453,9 +462,9 @@ private fun ReadyDialog(onConfirm: () -> Unit) {
     // confirm callback so a scrim tap still fires the kill path (same
     // behaviour as tapping "Terminer" explicitly).
     AppInfoDialog(
-        title = RestoreCopy.READY_TITLE,
-        body = RestoreCopy.READY_BODY,
-        confirmText = RestoreCopy.READY_CONFIRM,
+        title = stringResource(Res.string.restore_ready_title),
+        body = stringResource(Res.string.restore_ready_body),
+        confirmText = stringResource(Res.string.restore_ready_confirm),
         onDismiss = onConfirm,
     )
 }

@@ -763,6 +763,9 @@ internal fun ColumnScope.LoggedOutContent(
         enabled = !uiState.isLoading
             && uiState.successMessage == null
             && trimmedEmail.isNotEmpty(),
+        // Right-align below the field so the short "Validate" label hugs the
+        // input's trailing edge instead of floating in the middle of the row.
+        modifier = Modifier.align(Alignment.End),
         contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
         colors = ButtonDefaults.textButtonColors(
             contentColor = AppColors.accent,
