@@ -239,7 +239,7 @@
     <string name="whats_new_close">Close</string>
     <string name="whats_new_done">Let's go!</string>
     <string name="whats_new_welcome">Welcome to %1$s!</string>
-    <string name="whats_new_discover">Lots of new features</string>
+    <string name="whats_new_discover">You can now choose the destination folder for your PDFs.</string>
 
     <!-- WhatsNew 2.2 slides -->
     <string name="whats_new_22_dashboard_title">Dashboard</string>
@@ -1277,6 +1277,6 @@
     <string name="whats_new_21_product_categories_title">Product categories</string>
     <string name="whats_new_21_status_filter_description">You can now filter your invoices by status.</string>
     <string name="whats_new_21_status_filter_title">Status filter</string>
-    <string name="whats_new_backup_auto_description">Turn on automatic backup of your data to the folder of your choice… From My account &gt; Data backup.</string>
+    <string name="whats_new_backup_auto_description">And you can also automatically back up your data (clients, products, documents) to the folder of your choice.\n\nFrom My account &gt; Data backup.</string>
     <string name="whats_new_backup_auto_title">Automatic backup</string>
 </resources>

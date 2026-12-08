@@ -240,7 +240,7 @@
     <string name="whats_new_close">Schließen</string>
     <string name="whats_new_done">Los geht's!</string>
     <string name="whats_new_welcome">Willkommen bei Version %1$s!</string>
-    <string name="whats_new_discover">Viele neue Funktionen...</string>
+    <string name="whats_new_discover">Du kannst jetzt den Zielordner für deine PDFs wählen.</string>
 
     <!-- WhatsNew 2.2 slides -->
     <string name="whats_new_22_dashboard_title">Dashboard</string>
@@ -1280,6 +1280,6 @@ Es ist ein Fehler aufgetreten :
     <string name="whats_new_21_product_categories_title">Produktkategorien</string>
     <string name="whats_new_21_status_filter_description">Du kannst deine Rechnungen jetzt nach Status filtern.</string>
     <string name="whats_new_21_status_filter_title">Statusfilter</string>
-    <string name="whats_new_backup_auto_description">Aktiviere die automatische Sicherung deiner Daten in einen Ordner deiner Wahl… In Mein Konto &gt; Datensicherung.</string>
+    <string name="whats_new_backup_auto_description">Und du kannst auch deine Daten (Kund·innen, Produkte, Dokumente) automatisch in einen Ordner deiner Wahl sichern.\n\nIn Mein Konto &gt; Datensicherung.</string>
     <string name="whats_new_backup_auto_title">Automatische Sicherung</string>
 </resources>
