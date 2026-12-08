@@ -241,7 +241,7 @@
     <string name="whats_new_close">Cerrar</string>
     <string name="whats_new_done">¡Adelante!</string>
     <string name="whats_new_welcome">Bienvenido a la versión %1$s</string>
-    <string name="whats_new_discover">Descubre las novedades...</string>
+    <string name="whats_new_discover">Ahora puedes elegir la carpeta de destino para tus PDF.</string>
 
     <!-- WhatsNew 2.2 slides -->
     <string name="whats_new_22_dashboard_title">Panel de control</string>
@@ -1282,6 +1282,6 @@ Une erreur s'est produite :
     <string name="whats_new_21_product_categories_title">Categorías de productos</string>
     <string name="whats_new_21_status_filter_description">Ahora puedes filtrar tus facturas por estado.</string>
     <string name="whats_new_21_status_filter_title">Filtro por estado</string>
-    <string name="whats_new_backup_auto_description">Activa la copia automática de tus datos en la carpeta de tu elección… Desde Mi cuenta &gt; Copia de datos.</string>
+    <string name="whats_new_backup_auto_description">Y también puedes hacer una copia automática de tus datos (clientes, productos, documentos) en la carpeta que elijas.\n\nDesde Mi cuenta &gt; Copia de datos.</string>
     <string name="whats_new_backup_auto_title">Copia automática</string>
 </resources>

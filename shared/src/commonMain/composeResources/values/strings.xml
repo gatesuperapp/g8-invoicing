@@ -496,7 +496,7 @@
     <string name="whats_new_close">Fermer</string>
     <string name="whats_new_done">C'est parti !</string>
     <string name="whats_new_welcome">Bienvenue sur la version %1$s</string>
-    <string name="whats_new_discover">Une petite amélioration t'attend...</string>
+    <string name="whats_new_discover">Tu peux désormais choisir le dossier de destination de tes PDF.</string>
 
     <!-- WhatsNew 2.1 slides (kept for reference, no longer surfaced) -->
     <string name="whats_new_21_status_filter_title">Filtre par statut</string>
@@ -517,7 +517,7 @@
     <string name="whats_new_spanish_title">Hola, qué tal ?</string>
     <string name="whats_new_spanish_description">𝕘8 parle maintenant espagnol !</string>
     <string name="whats_new_backup_auto_title">Sauvegarde automatique</string>
-    <string name="whats_new_backup_auto_description">Active la sauvegarde automatique de tes données dans le dossier de ton choix… Ça se passe dans Mon compte &gt; Sauvegarde des données.</string>
+    <string name="whats_new_backup_auto_description">Et tu peux également sauvegarder automatiquement tes données (clients, produits, documents) dans le dossier de ton choix.\n\nÇa se passe dans Mon compte &gt; Sauvegarde des données.</string>
     <string name="whats_new_currency_title">Money money</string>
     <string name="whats_new_currency_description">Tu peux désormais utiliser d'autres devises que l'euro. Change de monnaie dans "Mon compte" &gt; "Devise et langue".</string>
     <string name="whats_new_companies_title">Mes entreprises</string>
