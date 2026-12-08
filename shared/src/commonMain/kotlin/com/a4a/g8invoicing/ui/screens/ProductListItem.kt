@@ -153,10 +153,10 @@ fun ProductListItem(
                 // description, so the row collapses to just name + chip. Mixed
                 // row heights across the list is fine per the spec.
                 product.description?.text?.takeIf { it.isNotBlank() }?.let { desc ->
-                    Row(modifier = Modifier.fillMaxWidth().padding(end = 20.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = desc,
-                            maxLines = 2,
+                            maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.textSecondary,
                         )
