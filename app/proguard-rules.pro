@@ -37,3 +37,14 @@
 # Tink (pulled in by androidx.security EncryptedSharedPreferences) references
 # ErrorProne annotations that are compile-time only and absent at runtime.
 -dontwarn com.google.errorprone.annotations.**
+
+# WorkManager + Room: the auto-backup feature pulls in androidx.work, which
+# boots via androidx.startup.InitializationProvider and reflects on its
+# Room-generated WorkDatabase_Impl class. Under R8 the no-arg <init> gets
+# stripped / renamed and the ContentProvider install crashes before the
+# first Activity. Keep every Room-generated *_Impl ctor + the WorkManager
+# impl package so the reflective lookups succeed.
+-keep class * extends androidx.room.RoomDatabase
+-keep class **_Impl { <init>(); }
+-keep class androidx.work.impl.** { *; }
+-keep class androidx.work.impl.model.** { *; }

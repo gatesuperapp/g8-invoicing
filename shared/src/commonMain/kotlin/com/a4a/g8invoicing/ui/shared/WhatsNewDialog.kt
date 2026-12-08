@@ -66,10 +66,12 @@ fun WhatsNewDialog(
     appVersion: String = "",
     onDismiss: () -> Unit
 ) {
-    // 2.5 release — single slide about the auto-backup module.
+    // 2.5 release — welcome slide introduces the PDF folder picker,
+    // feature slide covers auto-backup. Disk emoji intentional: a cloud
+    // reads "online backup" at a glance, which the free module is not.
     val featurePages = listOf(
         WhatsNewPage(
-            emoji = "☁️",
+            emoji = "💾",
             title = stringResource(Res.string.whats_new_backup_auto_title),
             description = stringResource(Res.string.whats_new_backup_auto_description),
         ),
