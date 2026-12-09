@@ -1120,7 +1120,7 @@ Une erreur s'est produite :
 
     <!-- Mon compte iOS-style (ES) -->
     <string name="account_header_description">Gestiona los parámetros de tu cuenta y tus preferencias.</string>
-    <string name="account_row_premium">Premium</string>
+    <string name="account_row_premium">🌟 Premium</string>
     <string name="account_premium_activated">Activado</string>
     <string name="account_premium_deactivated">Descubrir</string>
     <string name="account_section_backup">Copia de seguridad</string>

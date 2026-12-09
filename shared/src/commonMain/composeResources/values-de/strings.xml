@@ -1118,7 +1118,7 @@ Es ist ein Fehler aufgetreten :
 
     <!-- Mon compte iOS-style (DE) -->
     <string name="account_header_description">Verwalte deine Kontoeinstellungen und Präferenzen.</string>
-    <string name="account_row_premium">Premium</string>
+    <string name="account_row_premium">🌟 Premium</string>
     <string name="account_premium_activated">Aktiviert</string>
     <string name="account_premium_deactivated">Entdecken</string>
     <string name="account_section_backup">Sicherung</string>

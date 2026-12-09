@@ -1114,7 +1114,7 @@
 
     <!-- Mon compte iOS-style (EN) -->
     <string name="account_header_description">Manage your account settings and preferences.</string>
-    <string name="account_row_premium">Premium</string>
+    <string name="account_row_premium">🌟 Premium</string>
     <string name="account_premium_activated">Activated</string>
     <string name="account_premium_deactivated">Discover</string>
     <string name="account_section_backup">Backup</string>
