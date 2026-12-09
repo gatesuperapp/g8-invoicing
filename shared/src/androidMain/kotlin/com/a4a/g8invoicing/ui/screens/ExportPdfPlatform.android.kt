@@ -64,6 +64,7 @@ import com.a4a.g8invoicing.shared.resources.pdf_currency_notice
 import com.a4a.g8invoicing.shared.resources.export_clickable_text
 import com.a4a.g8invoicing.shared.resources.export_close
 import com.a4a.g8invoicing.shared.resources.export_done
+import com.a4a.g8invoicing.shared.resources.account_backup_pdf_folder_default
 import com.a4a.g8invoicing.shared.resources.export_done_file_location
 import com.a4a.g8invoicing.shared.resources.export_email_subject
 import com.a4a.g8invoicing.shared.resources.export_email_subject_credit_note
@@ -183,13 +184,14 @@ actual fun ExportPdfPlatform(
     val strError = stringResource(Res.string.export_error)
     val strPermissionDenied = stringResource(Res.string.export_permission_denied)
     // The PDF destination reflects the current PdfFolderController state
-    // (default "Téléchargements/g8" or the user-picked SAF folder).
+    // (localized "<Downloads>/g8" default or the user-picked SAF folder).
     val pdfFolderController: PdfFolderController = org.koin.compose.koinInject()
     val pdfFolderState by pdfFolderController.state.collectAsState()
+    val defaultPdfFolderLabel = "${stringResource(Res.string.account_backup_pdf_folder_default)}/g8"
     val pdfFolderDisplay = if (pdfFolderState.isCustom) {
         pdfFolderState.displayName
     } else {
-        "Téléchargements/g8"
+        defaultPdfFolderLabel
     }
     val strFileLocation = stringResource(Res.string.export_done_file_location, pdfFolderDisplay)
     val strClickableText = stringResource(Res.string.export_clickable_text)

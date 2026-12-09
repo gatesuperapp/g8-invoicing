@@ -991,7 +991,7 @@
 
     <!-- Mon compte iOS-style root + sub-pages -->
     <string name="account_header_description">Gère les paramètres de ton compte ainsi que tes préférences.</string>
-    <string name="account_row_premium">Premium</string>
+    <string name="account_row_premium">🌟 Premium</string>
     <string name="account_premium_activated">Activé</string>
     <string name="account_premium_deactivated">Découvrir</string>
     <string name="account_section_backup">Sauvegarde</string>

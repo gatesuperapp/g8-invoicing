@@ -36,6 +36,12 @@ class PdfFolderRepository(
     private val context: Context,
     private val settings: Settings,
     private val defaultDisplayName: String,
+    // Peek into the sibling auto-backup module so we never release a SAF
+    // URI it still relies on. After the "Unify folders" modal both modules
+    // point at the same tree — Android grants are per-(package, uri), so
+    // releasing here would silently strip the backup module's write access.
+    // Supplied via Koin (lazy lambda to avoid a circular bind).
+    private val peekSharedUri: () -> Uri? = { null },
 ) : PdfFolderController {
 
     private val _state = MutableStateFlow(loadState())
@@ -57,8 +63,13 @@ class PdfFolderRepository(
         try {
             val takeFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION or
                 Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-            releaseCurrentUriPermission()
+            // Take the new grant FIRST — if it throws, the old folder is
+            // still intact.
+            val previousUri = getFolderUri()
             context.contentResolver.takePersistableUriPermission(uri, takeFlags)
+            if (previousUri != null && previousUri != uri) {
+                releaseUriIfNotShared(previousUri, takeFlags)
+            }
 
             val displayName = resolveDisplayName(uri) ?: uri.lastPathSegment.orEmpty()
             settings.putString(KEY_FOLDER_URI, uri.toString())
@@ -84,12 +95,21 @@ class PdfFolderRepository(
 
     private fun releaseCurrentUriPermission() {
         val current = getFolderUri() ?: return
+        releaseUriIfNotShared(
+            current,
+            Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+        )
+    }
+
+    // Release the SAF grant only if no sibling module still relies on this
+    // URI. Android grants are per-(package, uri, flags): a single release
+    // wipes the tuple regardless of how many modules took it, so a shared
+    // folder (post-Unify) would silently lose its permission here.
+    private fun releaseUriIfNotShared(uri: Uri, takeFlags: Int) {
+        if (uri == peekSharedUri()) return
         try {
-            context.contentResolver.releasePersistableUriPermission(
-                current,
-                Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
-            )
+            context.contentResolver.releasePersistableUriPermission(uri, takeFlags)
         } catch (_: SecurityException) {
             // Nothing to release (app data cleared, tree removed, ...).
         }

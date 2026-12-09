@@ -39,6 +39,8 @@ import com.a4a.g8invoicing.shared.resources.company_identification3
 import com.a4a.g8invoicing.shared.resources.credit_note_number
 import com.a4a.g8invoicing.shared.resources.delivery_note_number
 import com.a4a.g8invoicing.shared.resources.document_date_label
+import com.a4a.g8invoicing.shared.resources.document_subtotal
+import com.a4a.g8invoicing.shared.resources.document_total
 import com.a4a.g8invoicing.shared.resources.invoice_pdf_due_date
 import com.a4a.g8invoicing.shared.resources.document_payment_section_title
 import com.a4a.g8invoicing.shared.resources.document_products_other_lines
@@ -97,6 +99,8 @@ actual fun ExportPdfPlatform(
         tableTotalPrice = stringResource(Res.string.document_table_total_price_without_tax),
         totalWithoutTax = stringResource(Res.string.total_without_tax),
         totalWithTax = stringResource(Res.string.total_with_tax),
+        total = stringResource(Res.string.document_total),
+        subtotal = stringResource(Res.string.document_subtotal),
         tax = stringResource(Res.string.vat),
         dueDate = stringResource(Res.string.invoice_pdf_due_date),
         invoicePaid = stringResource(Res.string.invoice_paid),

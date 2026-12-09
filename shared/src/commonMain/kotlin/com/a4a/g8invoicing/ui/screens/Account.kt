@@ -167,6 +167,7 @@ import com.a4a.g8invoicing.shared.resources.account_section_appearance
 import com.a4a.g8invoicing.shared.resources.account_section_backup
 import com.a4a.g8invoicing.shared.resources.account_section_preferences
 import com.a4a.g8invoicing.shared.resources.account_backup_auto_ago_days
+import com.a4a.g8invoicing.shared.resources.account_backup_pdf_folder_default
 import com.a4a.g8invoicing.shared.resources.account_backup_data_inactive_body
 import com.a4a.g8invoicing.shared.resources.account_backup_auto_ago_hours
 import com.a4a.g8invoicing.shared.resources.account_backup_auto_ago_just_now
@@ -465,7 +466,7 @@ fun Account(
                                         checkedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
                                         uncheckedThumbColor = AppColors.switchUncheckedThumb,
                                         uncheckedTrackColor = AppColors.switchUncheckedTrack,
-                                        uncheckedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+                                        uncheckedBorderColor = Color.Transparent,
                                     ),
                                 )
                             }
@@ -1171,6 +1172,15 @@ private fun ColumnScope.BackupSection(
 
     val isAutoActive = isPremium && backupState.isActive
     val backupFolderName = backupState.folderDisplayName
+    // Resolve the Koin-bound FR default ("Téléchargements") to the localized
+    // string at render time when no custom folder is picked; otherwise the
+    // state's display name (built from the SAF URI by resolveDisplayName)
+    // already carries the right label.
+    val pdfDisplayName = if (pdfState.isCustom) {
+        pdfState.displayName
+    } else {
+        stringResource(Res.string.account_backup_pdf_folder_default)
+    }
 
     CollapsibleSection(title = stringResource(Res.string.about_title_backup)) {
         // Folder row(s): unified when the PDF folder is the same as the
@@ -1182,7 +1192,7 @@ private fun ColumnScope.BackupSection(
         if (isAutoActive && !foldersMatch && backupFolderName != null) {
             FolderRow(
                 label = stringResource(Res.string.account_backup_row_subtitle_pdf),
-                folderDisplay = pdfState.displayName,
+                folderDisplay = pdfDisplayName,
                 onClick = { pdfController.requestChangeFolder() },
             )
             FolderRow(
@@ -1193,7 +1203,7 @@ private fun ColumnScope.BackupSection(
         } else {
             FolderRow(
                 label = stringResource(Res.string.account_backup_row_folder_label),
-                folderDisplay = pdfState.displayName,
+                folderDisplay = pdfDisplayName,
                 subtitle = stringResource(Res.string.account_backup_row_subtitle_unified),
                 onClick = { pdfController.requestChangeFolder() },
             )

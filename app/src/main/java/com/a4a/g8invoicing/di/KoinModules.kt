@@ -142,7 +142,18 @@ val appModule = module {
     // WorkManager job + MainActivity Android plumbing) and the shared
     // BackupController interface (for GStoreViewModel / Account in
     // commonMain).
-    single { BackupRepository(androidContext(), get(), get(), get()) }
+    //
+    // peekSharedUri lambdas cross-reference the sibling module so SAF
+    // releases skip when both modules still hold the same URI (post-Unify
+    // folders). Lazy lookup via get<…>() avoids a circular Koin bind — the
+    // lambda is only invoked at release time, well after both singletons
+    // are resolved.
+    single {
+        BackupRepository(
+            androidContext(), get(), get(), get(),
+            peekSharedUri = { get<PdfFolderRepository>().getFolderUri() },
+        )
+    }
     single<BackupController> { get<BackupRepository>() }
 
     // PDF output folder (SAF-picked, optional). Null URI → MediaStore
@@ -155,6 +166,7 @@ val appModule = module {
             context = androidContext(),
             settings = get(),
             defaultDisplayName = "Téléchargements",
+            peekSharedUri = { get<BackupRepository>().getFolderUri() },
         )
     }
     single<PdfFolderController> { get<PdfFolderRepository>() }

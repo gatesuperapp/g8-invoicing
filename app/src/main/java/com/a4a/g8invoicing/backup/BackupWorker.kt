@@ -18,10 +18,10 @@ import org.koin.core.component.inject
  *   - [Result.retry] on a presumed transient error (IO, write open
  *     fails). WorkManager will re-run on an exponential backoff within
  *     the same 24h window, then roll to the next scheduled slot.
- *   - [Result.failure] on URI loss (SecurityException wrapped as the
- *     "Permission perdue" string). The repository has already marked the
- *     error state; the user needs to re-pick a folder before another
- *     backup can succeed, so retrying blindly would just burn battery.
+ *   - [Result.failure] when the repository flags the error as [permanent]
+ *     (SecurityException = URI grant gone). The user needs to re-pick a
+ *     folder before another backup can succeed, so retrying blindly would
+ *     just burn battery.
  */
 class BackupWorker(
     appContext: Context,
@@ -38,9 +38,10 @@ class BackupWorker(
         }
         return when (val outcome = backup.runOnceBlocking()) {
             is BackupOutcome.Success -> Result.success()
-            is BackupOutcome.Error -> {
-                val lostPermission = outcome.message.contains("Permission perdue")
-                if (lostPermission) Result.failure() else Result.retry()
+            is BackupOutcome.Error -> if (outcome.permanent) {
+                Result.failure()
+            } else {
+                Result.retry()
             }
         }
     }

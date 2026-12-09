@@ -60,9 +60,6 @@ import com.a4a.g8invoicing.shared.resources.restore_error_title
 import com.a4a.g8invoicing.shared.resources.restore_friendly_message
 import com.a4a.g8invoicing.shared.resources.restore_oh_no_header
 import com.a4a.g8invoicing.shared.resources.restore_ok
-import com.a4a.g8invoicing.shared.resources.restore_pick_body
-import com.a4a.g8invoicing.shared.resources.restore_pick_title
-import com.a4a.g8invoicing.shared.resources.restore_pick_upload
 import com.a4a.g8invoicing.shared.resources.restore_ready_body
 import com.a4a.g8invoicing.shared.resources.restore_ready_confirm
 import com.a4a.g8invoicing.shared.resources.restore_ready_title
@@ -81,8 +78,12 @@ import java.time.format.DateTimeFormatter
 
 private sealed class RestoreStep {
     data object Confirmation : RestoreStep()
-    data object TypeConfirmation : RestoreStep()
-    data object PickFile : RestoreStep()
+    // Carries the URI that will be restored — set either from initialUri on
+    // the auto-backup path, or from the SAF picker result on the manual path.
+    // This lets TypeConfirmation live AFTER the picker on the manual flow
+    // (user sees the warning + types the keyword only once a file is chosen),
+    // and BEFORE validation on the auto-backup flow.
+    data class TypeConfirmation(val uri: Uri) : RestoreStep()
     data object Validating : RestoreStep()
     data class Error(val message: String) : RestoreStep()
     data class Ready(val stagingFile: File) : RestoreStep()
@@ -138,41 +139,38 @@ fun DatabaseRestoreFlow(
         ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
         if (uri == null) {
-            // User backed out of the SAF picker — return to the intermediate
-            // step so they can retry without going through the confirmation
-            // again.
-            step = RestoreStep.PickFile
+            // User backed out of the SAF picker — return to the intro so
+            // they can retry without being locked out of the flow.
+            step = RestoreStep.Confirmation
             return@rememberLauncherForActivityResult
         }
-        runValidation(uri)
+        // Picker returned a file → carry it into the type-to-confirm step
+        // instead of validating straight away, so the destructive warning
+        // (+ typing the keyword) lands AFTER the user has committed to a
+        // concrete file.
+        step = RestoreStep.TypeConfirmation(uri)
     }
 
     when (val s = step) {
         RestoreStep.Confirmation -> ConfirmationDialog(
             foundBackupLabel = initialBackupEpochMs?.let { formatBackupTimestamp(it) },
-            onConfirm = { step = RestoreStep.TypeConfirmation },
-            onCancel = onDismiss,
-        )
-        RestoreStep.TypeConfirmation -> TypeConfirmationDialog(
             onConfirm = {
-                step = if (initialUri != null) {
-                    // Auto-backup Restore button: validate the pre-pointed
-                    // zip directly. The picker step is skipped — the user
-                    // already chose the folder when they activated the
-                    // module.
-                    runValidation(initialUri)
-                    RestoreStep.Validating
+                if (initialUri != null) {
+                    // Auto-backup Restore button: URI is already known, jump
+                    // straight to the type-to-confirm guard.
+                    step = RestoreStep.TypeConfirmation(initialUri)
                 } else {
-                    RestoreStep.PickFile
+                    // Manual flow: open the SAF picker directly. The chosen
+                    // file lands in TypeConfirmation via the launcher
+                    // callback above (no intermediate "Choose a file"
+                    // dialog, user asked for one less tap).
+                    pickerLauncher.launch(arrayOf("application/zip", "application/octet-stream"))
                 }
             },
             onCancel = onDismiss,
         )
-        RestoreStep.PickFile -> PickFileDialog(
-            onPick = {
-                // Accept both the new zip format and legacy raw .db exports.
-                pickerLauncher.launch(arrayOf("application/zip", "application/octet-stream"))
-            },
+        is RestoreStep.TypeConfirmation -> TypeConfirmationDialog(
+            onConfirm = { runValidation(s.uri) },
             onCancel = onDismiss,
         )
         RestoreStep.Validating -> ValidatingDialog()
@@ -318,18 +316,6 @@ private fun formatBackupTimestamp(epochMs: Long): String =
     backupTimestampFormatter.format(
         Instant.ofEpochMilli(epochMs).atZone(ZoneId.systemDefault())
     )
-
-@Composable
-private fun PickFileDialog(onPick: () -> Unit, onCancel: () -> Unit) {
-    AppConfirmDialog(
-        title = stringResource(Res.string.restore_pick_title),
-        body = stringResource(Res.string.restore_pick_body),
-        confirmText = stringResource(Res.string.restore_pick_upload),
-        cancelText = stringResource(Res.string.restore_confirm_no),
-        onConfirm = onPick,
-        onDismiss = onCancel,
-    )
-}
 
 @Composable
 private fun ValidatingDialog() {

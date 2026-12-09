@@ -43,6 +43,12 @@ class BackupRepository(
     private val settings: Settings,
     private val driver: SqlDriver,
     private val activatedModules: ActivatedModulesRepository,
+    // Peek into the sibling PDF-folder module so we never release a SAF
+    // URI it still relies on. After the "Unify folders" modal, both modules
+    // point at the same tree — Android grants are per-(package, uri), so
+    // releasing here would silently strip the PDF module's write access too.
+    // Supplied via Koin (lazy lambda to avoid a circular bind).
+    private val peekSharedUri: () -> Uri? = { null },
 ) : BackupController {
 
     private val _state = MutableStateFlow(loadState())
@@ -109,10 +115,14 @@ class BackupRepository(
         return try {
             val takeFlags = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
                 android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-            // Release any previously held permission on a different URI so we
-            // don't accumulate grants on each "change folder" cycle.
-            releaseCurrentUriPermission()
+            // Take the new grant FIRST — if it throws, the old folder's
+            // grant and settings are still intact. The release below only
+            // runs after we know the new URI is ours.
+            val previousUri = getFolderUri()
             context.contentResolver.takePersistableUriPermission(uri, takeFlags)
+            if (previousUri != null && previousUri != uri) {
+                releaseUriIfNotShared(previousUri, takeFlags)
+            }
 
             val displayName = resolveDisplayName(uri)
             settings.putString(KEY_FOLDER_URI, uri.toString())
@@ -203,7 +213,8 @@ class BackupRepository(
                     "Permission refusée (${e.message ?: "SecurityException"})",
                     uri,
                     canWriteHint = false,
-                )
+                ),
+                permanent = true,
             )
         } catch (e: Exception) {
             Log.w(TAG, "runOnce failed", e)
@@ -291,12 +302,21 @@ class BackupRepository(
 
     private fun releaseCurrentUriPermission() {
         val current = getFolderUri() ?: return
+        releaseUriIfNotShared(
+            current,
+            android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+        )
+    }
+
+    // Release the SAF grant only if no sibling module still relies on this
+    // URI. Android grants are per-(package, uri, flags): a single release
+    // wipes the tuple regardless of how many modules took it, so a shared
+    // folder (post-Unify) would silently lose its permission here.
+    private fun releaseUriIfNotShared(uri: Uri, takeFlags: Int) {
+        if (uri == peekSharedUri()) return
         try {
-            context.contentResolver.releasePersistableUriPermission(
-                current,
-                android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                    android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
-            )
+            context.contentResolver.releasePersistableUriPermission(uri, takeFlags)
         } catch (_: SecurityException) {
             // Nothing to release (e.g. app data was cleared).
         }
@@ -309,10 +329,13 @@ class BackupRepository(
         _state.value = loadState()
     }
 
-    private fun markErrorAndReturn(message: String): BackupOutcome.Error {
+    private fun markErrorAndReturn(
+        message: String,
+        permanent: Boolean = false,
+    ): BackupOutcome.Error {
         settings.putString(KEY_LAST_ERROR, message)
         _state.value = loadState()
-        return BackupOutcome.Error(message)
+        return BackupOutcome.Error(message, permanent)
     }
 
     // Produces a human-readable label like "Nextcloud · Documents" or
@@ -394,7 +417,11 @@ class BackupRepository(
 
 sealed class BackupOutcome {
     object Success : BackupOutcome()
-    data class Error(val message: String) : BackupOutcome()
+    // [permanent] = true means retrying would just burn battery: the grant
+    // has been revoked by the OS, the folder is gone, etc. BackupWorker uses
+    // this flag to short-circuit WorkManager's exponential backoff — a
+    // locale-independent signal, unlike parsing [message].
+    data class Error(val message: String, val permanent: Boolean = false) : BackupOutcome()
 }
 
 sealed class FirstRunOutcome {

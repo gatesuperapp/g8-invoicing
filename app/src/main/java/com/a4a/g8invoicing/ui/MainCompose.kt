@@ -411,7 +411,11 @@ fun MainCompose(
     LaunchedEffect(Unit) {
         if (backupRepo.isActive()) {
             val folderUri = backupRepo.getFolderUri()
-            val nextcloud = folderUri?.authority?.startsWith("com.nextcloud") == true
+            // Keep the detection in sync with BackupRepository.isNextcloudAuthority:
+            // substring + case-insensitive so beta/dev flavors (com.nextcloud.client.beta.documents,
+            // com.nextcloud.android.documents.external, ...) all match the same
+            // network-constraint branch as first-activation.
+            val nextcloud = folderUri?.authority?.contains("nextcloud", ignoreCase = true) == true
             BackupScheduler.schedule(context, nextcloud)
         }
     }
@@ -1150,6 +1154,10 @@ fun MainCompose(
                     folderPickerLauncher.launch(null)
                 },
                 onDismiss = { showBackupSetupDialog = false },
+                // Body is a multi-bullet explainer (drive + Syncthing advice +
+                // Google Drive caveat). Cap the shell so verticalScroll engages
+                // on shorter devices instead of pushing the buttons off-screen.
+                maxHeightRatio = 0.85f,
             )
         }
         pendingDrivePickUri?.let { drivUri ->

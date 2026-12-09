@@ -51,6 +51,7 @@ import com.a4a.g8invoicing.shared.resources.alert_dialog_error_confirm
 import com.a4a.g8invoicing.shared.resources.export_clickable_text
 import com.a4a.g8invoicing.shared.resources.export_close
 import com.a4a.g8invoicing.shared.resources.export_done
+import com.a4a.g8invoicing.shared.resources.account_backup_pdf_folder_default
 import com.a4a.g8invoicing.shared.resources.export_done_file_location
 import com.a4a.g8invoicing.shared.resources.export_email_subject
 import com.a4a.g8invoicing.shared.resources.export_email_subject_invoice
@@ -107,10 +108,14 @@ actual fun ExportCiiPlatform(
     val strOngoing = stringResource(Res.string.export_ongoing)
     val strDone = stringResource(Res.string.export_done)
     val strError = stringResource(Res.string.export_error)
-    // CII XML exports still route to Downloads/g8 unconditionally (the
-    // custom PDF folder only covers PDFs). Pass the fixed label here so
-    // the shared export_done_file_location template renders correctly.
-    val strFileLocation = stringResource(Res.string.export_done_file_location, "Téléchargements/g8")
+    // CII XML exports still route to <localized Downloads>/g8 unconditionally
+    // (the custom PDF folder only covers PDFs). Compose the first segment from
+    // the localized pdf-folder-default string so the toast reads naturally in
+    // every language ("Téléchargements/g8", "Downloads/g8", "Descargas/g8").
+    val strFileLocation = stringResource(
+        Res.string.export_done_file_location,
+        "${stringResource(Res.string.account_backup_pdf_folder_default)}/g8",
+    )
     val strClickableText = stringResource(Res.string.export_clickable_text)
     val strInfoPopup = stringResource(Res.string.export_info_popup)
     val strInfoPopupValidate = stringResource(Res.string.export_info_popup_validate)

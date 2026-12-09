@@ -44,6 +44,7 @@ import com.a4a.g8invoicing.shared.resources.account_backup_data_auto_row
 import com.a4a.g8invoicing.shared.resources.account_backup_data_discover
 import com.a4a.g8invoicing.shared.resources.account_backup_data_pick_folder_placeholder
 import com.a4a.g8invoicing.shared.resources.account_backup_data_save_now
+import com.a4a.g8invoicing.shared.resources.account_backup_pdf_folder_default
 import com.a4a.g8invoicing.shared.resources.account_backup_pdf_folder_row
 import com.a4a.g8invoicing.shared.resources.account_backup_pdf_header_body
 import com.a4a.g8invoicing.shared.resources.account_backup_pdf_setup_message
@@ -307,6 +308,16 @@ fun AccountBackupPdfScreen(
     val pdfState by pdfController.state.collectAsState()
     var showFolderSetup by remember { mutableStateOf(false) }
 
+    // When the user hasn't picked a custom SAF folder, the state's display
+    // name is the Koin-bound FR default ("Téléchargements"). Resolve to the
+    // localized string at render time so EN/DE/ES see "Downloads" /
+    // "Descargas" / "Downloads".
+    val pdfDisplayName = if (pdfState.isCustom) {
+        pdfState.displayName
+    } else {
+        stringResource(Res.string.account_backup_pdf_folder_default)
+    }
+
     SettingsScaffold(
         title = stringResource(Res.string.account_row_backup_pdf),
         navController = navController,
@@ -319,7 +330,7 @@ fun AccountBackupPdfScreen(
         SettingsGroup {
             SettingsRow(
                 label = stringResource(Res.string.account_backup_pdf_folder_row),
-                value = pdfState.displayName,
+                value = pdfDisplayName,
                 showDivider = false,
                 onClick = { showFolderSetup = true },
             )

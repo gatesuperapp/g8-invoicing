@@ -35,11 +35,12 @@ data class PdfStrings(
     val totalWithTax: String,
     // No-VAT single-line total; used when [hasNewTotalFormat] is true AND
     // the doc carries no tax lines. See DocumentBasicTemplateTotalPrices for
-    // the matching preview logic.
-    val total: String = "Total :",
+    // the matching preview logic. No default — forces every platform caller
+    // to pass the localized label instead of silently falling back to FR.
+    val total: String,
     // Companion gross label; rendered above retentions on a no-VAT doc when
     // the simplified format is active AND retentions exist.
-    val subtotal: String = "Sous-total :",
+    val subtotal: String,
     val tax: String,
     val dueDate: String,
     val invoicePaid: String,

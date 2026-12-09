@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -22,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -70,8 +70,9 @@ fun AppInfoDialog(
     confirmText: String = "OK",
     onConfirm: () -> Unit = onDismiss,
     bodyContent: (@Composable () -> Unit)? = null,
+    maxHeightRatio: Float? = null,
 ) {
-    AppDialogShell(onDismiss = onDismiss) {
+    AppDialogShell(onDismiss = onDismiss, maxHeightRatio = maxHeightRatio) {
         if (title != null) {
             AppDialogTitle(title)
             Spacer(Modifier.height(12.dp))
@@ -106,8 +107,13 @@ fun AppConfirmDialog(
     bodyContent: (@Composable () -> Unit)? = null,
     confirmEnabled: Boolean = true,
     dismissOnClickOutside: Boolean = true,
+    maxHeightRatio: Float? = null,
 ) {
-    AppDialogShell(onDismiss = onDismiss, dismissOnClickOutside = dismissOnClickOutside) {
+    AppDialogShell(
+        onDismiss = onDismiss,
+        dismissOnClickOutside = dismissOnClickOutside,
+        maxHeightRatio = maxHeightRatio,
+    ) {
         if (title != null) {
             AppDialogTitle(title)
             Spacer(Modifier.height(12.dp))
@@ -180,6 +186,12 @@ data class AppDialogChoice(
 private fun AppDialogShell(
     onDismiss: () -> Unit,
     dismissOnClickOutside: Boolean = true,
+    // Opt-in cap of the shell at [maxHeightRatio] * screenHeightDp. Null →
+    // no cap (Dialog window clamping only). Set to e.g. 0.85f on dialogs
+    // whose body is long enough that the inner verticalScroll needs to
+    // engage even on portrait phones — short dialogs leave it null to
+    // keep their natural wrap-to-content height in landscape / foldables.
+    maxHeightRatio: Float? = null,
     content: @Composable () -> Unit,
 ) {
     Dialog(
@@ -196,18 +208,18 @@ private fun AppDialogShell(
         // Box.background, not Material3 Surface, so we provide the content
         // color manually.
         CompositionLocalProvider(LocalContentColor provides AppColors.textPrimary) {
-            // Cap the shell at 60% of the screen height so the inner
-            // verticalScroll actually engages when the body is tall (the
-            // "Sauvegarde automatique" explainer, the CII export punch
-            // list, etc.). Without an upper bound, the Column grows to
-            // its natural size and the scroll modifier is a no-op.
-            val maxHeightDp = (LocalConfiguration.current.screenHeightDp * 0.6f).dp
             val scrollState = rememberScrollState()
+            val capModifier = if (maxHeightRatio != null) {
+                val maxHeightDp = (LocalConfiguration.current.screenHeightDp * maxHeightRatio).dp
+                Modifier.heightIn(max = maxHeightDp)
+            } else {
+                Modifier
+            }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 32.dp)
-                    .heightIn(max = maxHeightDp)
+                    .then(capModifier)
                     .background(AppColors.surface, shape = RoundedCornerShape(16.dp))
                     .padding(horizontal = 24.dp, vertical = 24.dp),
             ) {
@@ -215,9 +227,9 @@ private fun AppDialogShell(
                     modifier = Modifier
                         .fillMaxWidth()
                         // Long bodies (multi-line explanations, error lists) stay
-                        // reachable on short devices without breaking the padded
-                        // layout above. drawScrollThumb only renders when the
-                        // content actually overflows — short dialogs stay clean.
+                        // reachable when the Dialog hits the window ceiling.
+                        // drawScrollThumb only renders when content actually
+                        // overflows — short dialogs stay clean.
                         .verticalScroll(scrollState)
                         .drawScrollThumb(scrollState)
                         .padding(end = 12.dp),
