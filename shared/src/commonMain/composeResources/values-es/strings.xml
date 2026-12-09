@@ -1269,7 +1269,7 @@ Une erreur s'est produite :
     <string name="info_news_v23_bullets">Marca una factura «Pagada» o «Enviada» mientras la mantienes bloqueada.</string>
     <string name="info_news_v23_date">30 oct. 2026</string>
     <string name="info_news_v23_title">Versión 2.3</string>
-    <string name="info_news_v24_bullets">Corrección de un fallo sobre los productos aparecido en v1.7.</string>
+    <string name="info_news_v24_bullets">Corrección de un fallo sobre los productos.</string>
     <string name="info_news_v24_date">5 nov. 2026</string>
     <string name="info_news_v24_title">Versión 2.4</string>
     <string name="info_news_v25_bullets">Nuevo módulo «Copia automática»: tus datos comprimidos y copiados cada 24 h en una carpeta a tu elección • Elección de la carpeta de guardado para los PDF • Rediseño de las secciones Info y Mi cuenta</string>
