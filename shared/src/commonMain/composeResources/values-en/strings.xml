@@ -1114,7 +1114,7 @@
 
     <!-- Mon compte iOS-style (EN) -->
     <string name="account_header_description">Manage your account settings and preferences.</string>
-    <string name="account_row_premium">Premium</string>
+    <string name="account_row_premium">🌟 Premium</string>
     <string name="account_premium_activated">Activated</string>
     <string name="account_premium_deactivated">Discover</string>
     <string name="account_section_backup">Backup</string>
@@ -1264,7 +1264,7 @@
     <string name="info_news_v23_bullets">Mark an invoice "Paid" or "Sent" while keeping it locked.</string>
     <string name="info_news_v23_date">Oct 30, 2026</string>
     <string name="info_news_v23_title">Version 2.3</string>
-    <string name="info_news_v24_bullets">Fix for a product-related bug introduced in v1.7.</string>
+    <string name="info_news_v24_bullets">Fix for a product-related bug.</string>
     <string name="info_news_v24_date">Nov 5, 2026</string>
     <string name="info_news_v24_title">Version 2.4</string>
     <string name="info_news_v25_bullets">New "Automatic backup" module: your data zipped and copied every 24h into a folder of your choice • Choice of save folder for PDFs • Infos and My account sections redesign</string>

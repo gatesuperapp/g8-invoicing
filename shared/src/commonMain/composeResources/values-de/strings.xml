@@ -1118,7 +1118,7 @@ Es ist ein Fehler aufgetreten :
 
     <!-- Mon compte iOS-style (DE) -->
     <string name="account_header_description">Verwalte deine Kontoeinstellungen und Präferenzen.</string>
-    <string name="account_row_premium">Premium</string>
+    <string name="account_row_premium">🌟 Premium</string>
     <string name="account_premium_activated">Aktiviert</string>
     <string name="account_premium_deactivated">Entdecken</string>
     <string name="account_section_backup">Sicherung</string>
@@ -1267,7 +1267,7 @@ Es ist ein Fehler aufgetreten :
     <string name="info_news_v23_bullets">Markiere eine Rechnung als „Bezahlt" oder „Gesendet", während sie gesperrt bleibt.</string>
     <string name="info_news_v23_date">30. Okt. 2026</string>
     <string name="info_news_v23_title">Version 2.3</string>
-    <string name="info_news_v24_bullets">Korrektur eines in v1.7 eingeführten Produktfehlers.</string>
+    <string name="info_news_v24_bullets">Korrektur eines Produktfehlers.</string>
     <string name="info_news_v24_date">5. Nov. 2026</string>
     <string name="info_news_v24_title">Version 2.4</string>
     <string name="info_news_v25_bullets">Neues Modul „Automatische Sicherung": deine Daten alle 24 h gezippt und in einen Ordner deiner Wahl kopiert • Wahl des Speicherordners für PDFs • Überarbeitung der Bereiche Infos und Mein Konto</string>
