@@ -803,13 +803,15 @@ fun MainCompose(
             setSeenEInvoiceIntro(context)
         }
         // The 2.0 dark-mode migration prompt is retired in 2.4 — users
-        // jumping from pre-2.0 (1.6 / 1.7 / 1.8) straight to 2.4 no longer
-        // see it. Still mark the flags seen when the flow would have fired,
-        // so future launches don't re-check on every cold start.
+        // jumping from pre-2.0 straight to 2.5 no longer see it. Mark the
+        // dark-mode-migration flag seen so the boot check doesn't re-fire
+        // every cold start. Do NOT mark WhatsNew seen here: the retired
+        // dark-mode dialog used to replace the WhatsNew for that release;
+        // now that it doesn't show, the WhatsNew must fire normally for
+        // anyone upgrading from pre-2.0.
         val darkModeMigrationWillShow = false
         if (darkModeMigration && !migration19Pending && !eInvoiceWillShow) {
             com.a4a.g8invoicing.data.setSeenDarkModeMigration20(context)
-            setSeenWhatsNew(context)
         }
         // 2.4 product-delete regression warning — retired in 2.5. The notice
         // was tied to the 2.4 release; re-showing it on 2.5 upgrades (for
@@ -1100,6 +1102,14 @@ fun MainCompose(
                         coroutineScope.launch {
                             sendDatabaseByEmail(context, File(filePath))
                         }
+                    },
+                    // Mon Compte > Sauvegarde > "Sauvegarder maintenant" lands
+                    // here after the Downloads export succeeds. Setting the
+                    // state surfaces DatabaseEmailDialog ("Veux-tu te
+                    // l'envoyer par mail ?") — restoring the pre-2.5 pattern
+                    // that the Mon Compte refactor accidentally dropped.
+                    onBackupExportedPromptEmail = { filePath ->
+                        backupExportedFile = File(filePath)
                     },
                     onRestoreDatabase = { showRestoreFlow = true },
                     onComposeEmail = { address, subject, body ->

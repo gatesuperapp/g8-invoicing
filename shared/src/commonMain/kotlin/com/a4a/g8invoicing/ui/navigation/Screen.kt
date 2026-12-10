@@ -35,8 +35,9 @@ enum class Screen {
     // Mon compte iOS-style sub-pages.
     AccountPremium,
     AccountPremiumBenefits,
-    AccountPremiumManage,
+    AccountPremiumConnect,
     AccountPremiumInfo,
+    AccountPremiumAdvanced,
     AccountBackupPdf,
     AccountBackupData,
     AccountCurrency,

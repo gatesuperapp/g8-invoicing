@@ -13,9 +13,10 @@ import com.a4a.g8invoicing.ui.screens.AccountBackupDataScreen
 import com.a4a.g8invoicing.ui.screens.AccountBackupPdfScreen
 import com.a4a.g8invoicing.ui.screens.AccountCurrencyScreen
 import com.a4a.g8invoicing.ui.screens.AccountLanguageScreen
+import com.a4a.g8invoicing.ui.screens.AccountPremiumAdvancedScreen
 import com.a4a.g8invoicing.ui.screens.AccountPremiumBenefitsScreen
+import com.a4a.g8invoicing.ui.screens.AccountPremiumConnectScreen
 import com.a4a.g8invoicing.ui.screens.AccountPremiumInfoScreen
-import com.a4a.g8invoicing.ui.screens.AccountPremiumManageScreen
 import com.a4a.g8invoicing.ui.screens.AccountPremiumScreen
 import com.a4a.g8invoicing.ui.screens.ExportResult
 import com.a4a.g8invoicing.ui.shared.PlatformBackHandler
@@ -28,6 +29,11 @@ fun NavGraphBuilder.account(
     onShareContent: (String) -> Unit = {},
     onExportDatabase: () -> ExportResult = { ExportResult.Error("Not available on this platform") },
     onSendDatabaseByEmail: (String) -> Unit = {},
+    // Sets the pending-email state in MainCompose so DatabaseEmailDialog
+    // ("Veux-tu te l'envoyer par mail ?") fires. Distinct from
+    // onSendDatabaseByEmail which bypasses the prompt and launches the
+    // email intent directly.
+    onBackupExportedPromptEmail: (String) -> Unit = {},
     onRestoreDatabase: () -> Unit = {},
     isDarkMode: Boolean = false,
     onSetDarkMode: (Boolean) -> Unit = {},
@@ -86,14 +92,20 @@ fun NavGraphBuilder.account(
             onClickBack = { navController.navigateUp() },
         )
     }
-    composable(route = Screen.AccountPremiumManage.name) {
-        AccountPremiumManageScreen(
+    composable(route = Screen.AccountPremiumConnect.name) {
+        AccountPremiumConnectScreen(
             navController = navController,
             onClickBack = { navController.navigateUp() },
         )
     }
     composable(route = Screen.AccountPremiumInfo.name) {
         AccountPremiumInfoScreen(
+            navController = navController,
+            onClickBack = { navController.navigateUp() },
+        )
+    }
+    composable(route = Screen.AccountPremiumAdvanced.name) {
+        AccountPremiumAdvancedScreen(
             navController = navController,
             onClickBack = { navController.navigateUp() },
         )
@@ -109,6 +121,8 @@ fun NavGraphBuilder.account(
             navController = navController,
             onClickBack = { navController.navigateUp() },
             onRestoreDatabase = onRestoreDatabase,
+            onExportDatabase = onExportDatabase,
+            onExportedForEmail = onBackupExportedPromptEmail,
         )
     }
     composable(route = Screen.AccountCurrency.name) {

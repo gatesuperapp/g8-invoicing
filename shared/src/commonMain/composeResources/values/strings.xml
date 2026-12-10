@@ -992,7 +992,7 @@
     <!-- Mon compte iOS-style root + sub-pages -->
     <string name="account_header_description">Gère les paramètres de ton compte ainsi que tes préférences.</string>
     <string name="account_row_premium">🌟 Premium</string>
-    <string name="account_premium_activated">Activé</string>
+    <string name="account_premium_activated">Gérer</string>
     <string name="account_premium_deactivated">Découvrir</string>
     <string name="account_section_backup">Sauvegarde</string>
     <string name="account_row_backup_pdf">Dossier d'export des PDF</string>
@@ -1024,6 +1024,14 @@
     <string name="account_premium_manage_row_modify">Modifier mon abonnement</string>
     <string name="account_premium_manage_row_info">Information sur l'abonnement</string>
     <string name="account_premium_manage_row_logout">Me déconnecter</string>
+    <!-- Sign-out confirm dialog (prevents accidental taps on the Me déconnecter row). -->
+    <string name="account_logout_confirm_title">Se déconnecter ?</string>
+    <string name="account_logout_confirm_message">Tu seras déconnecté·e du compte premium sur cet appareil. Tu pourras te reconnecter à tout moment avec ton email.</string>
+    <string name="account_logout_confirm_yes">Me déconnecter</string>
+    <!-- "Avancé" sub-page accessed from the Premium screen — only lists the
+         delete-account row for now. -->
+    <string name="account_premium_row_advanced">Avancé</string>
+    <string name="account_advanced_title">Avancé</string>
     <string name="account_premium_info_email_label">Adresse email</string>
     <string name="account_premium_info_renewal_label">Prochain renouvellement</string>
     <string name="account_premium_info_plan_label">Plan</string>
