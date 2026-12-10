@@ -1119,7 +1119,7 @@ Es ist ein Fehler aufgetreten :
     <!-- Mon compte iOS-style (DE) -->
     <string name="account_header_description">Verwalte deine Kontoeinstellungen und Präferenzen.</string>
     <string name="account_row_premium">🌟 Premium</string>
-    <string name="account_premium_activated">Aktiviert</string>
+    <string name="account_premium_activated">Verwalten</string>
     <string name="account_premium_deactivated">Entdecken</string>
     <string name="account_section_backup">Sicherung</string>
     <string name="account_row_backup_pdf">PDF-Ordner</string>
@@ -1149,6 +1149,11 @@ Es ist ein Fehler aufgetreten :
     <string name="account_premium_manage_row_modify">Abonnement ändern</string>
     <string name="account_premium_manage_row_info">Abonnement-Informationen</string>
     <string name="account_premium_manage_row_logout">Abmelden</string>
+    <string name="account_logout_confirm_title">Abmelden?</string>
+    <string name="account_logout_confirm_message">Du wirst auf diesem Gerät vom Premium-Konto abgemeldet. Du kannst dich jederzeit mit deiner E-Mail wieder anmelden.</string>
+    <string name="account_logout_confirm_yes">Abmelden</string>
+    <string name="account_premium_row_advanced">Erweitert</string>
+    <string name="account_advanced_title">Erweitert</string>
     <string name="account_premium_info_email_label">E-Mail-Adresse</string>
     <string name="account_premium_info_renewal_label">Nächste Verlängerung</string>
     <string name="account_premium_info_plan_label">Plan</string>
