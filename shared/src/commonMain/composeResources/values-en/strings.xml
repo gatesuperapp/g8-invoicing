@@ -1115,7 +1115,7 @@
     <!-- Mon compte iOS-style (EN) -->
     <string name="account_header_description">Manage your account settings and preferences.</string>
     <string name="account_row_premium">🌟 Premium</string>
-    <string name="account_premium_activated">Activated</string>
+    <string name="account_premium_activated">Manage</string>
     <string name="account_premium_deactivated">Discover</string>
     <string name="account_section_backup">Backup</string>
     <string name="account_row_backup_pdf">PDF folder</string>
@@ -1145,6 +1145,11 @@
     <string name="account_premium_manage_row_modify">Modify my subscription</string>
     <string name="account_premium_manage_row_info">Subscription information</string>
     <string name="account_premium_manage_row_logout">Sign out</string>
+    <string name="account_logout_confirm_title">Sign out?</string>
+    <string name="account_logout_confirm_message">You will be signed out of the premium account on this device. You can sign back in anytime with your email.</string>
+    <string name="account_logout_confirm_yes">Sign out</string>
+    <string name="account_premium_row_advanced">Advanced</string>
+    <string name="account_advanced_title">Advanced</string>
     <string name="account_premium_info_email_label">Email address</string>
     <string name="account_premium_info_renewal_label">Next renewal</string>
     <string name="account_premium_info_plan_label">Plan</string>

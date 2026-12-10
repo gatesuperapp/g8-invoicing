@@ -1121,7 +1121,7 @@ Une erreur s'est produite :
     <!-- Mon compte iOS-style (ES) -->
     <string name="account_header_description">Gestiona los parámetros de tu cuenta y tus preferencias.</string>
     <string name="account_row_premium">🌟 Premium</string>
-    <string name="account_premium_activated">Activado</string>
+    <string name="account_premium_activated">Gestionar</string>
     <string name="account_premium_deactivated">Descubrir</string>
     <string name="account_section_backup">Copia de seguridad</string>
     <string name="account_row_backup_pdf">Carpeta de PDF</string>
@@ -1151,6 +1151,11 @@ Une erreur s'est produite :
     <string name="account_premium_manage_row_modify">Modificar mi suscripción</string>
     <string name="account_premium_manage_row_info">Información sobre la suscripción</string>
     <string name="account_premium_manage_row_logout">Cerrar sesión</string>
+    <string name="account_logout_confirm_title">¿Cerrar sesión?</string>
+    <string name="account_logout_confirm_message">Se cerrará tu sesión de la cuenta premium en este dispositivo. Puedes volver a iniciar sesión en cualquier momento con tu correo.</string>
+    <string name="account_logout_confirm_yes">Cerrar sesión</string>
+    <string name="account_premium_row_advanced">Avanzado</string>
+    <string name="account_advanced_title">Avanzado</string>
     <string name="account_premium_info_email_label">Correo electrónico</string>
     <string name="account_premium_info_renewal_label">Próxima renovación</string>
     <string name="account_premium_info_plan_label">Plan</string>
