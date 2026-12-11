@@ -86,9 +86,8 @@ import com.a4a.g8invoicing.shared.resources.account_backup_error_support_subject
 import com.a4a.g8invoicing.shared.resources.account_backup_auto_first_run_error_title
 import com.a4a.g8invoicing.shared.resources.account_backup_auto_first_run_success_message
 import com.a4a.g8invoicing.shared.resources.account_backup_auto_first_run_success_title
-import com.a4a.g8invoicing.shared.resources.account_backup_auto_now_success_message
 import com.a4a.g8invoicing.shared.resources.account_backup_auto_now_success_title
-import com.a4a.g8invoicing.shared.resources.account_backup_auto_restore_missing
+import com.a4a.g8invoicing.shared.resources.account_backup_now_success_email_prompt
 import com.a4a.g8invoicing.shared.resources.account_backup_auto_stale_dialog_message
 import com.a4a.g8invoicing.shared.resources.account_backup_auto_stale_dialog_title
 import com.a4a.g8invoicing.shared.resources.account_backup_unify_no
@@ -103,11 +102,12 @@ import com.a4a.g8invoicing.shared.resources.account_backup_auto_setup_cancel
 import com.a4a.g8invoicing.shared.resources.account_backup_auto_setup_message
 import com.a4a.g8invoicing.shared.resources.account_backup_auto_setup_pick_folder
 import com.a4a.g8invoicing.shared.resources.account_backup_auto_setup_title
+import com.a4a.g8invoicing.shared.resources.no
 import com.a4a.g8invoicing.shared.resources.ok
+import com.a4a.g8invoicing.shared.resources.yes
 import com.a4a.g8invoicing.ui.navigation.NavGraph
 import com.a4a.g8invoicing.ui.navigation.Screen
 import com.a4a.g8invoicing.ui.screens.AuthMessageDialog
-import com.a4a.g8invoicing.ui.screens.DatabaseEmailDialog
 import com.a4a.g8invoicing.ui.screens.DatabaseExportDialog
 import com.a4a.g8invoicing.ui.screens.DatabaseRestoreFlow
 import com.a4a.g8invoicing.ui.screens.ExportPdfPlatform
@@ -213,16 +213,9 @@ fun MainCompose(
 
     // Restore flow — activated from Account > Sauvegarde. Rendered outside
     // NavGraph so its dialogs stack on top of every screen the user may be
-    // on when they trigger the restore. [restoreInitialUri], when non-null,
-    // routes straight to Validating against that zip (skips the SAF picker).
-    // Used by the auto-backup Restore button to point at the configured
-    // folder's `g8-invoicing-backup.zip`.
+    // on when they trigger the restore. Always opens the SAF file picker:
+    // the user chooses the zip themselves.
     var showRestoreFlow by remember { mutableStateOf(false) }
-    var restoreInitialUri by remember { mutableStateOf<Uri?>(null) }
-    // Timestamp of the found zip (via BackupState.lastRunEpochMs) — surfaced
-    // on the confirmation dialog so the user sees *which* backup they're
-    // about to restore ("J'ai trouvé une sauvegarde du dd/MM/yyyy HH:mm…").
-    var restoreInitialBackupEpochMs by remember { mutableStateOf<Long?>(null) }
 
     // --- Recurring-backup module wiring (gStore "Sauvegarde auto") -------
     //
@@ -242,10 +235,11 @@ fun MainCompose(
     var firstRunErrorMessage by remember { mutableStateOf<String?>(null) }
     // Separate state from the first-run dialogs so the "Backup now" result
     // can render its own message (no "Les prochaines s'exécuteront…" preamble,
-    // and no "première sauvegarde" phrasing).
-    var backupNowSuccessFolder by remember { mutableStateOf<String?>(null) }
+    // and no "première sauvegarde" phrasing). Carries the SAF zip Uri so
+    // the dialog's "Email it" CTA can share the just-written file directly,
+    // without a second write to Downloads.
+    var backupNowSuccess by remember { mutableStateOf<BackupNowSuccess?>(null) }
     var backupNowErrorMessage by remember { mutableStateOf<String?>(null) }
-    var backupRestoreMissingShown by remember { mutableStateOf(false) }
     // Shown exactly once per cold-launch when the last background backup
     // failed. The repo keeps lastError in Settings so a user-dismissed
     // dialog can still surface next time the app starts if the problem
@@ -259,33 +253,38 @@ fun MainCompose(
 
     // When the user picks a Google Drive folder, defer the activation and
     // pop a warning first — Drive refuses to persist SAF write permission
-    // so the backup would die after a couple of worker runs.
-    var pendingDrivePickUri by remember { mutableStateOf<Uri?>(null) }
+    // so the backup would die after a couple of worker runs. Carries the
+    // original PickIntent so "Garder ce dossier" resumes the right flow
+    // (activate + backup, folder-only change, ...).
+    var pendingDrivePick by remember { mutableStateOf<PendingDrivePick?>(null) }
 
-    // Whether the next SAF pick is a one-shot save (Mon Compte inactive
-    // view > "Sauvegarder maintenant" row) or a full activation (gStore
-    // toggle + "Activer la sauvegarde automatique" row). Flipped before
-    // each `folderPickerLauncher.launch` call; read by the callback to
-    // pass the right `activate` flag to the repo.
-    var pickIsOneShot by remember { mutableStateOf(false) }
+    // What the next SAF pick is for. Set before each
+    // `folderPickerLauncher.launch` call; read by the callback to decide
+    // whether to activate the recurring module and whether to run a
+    // backup as part of the pick.
+    var pickIntent by remember { mutableStateOf(PickIntent.OneShotSave) }
 
-    val runFolderActivation: (Uri, Boolean) -> Unit = { uri, oneShot ->
+    val runFolderActivation: (Uri, PickIntent) -> Unit = { uri, intent ->
         coroutineScope.launch {
+            val activate = when (intent) {
+                PickIntent.Activate -> true
+                PickIntent.FolderOnly -> backupRepo.isActive()
+                PickIntent.OneShotSave -> false
+            }
+            val runBackup = intent != PickIntent.FolderOnly
             val outcome = withContext(Dispatchers.IO) {
-                backupRepo.onFolderPicked(uri, activate = !oneShot)
+                backupRepo.onFolderPicked(uri, activate = activate, runBackup = runBackup)
             }
             when (outcome) {
-                is FirstRunOutcome.Success -> {
-                    // Activation path (oneShot=false) triggers the "unify PDF folder"
-                    // prompt whose title literally says "Sauvegarde automatique
-                    // activée" — showing that for a one-shot pick would wrongly
-                    // signal that recurring backups turned on. One-shot reuses the
-                    // lightweight "Sauvegarde effectuée" info dialog instead.
-                    if (oneShot) {
-                        backupNowSuccessFolder = outcome.folderDisplayName
-                    } else {
+                is FirstRunOutcome.Success -> when (intent) {
+                    PickIntent.Activate ->
                         firstRunSuccessFolder = outcome.folderDisplayName
-                    }
+                    PickIntent.OneShotSave ->
+                        backupNowSuccess = BackupNowSuccess(
+                            folderDisplayName = outcome.folderDisplayName,
+                            zipUri = backupRepo.getBackupZipUri(),
+                        )
+                    PickIntent.FolderOnly -> Unit // UI reflects the new folder
                 }
                 is FirstRunOutcome.Error -> firstRunErrorMessage = outcome.message
             }
@@ -295,17 +294,23 @@ fun MainCompose(
     val folderPickerLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocumentTree()
     ) { uri: Uri? ->
-        val oneShot = pickIsOneShot
-        pickIsOneShot = false
+        val intent = pickIntent
+        pickIntent = PickIntent.OneShotSave
         if (uri == null) return@rememberLauncherForActivityResult
-        if (uri.authority?.contains("google.android.apps.docs", ignoreCase = true) == true) {
-            pendingDrivePickUri = uri
-            // Re-arm the flag so the Drive-warning "Garder" path knows
-            // whether this pick was a one-shot. Reset again after the
-            // warning dialog resolves.
-            pickIsOneShot = oneShot
+        // Drive-warning only matters when the folder will be written to
+        // repeatedly (auto-backup activation, or a change-folder on an
+        // already-active module). One-shot saves and folder-only picks
+        // in the inactive state skip the warning.
+        val isDrive = uri.authority?.contains("google.android.apps.docs", ignoreCase = true) == true
+        val needsDriveWarning = isDrive && when (intent) {
+            PickIntent.Activate -> true
+            PickIntent.FolderOnly -> backupRepo.isActive()
+            PickIntent.OneShotSave -> false
+        }
+        if (needsDriveWarning) {
+            pendingDrivePick = PendingDrivePick(uri, intent)
         } else {
-            runFolderActivation(uri, oneShot)
+            runFolderActivation(uri, intent)
         }
     }
 
@@ -346,24 +351,14 @@ fun MainCompose(
                     showBackupSetupDialog = true
                 }
                 BackupEvent.ChangeFolderRequested -> {
-                    pickIsOneShot = false
+                    // Mon compte > Sauvegarde > Dossier row: swap the folder
+                    // and that's it — no backup write, no module toggle.
+                    pickIntent = PickIntent.FolderOnly
                     folderPickerLauncher.launch(null)
                 }
                 BackupEvent.OneShotPickRequested -> {
-                    pickIsOneShot = true
+                    pickIntent = PickIntent.OneShotSave
                     folderPickerLauncher.launch(null)
-                }
-                BackupEvent.RestoreRequested -> {
-                    val zipUri = withContext(Dispatchers.IO) {
-                        backupRepo.getBackupZipUri()
-                    }
-                    if (zipUri == null) {
-                        backupRestoreMissingShown = true
-                    } else {
-                        restoreInitialUri = zipUri
-                        restoreInitialBackupEpochMs = backupRepo.state.value.lastRunEpochMs
-                        showRestoreFlow = true
-                    }
                 }
                 BackupEvent.BackupNowRequested -> {
                     // On-demand backup to the configured folder. Same code
@@ -374,8 +369,11 @@ fun MainCompose(
                     }
                     when (outcome) {
                         is BackupOutcome.Success ->
-                            backupNowSuccessFolder = backupRepo.state.value
-                                .folderDisplayName.orEmpty()
+                            backupNowSuccess = BackupNowSuccess(
+                                folderDisplayName = backupRepo.state.value
+                                    .folderDisplayName.orEmpty(),
+                                zipUri = backupRepo.getBackupZipUri(),
+                            )
                         is BackupOutcome.Error -> backupNowErrorMessage = outcome.message
                     }
                 }
@@ -625,7 +623,6 @@ fun MainCompose(
     // Suppressed while onboarding / what's new are pending to avoid stacking
     // modals at cold start.
     var showBackupDialog by remember { mutableStateOf(false) }
-    var backupExportedFile by remember { mutableStateOf<File?>(null) }
 
     // 1.8 wizard is retired — the 1.9 migration wizard now absorbs the
     // ClientCountryPicker step it used to own (see OnboardingMigration19Dialog).
@@ -933,14 +930,6 @@ fun MainCompose(
         }
     }
 
-    backupExportedFile?.let { file ->
-        DatabaseEmailDialog(
-            context = context,
-            onDismiss = { backupExportedFile = null },
-            file = file,
-        )
-    }
-
     // Track navController for deep link navigation
     var navControllerRef by remember { mutableStateOf<NavHostController?>(null) }
 
@@ -1103,14 +1092,6 @@ fun MainCompose(
                             sendDatabaseByEmail(context, File(filePath))
                         }
                     },
-                    // Mon Compte > Sauvegarde > "Sauvegarder maintenant" lands
-                    // here after the Downloads export succeeds. Setting the
-                    // state surfaces DatabaseEmailDialog ("Veux-tu te
-                    // l'envoyer par mail ?") — restoring the pre-2.5 pattern
-                    // that the Mon Compte refactor accidentally dropped.
-                    onBackupExportedPromptEmail = { filePath ->
-                        backupExportedFile = File(filePath)
-                    },
                     onRestoreDatabase = { showRestoreFlow = true },
                     onComposeEmail = { address, subject, body ->
                         val intent = Intent(Intent.ACTION_SENDTO).apply {
@@ -1141,13 +1122,7 @@ fun MainCompose(
     G8InvoicingTheme(useDarkTheme = useDarkTheme) {
         DatabaseRestoreFlow(
             active = showRestoreFlow,
-            onDismiss = {
-                showRestoreFlow = false
-                restoreInitialUri = null
-                restoreInitialBackupEpochMs = null
-            },
-            initialUri = restoreInitialUri,
-            initialBackupEpochMs = restoreInitialBackupEpochMs,
+            onDismiss = { showRestoreFlow = false },
         )
 
         // Backup module feedback dialogs — wrapped in the theme so the
@@ -1160,7 +1135,7 @@ fun MainCompose(
                 cancelText = stringResource(Res.string.account_backup_auto_setup_cancel),
                 onConfirm = {
                     showBackupSetupDialog = false
-                    pickIsOneShot = false
+                    pickIntent = PickIntent.Activate
                     folderPickerLauncher.launch(null)
                 },
                 onDismiss = { showBackupSetupDialog = false },
@@ -1170,25 +1145,24 @@ fun MainCompose(
                 maxHeightRatio = 0.85f,
             )
         }
-        pendingDrivePickUri?.let { drivUri ->
-            val oneShotIntent = pickIsOneShot
-            // Primary CTA (violet, on top) is "Changer de dossier" — the
-            // recommended action since Drive refuses to persist SAF write
-            // permission. Secondary (outlined, below) = "Garder ce dossier"
-            // for users who really want to try anyway.
+        pendingDrivePick?.let { pending ->
+            // Only reached when the pick is about to write to the folder
+            // repeatedly (auto-backup activation, or change-folder on an
+            // active module). "Garder ce dossier" resumes the original
+            // intent — the warning doesn't change what the user asked for.
             AppConfirmDialog(
                 title = stringResource(Res.string.account_backup_auto_drive_warning_title),
                 body = stringResource(Res.string.account_backup_auto_drive_warning_message),
                 confirmText = stringResource(Res.string.account_backup_auto_drive_warning_change),
                 cancelText = stringResource(Res.string.account_backup_auto_drive_warning_keep),
                 onConfirm = {
-                    pendingDrivePickUri = null
+                    pendingDrivePick = null
+                    pickIntent = pending.intent
                     folderPickerLauncher.launch(null)
                 },
                 onDismiss = {
-                    pendingDrivePickUri = null
-                    pickIsOneShot = false
-                    runFolderActivation(drivUri, oneShotIntent)
+                    pendingDrivePick = null
+                    runFolderActivation(pending.uri, pending.intent)
                 },
                 // Scrim tap would silently fall into onDismiss and proceed
                 // with the Drive activation — a dangerous default given the
@@ -1232,15 +1206,23 @@ fun MainCompose(
                 onDismiss = { firstRunErrorMessage = null },
             )
         }
-        backupNowSuccessFolder?.let { folder ->
-            AppInfoDialog(
+        backupNowSuccess?.let { success ->
+            AppConfirmDialog(
                 title = stringResource(Res.string.account_backup_auto_now_success_title),
                 body = stringResource(
-                    Res.string.account_backup_auto_now_success_message,
-                    folder,
+                    Res.string.account_backup_now_success_email_prompt,
+                    success.folderDisplayName,
                 ),
-                confirmText = stringResource(Res.string.ok),
-                onDismiss = { backupNowSuccessFolder = null },
+                confirmText = stringResource(Res.string.yes),
+                cancelText = stringResource(Res.string.no),
+                onConfirm = {
+                    val zipUri = success.zipUri
+                    backupNowSuccess = null
+                    if (zipUri != null) {
+                        coroutineScope.launch { sendDatabaseByEmail(context, zipUri) }
+                    }
+                },
+                onDismiss = { backupNowSuccess = null },
             )
         }
         backupNowErrorMessage?.let { msg ->
@@ -1253,13 +1235,6 @@ fun MainCompose(
                 rawError = msg,
                 context = context,
                 onDismiss = { backupNowErrorMessage = null },
-            )
-        }
-        if (backupRestoreMissingShown) {
-            AppInfoDialog(
-                body = stringResource(Res.string.account_backup_auto_restore_missing),
-                confirmText = stringResource(Res.string.ok),
-                onDismiss = { backupRestoreMissingShown = false },
             )
         }
         coldStartBackupError?.let { err ->
@@ -1333,6 +1308,27 @@ fun MainCompose(
         )
     }
 }
+
+private data class BackupNowSuccess(
+    val folderDisplayName: String,
+    val zipUri: Uri?,
+)
+
+private enum class PickIntent {
+    // gStore "Activer la sauvegarde automatique" — persist folder, run
+    // the first backup, flip the recurring module on.
+    Activate,
+
+    // Mon Compte > Sauvegarde > Dossier — persist folder, don't write
+    // anything. Module activation state is preserved as-is.
+    FolderOnly,
+
+    // Mon Compte > Sauvegarde > Sauvegarder maintenant (no folder yet)
+    // — persist folder, write the backup, keep the recurring module off.
+    OneShotSave,
+}
+
+private data class PendingDrivePick(val uri: Uri, val intent: PickIntent)
 
 // Shared error dialog for every backup failure (first-run, "Sauvegarder
 // maintenant", silent cold-start). Primary CTA launches the mail client

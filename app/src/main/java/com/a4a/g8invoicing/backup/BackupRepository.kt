@@ -79,10 +79,6 @@ class BackupRepository(
         onDisable()
     }
 
-    override fun requestRestoreFromFolder() {
-        _events.tryEmit(BackupEvent.RestoreRequested)
-    }
-
     override fun requestBackupNow() {
         _events.tryEmit(BackupEvent.BackupNowRequested)
     }
@@ -111,7 +107,11 @@ class BackupRepository(
      * Returns a [FirstRunOutcome] so the caller can show a success/error
      * dialog with the folder name or the specific error.
      */
-    fun onFolderPicked(uri: Uri, activate: Boolean = true): FirstRunOutcome {
+    fun onFolderPicked(
+        uri: Uri,
+        activate: Boolean = true,
+        runBackup: Boolean = true,
+    ): FirstRunOutcome {
         return try {
             val takeFlags = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
                 android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
@@ -128,6 +128,16 @@ class BackupRepository(
             settings.putString(KEY_FOLDER_URI, uri.toString())
             settings.putString(KEY_FOLDER_DISPLAY_NAME, displayName ?: "")
             settings.remove(KEY_LAST_ERROR)
+
+            if (!runBackup) {
+                // Folder-only pick: persist the URI + display name and
+                // refresh observable state. Validation is deferred to the
+                // next scheduled worker or manual save so just changing
+                // the folder doesn't create a stray backup file the user
+                // didn't ask for.
+                _state.value = loadState()
+                return FirstRunOutcome.Success(displayName ?: uri.lastPathSegment ?: "")
+            }
 
             val outcome = runOnceBlocking()
             when (outcome) {

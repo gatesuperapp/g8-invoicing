@@ -2,6 +2,7 @@ package com.a4a.g8invoicing.ui.screens
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Environment
 import androidx.compose.material3.Text
 import com.a4a.g8invoicing.ui.shared.AppConfirmDialog
@@ -10,7 +11,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import com.a4a.g8invoicing.data.setSeenDbExportPopup
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.text.SpanStyle
@@ -34,8 +37,6 @@ import java.util.zip.ZipOutputStream
 import com.a4a.g8invoicing.shared.resources.Res
 import com.a4a.g8invoicing.shared.resources.database_email_body
 import com.a4a.g8invoicing.shared.resources.database_email_chooser
-import com.a4a.g8invoicing.shared.resources.database_email_dialog_text
-import com.a4a.g8invoicing.shared.resources.database_email_dialog_title
 import com.a4a.g8invoicing.shared.resources.database_email_subject
 import com.a4a.g8invoicing.shared.resources.database_export_dialog_confirm
 import com.a4a.g8invoicing.shared.resources.database_export_dialog_dismiss
@@ -100,24 +101,6 @@ fun DatabaseExportDialog(context: Context, onDismiss: () -> Unit, onResult: (Fil
         },
     )
 }
-
-@Composable
-fun DatabaseEmailDialog(context: Context, onDismiss: () -> Unit, file: File) {
-    val scope = rememberCoroutineScope()
-
-    AppConfirmDialog(
-        title = stringResource(Res.string.database_email_dialog_title),
-        body = stringResource(Res.string.database_email_dialog_text),
-        confirmText = stringResource(Res.string.yes),
-        cancelText = stringResource(Res.string.no),
-        onConfirm = {
-            onDismiss()
-            scope.launch { sendDatabaseByEmail(context, file) }
-        },
-        onDismiss = onDismiss,
-    )
-}
-
 
 /**
  * Full-backup bundle: SQLite file + every issuer logo stored under
@@ -228,7 +211,23 @@ suspend fun sendDatabaseByEmail(context: Context, file: File) {
         "${context.packageName}.fileprovider",
         file
     )
+    launchZipShareChooser(context, uri)
+}
 
+// Overload for SAF-backed Uris (content://…): the backup zip written by
+// the auto-backup repo lives inside the user's chosen folder. Sharing a
+// SAF content:// URI directly to Gmail/Outlook fails on Google Drive —
+// the Drive SAF provider doesn't hand the stream to third-party readers
+// even with FLAG_GRANT_READ_URI_PERMISSION, so the mail client attaches
+// a bare URI reference instead of the zip content. To make sharing work
+// across every SAF backend (Drive, Nextcloud, local) we copy the content
+// to cacheDir first and share that File via FileProvider.
+suspend fun sendDatabaseByEmail(context: Context, uri: Uri) {
+    val cached = withContext(Dispatchers.IO) { copySafUriToCache(context, uri) } ?: return
+    sendDatabaseByEmail(context, cached)
+}
+
+private suspend fun launchZipShareChooser(context: Context, uri: Uri) {
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "application/zip"
         putExtra(Intent.EXTRA_SUBJECT, getString(Res.string.database_email_subject))
@@ -236,8 +235,23 @@ suspend fun sendDatabaseByEmail(context: Context, file: File) {
         putExtra(Intent.EXTRA_STREAM, uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-
     context.startActivity(
         Intent.createChooser(intent, getString(Res.string.database_email_chooser))
     )
+}
+
+private fun copySafUriToCache(context: Context, source: Uri): File? {
+    return try {
+        // Overwrites any previous export in place — the user can only share
+        // one backup at a time and there's no need to keep stale copies.
+        val cacheFile = File(context.cacheDir, "g8_invoicing_backup.zip")
+        context.contentResolver.openInputStream(source)?.use { input ->
+            FileOutputStream(cacheFile).use { output ->
+                input.copyTo(output)
+            }
+        } ?: return null
+        cacheFile
+    } catch (_: Exception) {
+        null
+    }
 }

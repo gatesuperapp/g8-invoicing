@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -96,6 +97,8 @@ import com.a4a.g8invoicing.shared.resources.account_premium_connect_page_title
 import com.a4a.g8invoicing.shared.resources.account_premium_header_description
 import com.a4a.g8invoicing.shared.resources.account_premium_info_email_label
 import com.a4a.g8invoicing.shared.resources.account_premium_info_plan_label
+import com.a4a.g8invoicing.shared.resources.account_premium_info_plan_monthly
+import com.a4a.g8invoicing.shared.resources.account_premium_info_plan_yearly
 import com.a4a.g8invoicing.shared.resources.account_premium_info_renewal_label
 import com.a4a.g8invoicing.shared.resources.account_premium_manage_row_info
 import com.a4a.g8invoicing.shared.resources.account_premium_manage_row_logout
@@ -110,7 +113,6 @@ import com.a4a.g8invoicing.shared.resources.account_row_premium
 import com.a4a.g8invoicing.shared.resources.drawer_my_account
 import com.a4a.g8invoicing.ui.navigation.Screen
 import com.a4a.g8invoicing.ui.shared.AppConfirmDialog
-import com.a4a.g8invoicing.ui.shared.AppInfoDialog
 import com.a4a.g8invoicing.ui.shared.SettingsCardBlock
 import com.a4a.g8invoicing.ui.shared.SettingsGroup
 import com.a4a.g8invoicing.ui.shared.SettingsHeaderBlock
@@ -165,8 +167,7 @@ fun AccountPremiumScreen(
         } else null,
     ) {
         if (isConnectedPremium) {
-            // Pretty subscription card at the top (restores the pre-2.5
-            // pattern) — "𝕘𝟠 Fly ⭐ Premium" / "𝕘𝟠 Fab ⭐ Premium" badge +
+            // Shows the "𝕘𝟠 Fly ⭐ Premium" / "𝕘𝟠 Fab ⭐ Premium" badge +
             // renewal/cancellation date, or an orange alert card when the
             // subscription is in trouble (past_due / unpaid / canceled).
             PremiumSubscriptionCard(
@@ -285,10 +286,9 @@ fun AccountPremiumConnectScreen(
     }
 }
 
-// Top-of-screen card that prints the user's plan ("𝕘𝟠 Fly ⭐ Premium" / Fab)
-// with renewal date, OR an orange alert when Stripe says the subscription
-// is in a bad state (past_due / unpaid / canceled). Mirrors the look of the
-// pre-2.5 Account header so returning users land back on familiar ground.
+// Top-of-screen card: the user's plan ("𝕘𝟠 Fly ⭐ Premium" / Fab) with
+// renewal date, OR an orange alert when Stripe says the subscription is
+// in a bad state (past_due / unpaid / canceled).
 @Composable
 private fun PremiumSubscriptionCard(
     subscriptionState: SubscriptionState,
@@ -311,8 +311,11 @@ private fun PremiumSubscriptionCard(
                     else -> null
                 }
                 if (premiumStatusRes != null) {
+                    // Nudge only the badge 4dp to the left — keeps the renewal
+                    // date below it aligned with the rest of the Premium card.
                     Box(
                         modifier = Modifier
+                            .offset(x = (-4).dp)
                             .background(
                                 color = AppColors.accent.copy(alpha = 0.08f),
                                 shape = RoundedCornerShape(10.dp),
@@ -600,9 +603,17 @@ fun AccountPremiumInfoScreen(
                 value = renewal,
                 showChevron = false,
             )
+            // Server returns Stripe-style plan tokens ("monthly" / "yearly").
+            // Map to a localized label so FR doesn't see "Monthly" literally.
+            val planLabel = when (known?.plan?.lowercase()) {
+                "monthly" -> stringResource(Res.string.account_premium_info_plan_monthly)
+                "yearly", "annual" -> stringResource(Res.string.account_premium_info_plan_yearly)
+                null -> "—"
+                else -> known.plan ?: "—"
+            }
             SettingsRow(
                 label = stringResource(Res.string.account_premium_info_plan_label),
-                value = known?.plan ?: "—",
+                value = planLabel,
                 showChevron = false,
                 showDivider = false,
             )
@@ -688,34 +699,12 @@ fun AccountBackupDataScreen(
     navController: NavController,
     onClickBack: () -> Unit,
     onRestoreDatabase: () -> Unit = {},
-    onExportDatabase: () -> ExportResult = { ExportResult.Error("Not available on this platform") },
-    // Fired after a successful Downloads export; MainCompose uses it to
-    // surface the "Veux-tu te l'envoyer par mail ?" dialog.
-    onExportedForEmail: (String) -> Unit = {},
 ) {
     val backupController: BackupController = koinInject()
     val backupState by backupController.state.collectAsState()
     val isAutoActive = backupState.isActive
     var showDisableAutoConfirm by remember { mutableStateOf(false) }
-    var exportErrorMessage by remember { mutableStateOf<String?>(null) }
-
-    // "Sauvegarder maintenant" flow — restores the pre-2.5 pattern that
-    // dropped during the Mon Compte redesign. Always writes a timestamped
-    // zip to Downloads and surfaces the email-prompt dialog so the user
-    // ends up with a copy outside the device, even when auto-backup is on
-    // (the SAF folder lives on the same device until Nextcloud / Syncthing
-    // sync — not a guarantee the user has an off-device copy).
-    val runManualBackup: () -> Unit = {
-        when (val result = onExportDatabase()) {
-            is ExportResult.Success -> {
-                backupController.markManualExport()
-                onExportedForEmail(result.filePath)
-            }
-            is ExportResult.Error -> {
-                exportErrorMessage = result.message
-            }
-        }
-    }
+    val hasFolder = backupState.folderDisplayName != null
 
     SettingsScaffold(
         title = stringResource(Res.string.account_row_backup_data),
@@ -754,7 +743,7 @@ fun AccountBackupDataScreen(
             SettingsGroup {
                 SettingsRow(
                     label = stringResource(Res.string.account_backup_data_save_now),
-                    onClick = runManualBackup,
+                    onClick = { backupController.requestBackupNow() },
                 )
                 SettingsRow(
                     label = stringResource(Res.string.account_backup_data_auto_row),
@@ -767,7 +756,7 @@ fun AccountBackupDataScreen(
                 SettingsRow(
                     label = stringResource(Res.string.account_row_backup_restore),
                     showDivider = false,
-                    onClick = { backupController.requestRestoreFromFolder() },
+                    onClick = onRestoreDatabase,
                 )
             }
         } else {
@@ -785,17 +774,20 @@ fun AccountBackupDataScreen(
                     label = stringResource(Res.string.account_backup_data_folder_row),
                     value = folderDisplay,
                     showDivider = false,
-                    onClick = { backupController.requestOneShotPick() },
+                    onClick = { backupController.requestChangeFolder() },
                 )
             }
             SettingsGroup {
-                // Always writes a timestamped zip to Downloads and surfaces
-                // the email-prompt dialog — no SAF folder required (the
-                // user may never activate auto-backup and still deserves an
-                // easy off-device copy).
+                // Save-now routes through two flows depending on state:
+                // folder set → run backup to it; no folder → open picker and
+                // treat the pick as a one-shot save. Either way the same
+                // success dialog surfaces afterwards.
                 SettingsRow(
                     label = stringResource(Res.string.account_backup_data_save_now),
-                    onClick = runManualBackup,
+                    onClick = {
+                        if (hasFolder) backupController.requestBackupNow()
+                        else backupController.requestOneShotPick()
+                    },
                 )
                 SettingsRow(
                     label = stringResource(Res.string.account_backup_data_auto_row),
@@ -805,9 +797,6 @@ fun AccountBackupDataScreen(
                 )
             }
             SettingsGroup {
-                // Restore is available even when no folder has been picked:
-                // routes through the generic SAF file picker so the user can
-                // select any backup zip (e.g. after reinstall).
                 SettingsRow(
                     label = stringResource(Res.string.account_row_backup_restore),
                     showDivider = false,
@@ -817,24 +806,9 @@ fun AccountBackupDataScreen(
         }
     }
 
-    // Export failure surface — rare (no storage perm, disk full, …). Reuses
-    // the same visual as the auto-backup error dialogs for consistency.
-    exportErrorMessage?.let { msg ->
-        AppInfoDialog(
-            title = stringResource(Res.string.account_backup_auto_first_run_error_title),
-            body = stringResource(
-                Res.string.account_backup_auto_first_run_error_message,
-                msg,
-            ),
-            onDismiss = { exportErrorMessage = null },
-        )
-    }
-
     if (showDisableAutoConfirm) {
-        // requestDisable() toggles MODULE_BACKUP_RECURRING off in
-        // ActivatedModulesRepository, so the gStore switch flips to off
-        // alongside this screen. Folder URI stays persisted — the user
-        // can keep running manual saves to the same location.
+        // Folder URI stays persisted so manual saves to the remembered
+        // folder still work after disabling the recurring schedule.
         AppConfirmDialog(
             title = stringResource(Res.string.account_backup_data_disable_confirm_title),
             body = stringResource(Res.string.account_backup_data_disable_confirm_body),

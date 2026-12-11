@@ -45,6 +45,12 @@ import com.a4a.g8invoicing.shared.resources.whats_new_backup_auto_title
 import com.a4a.g8invoicing.shared.resources.whats_new_close
 import com.a4a.g8invoicing.shared.resources.whats_new_discover
 import com.a4a.g8invoicing.shared.resources.whats_new_done
+import com.a4a.g8invoicing.shared.resources.whats_new_pdf_folder_description
+import com.a4a.g8invoicing.shared.resources.whats_new_pdf_folder_title
+import com.a4a.g8invoicing.shared.resources.whats_new_settings_description
+import com.a4a.g8invoicing.shared.resources.whats_new_settings_title
+import com.a4a.g8invoicing.shared.resources.whats_new_sync_pc_description
+import com.a4a.g8invoicing.shared.resources.whats_new_sync_pc_title
 import com.a4a.g8invoicing.shared.resources.whats_new_welcome
 import com.a4a.g8invoicing.ui.theme.AppColors
 import com.a4a.g8invoicing.ui.theme.textBodyBold
@@ -66,14 +72,30 @@ fun WhatsNewDialog(
     appVersion: String = "",
     onDismiss: () -> Unit
 ) {
-    // 2.5 release — welcome slide introduces the PDF folder picker,
-    // feature slide covers auto-backup. Disk emoji intentional: a cloud
-    // reads "online backup" at a glance, which the free module is not.
+    // 2.5 release — welcome slide, then PDF folder, auto-backup,
+    // Syncthing tip, and a pointer back to Mon Compte for the settings.
+    // Disk emoji intentional on auto-backup: a cloud reads "online backup"
+    // at a glance, which the free module is not.
     val featurePages = listOf(
+        WhatsNewPage(
+            emoji = "📄",
+            title = stringResource(Res.string.whats_new_pdf_folder_title),
+            description = stringResource(Res.string.whats_new_pdf_folder_description),
+        ),
         WhatsNewPage(
             emoji = "💾",
             title = stringResource(Res.string.whats_new_backup_auto_title),
             description = stringResource(Res.string.whats_new_backup_auto_description),
+        ),
+        WhatsNewPage(
+            emoji = "🔄",
+            title = stringResource(Res.string.whats_new_sync_pc_title),
+            description = stringResource(Res.string.whats_new_sync_pc_description),
+        ),
+        WhatsNewPage(
+            emoji = "⚙️",
+            title = stringResource(Res.string.whats_new_settings_title),
+            description = stringResource(Res.string.whats_new_settings_description),
         ),
     )
     // Dialog no-ops when there is nothing to show (kept for future releases

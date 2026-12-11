@@ -12,12 +12,12 @@ import kotlinx.coroutines.flow.StateFlow
  * shared UI needs.
  *
  * Event model: UI calls [requestActivation] / [requestChangeFolder] /
- * [requestDisable] / [requestRestoreFromFolder]. The controller emits a
- * [BackupEvent] on [events]; `MainActivity` observes it and drives the
- * platform launcher (SAF tree picker for activation/change-folder, restore
- * flow for restore). The platform side then calls back into the Android
- * impl (not this interface) to persist the URI, run the first backup, and
- * update [state].
+ * [requestDisable]. The controller emits a [BackupEvent] on [events];
+ * `MainActivity` observes it and drives the platform launcher (SAF tree
+ * picker for activation/change-folder). The platform side then calls
+ * back into the Android impl (not this interface) to persist the URI,
+ * run the first backup, and update [state]. The restore flow is driven
+ * directly from the UI via `onRestoreDatabase` — no controller event.
  */
 interface BackupController {
     val state: StateFlow<BackupState>
@@ -26,7 +26,6 @@ interface BackupController {
     fun requestActivation()
     fun requestChangeFolder()
     fun requestDisable()
-    fun requestRestoreFromFolder()
     fun requestBackupNow()
     // One-shot save path: opens the SAF picker, writes one backup zip into
     // the picked folder, remembers the folder, but does NOT activate the
@@ -66,7 +65,6 @@ data class BackupState(
 sealed class BackupEvent {
     object ActivationRequested : BackupEvent()
     object ChangeFolderRequested : BackupEvent()
-    object RestoreRequested : BackupEvent()
     object BackupNowRequested : BackupEvent()
     object OneShotPickRequested : BackupEvent()
 }

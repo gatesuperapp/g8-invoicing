@@ -41,8 +41,6 @@ import com.a4a.g8invoicing.shared.resources.Res
 import com.a4a.g8invoicing.shared.resources.about_contact_email
 import com.a4a.g8invoicing.shared.resources.restore_blank_error_message
 import com.a4a.g8invoicing.shared.resources.restore_confirm_body_intro
-import com.a4a.g8invoicing.shared.resources.restore_confirm_found_prefix
-import com.a4a.g8invoicing.shared.resources.restore_confirm_found_suffix
 import com.a4a.g8invoicing.shared.resources.restore_confirm_no
 import com.a4a.g8invoicing.shared.resources.restore_confirm_type_hint
 import com.a4a.g8invoicing.shared.resources.restore_confirm_type_keyword
@@ -72,17 +70,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import java.io.File
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 private sealed class RestoreStep {
     data object Confirmation : RestoreStep()
-    // Carries the URI that will be restored — set either from initialUri on
-    // the auto-backup path, or from the SAF picker result on the manual path.
-    // This lets TypeConfirmation live AFTER the picker on the manual flow
-    // (user sees the warning + types the keyword only once a file is chosen),
-    // and BEFORE validation on the auto-backup flow.
+    // Carries the URI returned by the SAF picker. TypeConfirmation runs
+    // AFTER the picker so the destructive warning + keyword typing land
+    // once the user has committed to a concrete file.
     data class TypeConfirmation(val uri: Uri) : RestoreStep()
     data object Validating : RestoreStep()
     data class Error(val message: String) : RestoreStep()
@@ -98,16 +91,6 @@ private sealed class RestoreStep {
 fun DatabaseRestoreFlow(
     active: Boolean,
     onDismiss: () -> Unit,
-    // Pre-selected zip URI, used by the Sauvegarde auto "Restaurer" button
-    // to skip the manual SAF picker and point straight at the auto-backup
-    // file inside the user's configured folder. The confirmation step
-    // (destructive warning) still runs — restore always wipes the current
-    // DB, regardless of the source.
-    initialUri: Uri? = null,
-    // Last-run timestamp of the pre-selected zip. When non-null, the
-    // confirmation dialog prepends a "J'ai trouvé une sauvegarde du …"
-    // sentence so the user sees which snapshot they're about to restore.
-    initialBackupEpochMs: Long? = null,
 ) {
     if (!active) return
     val context = LocalContext.current
@@ -153,19 +136,10 @@ fun DatabaseRestoreFlow(
 
     when (val s = step) {
         RestoreStep.Confirmation -> ConfirmationDialog(
-            foundBackupLabel = initialBackupEpochMs?.let { formatBackupTimestamp(it) },
             onConfirm = {
-                if (initialUri != null) {
-                    // Auto-backup Restore button: URI is already known, jump
-                    // straight to the type-to-confirm guard.
-                    step = RestoreStep.TypeConfirmation(initialUri)
-                } else {
-                    // Manual flow: open the SAF picker directly. The chosen
-                    // file lands in TypeConfirmation via the launcher
-                    // callback above (no intermediate "Choose a file"
-                    // dialog, user asked for one less tap).
-                    pickerLauncher.launch(arrayOf("application/zip", "application/octet-stream"))
-                }
+                // Always open the SAF picker — the chosen file lands in
+                // TypeConfirmation via the launcher callback above.
+                pickerLauncher.launch(arrayOf("application/zip", "application/octet-stream"))
             },
             onCancel = onDismiss,
         )
@@ -192,13 +166,10 @@ fun DatabaseRestoreFlow(
 
 @Composable
 private fun ConfirmationDialog(
-    foundBackupLabel: String?,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
 ) {
     val intro = stringResource(Res.string.restore_confirm_body_intro)
-    val foundPrefix = stringResource(Res.string.restore_confirm_found_prefix)
-    val foundSuffix = stringResource(Res.string.restore_confirm_found_suffix)
     val warningPrefix = stringResource(Res.string.restore_confirm_warning_prefix)
     val warningMid = stringResource(Res.string.restore_confirm_warning_mid)
     val warningEmphasis = stringResource(Res.string.restore_confirm_warning_emphasis)
@@ -212,18 +183,10 @@ private fun ConfirmationDialog(
         bodyContent = {
             Text(
                 buildAnnotatedString {
-                    if (foundBackupLabel != null) {
-                        append(foundPrefix)
-                        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                            append(foundBackupLabel)
-                        }
-                        append(foundSuffix)
-                    } else {
-                        append(intro)
-                    }
+                    append(intro)
                     // Trailing paragraph break lives in code rather than inside
-                    // the intro/suffix strings so the pure localized sentences
-                    // stay reusable in other contexts.
+                    // the intro string so the pure localized sentence stays
+                    // reusable in other contexts.
                     append("\n\n")
                     withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
                         append(warningPrefix)
@@ -308,14 +271,6 @@ private fun normalize(input: String): String =
         // both pass; keeps the safeguard without being pedantic.
         s.replace('é', 'e').replace('è', 'e').replace('ê', 'e').replace('ë', 'e')
     }
-
-private val backupTimestampFormatter: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("dd/MM/yyyy 'à' HH:mm")
-
-private fun formatBackupTimestamp(epochMs: Long): String =
-    backupTimestampFormatter.format(
-        Instant.ofEpochMilli(epochMs).atZone(ZoneId.systemDefault())
-    )
 
 @Composable
 private fun ValidatingDialog() {

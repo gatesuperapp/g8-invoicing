@@ -38,10 +38,6 @@ fun NavGraph(
     onShareContent: (String) -> Unit = {},
     onExportDatabase: () -> ExportResult = { ExportResult.Error("Not available on this platform") },
     onSendDatabaseByEmail: (String) -> Unit = {},
-    // Prompts the "Veux-tu te l'envoyer par mail ?" dialog after a manual
-    // backup. Separate from onSendDatabaseByEmail which fires the email
-    // intent straight away.
-    onBackupExportedPromptEmail: (String) -> Unit = {},
     onRestoreDatabase: () -> Unit = {},
     onComposeEmail: (String, String, String) -> Unit = { _, _, _ -> },
     // Dark-mode wiring — read from DataStore in MainCompose and forwarded
@@ -79,7 +75,6 @@ fun NavGraph(
             onShareContent = onShareContent,
             onExportDatabase = onExportDatabase,
             onSendDatabaseByEmail = onSendDatabaseByEmail,
-            onBackupExportedPromptEmail = onBackupExportedPromptEmail,
             onRestoreDatabase = onRestoreDatabase,
             isDarkMode = isDarkMode,
             onSetDarkMode = onSetDarkMode,

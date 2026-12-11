@@ -364,11 +364,8 @@ fun Account(
                     )
                 }
 
-                // Premium badge above the row — aligned on the same 12dp
-                // start inset as the SettingsGroupLabel and the SettingsRow
-                // labels so it sits in the same column as the rest of the
-                // stack. 20dp of trailing room so it doesn't crowd the
-                // Premium row.
+                // Premium badge above the row. 20dp of trailing room so it
+                // doesn't crowd the Premium row.
                 if (isConnectedPremium) {
                     val premiumRes = when (known?.product) {
                         "fly" -> Res.string.account_status_premium_fly
@@ -377,7 +374,7 @@ fun Account(
                     }
                     if (premiumRes != null) {
                         Row(
-                            modifier = Modifier.padding(start = 12.dp, bottom = 20.dp),
+                            modifier = Modifier.padding(start = 8.dp, bottom = 20.dp),
                         ) {
                             PremiumBadge(label = stringResource(premiumRes))
                         }
