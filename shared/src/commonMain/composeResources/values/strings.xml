@@ -519,7 +519,7 @@
     <string name="whats_new_pdf_folder_title">Dossier des PDF</string>
     <string name="whats_new_pdf_folder_description">Tu peux désormais choisir le dossier d'export de tes PDF.\n\nTu peux choisir un dossier correspondant à un drive pour que tes documents PDF soient synchronisés avec un cloud.</string>
     <string name="whats_new_backup_auto_title">Sauvegarde automatique</string>
-    <string name="whats_new_backup_auto_description">Et tu peux également sauvegarder automatiquement tes données (clients, produits, documents) dans le dossier de ton choix.\n\nChoisis l'emplacement de ton drive pour synchroniser en ligne (note que certains comme Google Drive ne le permettent pas).</string>
+    <string name="whats_new_backup_auto_description">Et tu peux également sauvegarder automatiquement tes données (clients, produits, documents) dans le dossier de ton choix.\n\nSi tu choisis celui d'un drive, note que certains vont fonctionner sur la durée (Nextcloud), d'autres non (Google Drive).</string>
     <string name="whats_new_sync_pc_title">Partage avec ton ordinateur</string>
     <string name="whats_new_sync_pc_description">Tu peux également utiliser un outil comme Syncthing pour partager ton dossier local avec ton PC (cf tutoriel sur le forum).</string>
     <string name="whats_new_settings_title">Dans Mon compte</string>
