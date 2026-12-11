@@ -1285,7 +1285,7 @@
     <string name="whats_new_21_product_categories_title">Product categories</string>
     <string name="whats_new_21_status_filter_description">You can now filter your invoices by status.</string>
     <string name="whats_new_21_status_filter_title">Status filter</string>
-    <string name="whats_new_backup_auto_description">You can also automatically back up your data (clients, products, documents) to the folder of your choice.\n\nPick a drive folder to sync online (note that some like Google Drive don't allow it).</string>
+    <string name="whats_new_backup_auto_description">You can also automatically back up your data (clients, products, documents) to the folder of your choice.\n\nIf you pick a drive folder, note that some will keep working over time (Nextcloud), others won't (Google Drive).</string>
     <string name="whats_new_backup_auto_title">Automatic backup</string>
     <string name="whats_new_pdf_folder_title">PDF folder</string>
     <string name="whats_new_pdf_folder_description">You can now choose the export folder for your PDFs.\n\nPick a drive folder so your PDFs are automatically synced to the cloud.</string>

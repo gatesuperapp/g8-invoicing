@@ -1290,7 +1290,7 @@ Une erreur s'est produite :
     <string name="whats_new_21_product_categories_title">Categorías de productos</string>
     <string name="whats_new_21_status_filter_description">Ahora puedes filtrar tus facturas por estado.</string>
     <string name="whats_new_21_status_filter_title">Filtro por estado</string>
-    <string name="whats_new_backup_auto_description">También puedes hacer una copia automática de tus datos (clientes, productos, documentos) en la carpeta que elijas.\n\nElige una carpeta de un drive para sincronizar en la nube (algunos como Google Drive no lo permiten).</string>
+    <string name="whats_new_backup_auto_description">También puedes hacer una copia automática de tus datos (clientes, productos, documentos) en la carpeta que elijas.\n\nSi eliges una carpeta de un drive, ten en cuenta que algunas funcionarán a largo plazo (Nextcloud), otras no (Google Drive).</string>
     <string name="whats_new_backup_auto_title">Copia automática</string>
     <string name="whats_new_pdf_folder_title">Carpeta de PDF</string>
     <string name="whats_new_pdf_folder_description">Ahora puedes elegir la carpeta de exportación de tus PDF.\n\nElige una carpeta de un drive para que tus PDF se sincronicen automáticamente con la nube.</string>

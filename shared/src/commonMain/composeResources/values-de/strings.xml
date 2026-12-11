@@ -1288,7 +1288,7 @@ Es ist ein Fehler aufgetreten :
     <string name="whats_new_21_product_categories_title">Produktkategorien</string>
     <string name="whats_new_21_status_filter_description">Du kannst deine Rechnungen jetzt nach Status filtern.</string>
     <string name="whats_new_21_status_filter_title">Statusfilter</string>
-    <string name="whats_new_backup_auto_description">Du kannst auch deine Daten (Kund·innen, Produkte, Dokumente) automatisch in einem Ordner deiner Wahl sichern.\n\nWähle einen Drive-Ordner zur Online-Synchronisation (einige wie Google Drive erlauben das nicht).</string>
+    <string name="whats_new_backup_auto_description">Du kannst auch deine Daten (Kund·innen, Produkte, Dokumente) automatisch in einem Ordner deiner Wahl sichern.\n\nWenn du einen Drive-Ordner wählst, beachte: einige funktionieren dauerhaft (Nextcloud), andere nicht (Google Drive).</string>
     <string name="whats_new_backup_auto_title">Automatische Sicherung</string>
     <string name="whats_new_pdf_folder_title">PDF-Ordner</string>
     <string name="whats_new_pdf_folder_description">Du kannst jetzt den Export-Ordner für deine PDFs wählen.\n\nWähle einen Drive-Ordner, damit deine PDFs automatisch in die Cloud synchronisiert werden.</string>
