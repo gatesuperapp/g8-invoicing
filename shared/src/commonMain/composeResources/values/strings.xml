@@ -496,7 +496,7 @@
     <string name="whats_new_close">Fermer</string>
     <string name="whats_new_done">C'est parti !</string>
     <string name="whats_new_welcome">Bienvenue sur la version %1$s</string>
-    <string name="whats_new_discover">Tu peux désormais choisir le dossier de destination de tes PDF.</string>
+    <string name="whats_new_discover">Découvrir les nouveautés…</string>
 
     <!-- WhatsNew 2.1 slides (kept for reference, no longer surfaced) -->
     <string name="whats_new_21_status_filter_title">Filtre par statut</string>
@@ -516,8 +516,14 @@
     <string name="whats_new_watermark_description">Une discrète mention « Fait avec 𝕘8 » apparaît maintenant sur tes documents. Tu peux la retirer en devenant membre premium, et soutenir l'app par la même occasion !</string>
     <string name="whats_new_spanish_title">Hola, qué tal ?</string>
     <string name="whats_new_spanish_description">𝕘8 parle maintenant espagnol !</string>
+    <string name="whats_new_pdf_folder_title">Dossier des PDF</string>
+    <string name="whats_new_pdf_folder_description">Tu peux désormais choisir le dossier d'export de tes PDF.\n\nTu peux choisir un dossier correspondant à un drive pour que tes documents PDF soient synchronisés avec un cloud.</string>
     <string name="whats_new_backup_auto_title">Sauvegarde automatique</string>
-    <string name="whats_new_backup_auto_description">Et tu peux également sauvegarder automatiquement tes données (clients, produits, documents) dans le dossier de ton choix.\n\nÇa se passe dans Mon compte &gt; Sauvegarde des données.</string>
+    <string name="whats_new_backup_auto_description">Et tu peux également sauvegarder automatiquement tes données (clients, produits, documents) dans le dossier de ton choix.\n\nChoisis l'emplacement de ton drive pour synchroniser en ligne (note que certains comme Google Drive ne le permettent pas).</string>
+    <string name="whats_new_sync_pc_title">Partage avec ton ordinateur</string>
+    <string name="whats_new_sync_pc_description">Tu peux également utiliser un outil comme Syncthing pour partager ton dossier local avec ton PC (cf tutoriel sur le forum).</string>
+    <string name="whats_new_settings_title">Dans Mon compte</string>
+    <string name="whats_new_settings_description">Retrouve ces réglages dans la page « Mon compte ».</string>
     <string name="whats_new_currency_title">Money money</string>
     <string name="whats_new_currency_description">Tu peux désormais utiliser d'autres devises que l'euro. Change de monnaie dans "Mon compte" &gt; "Devise et langue".</string>
     <string name="whats_new_companies_title">Mes entreprises</string>
@@ -734,6 +740,7 @@
          can. -->
     <string name="account_backup_auto_now_success_title">✅ Sauvegarde effectuée</string>
     <string name="account_backup_auto_now_success_message">Ta base de données a été sauvegardée dans « %1$s ».</string>
+    <string name="account_backup_now_success_email_prompt">Ta base de données a été sauvegardée dans « %1$s ».\n\nVeux-tu te l'envoyer par mail ?</string>
     <string name="account_backup_auto_change_folder">Changer le dossier</string>
     <string name="account_backup_auto_disable">Désactiver</string>
     <string name="account_backup_restore">Restaurer</string>
@@ -1032,6 +1039,8 @@
     <string name="account_premium_info_email_label">Adresse email</string>
     <string name="account_premium_info_renewal_label">Prochain renouvellement</string>
     <string name="account_premium_info_plan_label">Plan</string>
+    <string name="account_premium_info_plan_monthly">Mensuel</string>
+    <string name="account_premium_info_plan_yearly">Annuel</string>
 
     <!-- Backup sub-pages -->
     <string name="account_backup_pdf_header_body">Les PDF que tu exportes depuis tes documents seront enregistrés dans ce dossier. </string>
