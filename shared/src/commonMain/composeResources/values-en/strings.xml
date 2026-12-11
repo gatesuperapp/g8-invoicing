@@ -239,7 +239,7 @@
     <string name="whats_new_close">Close</string>
     <string name="whats_new_done">Let's go!</string>
     <string name="whats_new_welcome">Welcome to %1$s!</string>
-    <string name="whats_new_discover">You can now choose the destination folder for your PDFs.</string>
+    <string name="whats_new_discover">Discover what's new…</string>
 
     <!-- WhatsNew 2.2 slides -->
     <string name="whats_new_22_dashboard_title">Dashboard</string>
@@ -1153,6 +1153,8 @@
     <string name="account_premium_info_email_label">Email address</string>
     <string name="account_premium_info_renewal_label">Next renewal</string>
     <string name="account_premium_info_plan_label">Plan</string>
+    <string name="account_premium_info_plan_monthly">Monthly</string>
+    <string name="account_premium_info_plan_yearly">Yearly</string>
     <string name="account_backup_pdf_body_1">📄 The PDFs you export are stored on your phone in a folder of your choice.</string>
     <string name="account_backup_pdf_body_2">If you choose a folder on a drive, your PDFs will also be saved to the cloud (or your computer if you have a desktop drive).</string>
     <string name="account_backup_pdf_folder_row">Export folder</string>
@@ -1197,6 +1199,7 @@
     <string name="account_backup_auto_last_run_ok">✓ Last backup: %1$s (%2$s)</string>
     <string name="account_backup_auto_last_run_stale">⚠ Last backup: %1$s (%2$s)</string>
     <string name="account_backup_auto_now_success_message">Your database has been backed up to "%1$s".</string>
+    <string name="account_backup_now_success_email_prompt">Your database has been backed up to "%1$s".\n\nDo you want to email it to yourself?</string>
     <string name="account_backup_auto_now_success_title">✅ Backup done</string>
     <string name="account_backup_auto_restore">Restore a backup</string>
     <string name="account_backup_auto_see_details">See details</string>
@@ -1282,6 +1285,12 @@
     <string name="whats_new_21_product_categories_title">Product categories</string>
     <string name="whats_new_21_status_filter_description">You can now filter your invoices by status.</string>
     <string name="whats_new_21_status_filter_title">Status filter</string>
-    <string name="whats_new_backup_auto_description">And you can also automatically back up your data (clients, products, documents) to the folder of your choice.\n\nFrom My account &gt; Data backup.</string>
+    <string name="whats_new_backup_auto_description">You can also automatically back up your data (clients, products, documents) to the folder of your choice.\n\nPick a drive folder to sync online (note that some like Google Drive don't allow it).</string>
     <string name="whats_new_backup_auto_title">Automatic backup</string>
+    <string name="whats_new_pdf_folder_title">PDF folder</string>
+    <string name="whats_new_pdf_folder_description">You can now choose the export folder for your PDFs.\n\nPick a drive folder so your PDFs are automatically synced to the cloud.</string>
+    <string name="whats_new_sync_pc_title">Share with your computer</string>
+    <string name="whats_new_sync_pc_description">You can also use a tool like Syncthing to share your local folder with your PC (see the tutorial on the forum).</string>
+    <string name="whats_new_settings_title">In My account</string>
+    <string name="whats_new_settings_description">You'll find these settings on the "My account" page.</string>
 </resources>

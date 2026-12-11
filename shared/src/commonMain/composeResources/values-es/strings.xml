@@ -241,7 +241,7 @@
     <string name="whats_new_close">Cerrar</string>
     <string name="whats_new_done">¡Adelante!</string>
     <string name="whats_new_welcome">Bienvenido a la versión %1$s</string>
-    <string name="whats_new_discover">Ahora puedes elegir la carpeta de destino para tus PDF.</string>
+    <string name="whats_new_discover">Descubrir las novedades…</string>
 
     <!-- WhatsNew 2.2 slides -->
     <string name="whats_new_22_dashboard_title">Panel de control</string>
@@ -1159,6 +1159,8 @@ Une erreur s'est produite :
     <string name="account_premium_info_email_label">Correo electrónico</string>
     <string name="account_premium_info_renewal_label">Próxima renovación</string>
     <string name="account_premium_info_plan_label">Plan</string>
+    <string name="account_premium_info_plan_monthly">Mensual</string>
+    <string name="account_premium_info_plan_yearly">Anual</string>
     <string name="account_backup_pdf_body_1">📄 Los PDF que exportas se guardan en tu teléfono en una carpeta de tu elección.</string>
     <string name="account_backup_pdf_body_2">Si eliges una carpeta correspondiente a un drive, tus PDF también se guardarán en la nube (o en tu ordenador si tienes un drive de escritorio).</string>
     <string name="account_backup_pdf_folder_row">Carpeta de exportación</string>
@@ -1202,6 +1204,7 @@ Une erreur s'est produite :
     <string name="account_backup_auto_last_run_ok">✓ Última copia: %1$s (%2$s)</string>
     <string name="account_backup_auto_last_run_stale">⚠ Última copia: %1$s (%2$s)</string>
     <string name="account_backup_auto_now_success_message">Tu base de datos se ha copiado en «%1$s».</string>
+    <string name="account_backup_now_success_email_prompt">Tu base de datos se ha copiado en «%1$s».\n\n¿Quieres enviártela por correo?</string>
     <string name="account_backup_auto_now_success_title">✅ Copia realizada</string>
     <string name="account_backup_auto_restore">Restaurar una copia</string>
     <string name="account_backup_auto_see_details">Ver los detalles</string>
@@ -1287,6 +1290,12 @@ Une erreur s'est produite :
     <string name="whats_new_21_product_categories_title">Categorías de productos</string>
     <string name="whats_new_21_status_filter_description">Ahora puedes filtrar tus facturas por estado.</string>
     <string name="whats_new_21_status_filter_title">Filtro por estado</string>
-    <string name="whats_new_backup_auto_description">Y también puedes hacer una copia automática de tus datos (clientes, productos, documentos) en la carpeta que elijas.\n\nDesde Mi cuenta &gt; Copia de datos.</string>
+    <string name="whats_new_backup_auto_description">También puedes hacer una copia automática de tus datos (clientes, productos, documentos) en la carpeta que elijas.\n\nElige una carpeta de un drive para sincronizar en la nube (algunos como Google Drive no lo permiten).</string>
     <string name="whats_new_backup_auto_title">Copia automática</string>
+    <string name="whats_new_pdf_folder_title">Carpeta de PDF</string>
+    <string name="whats_new_pdf_folder_description">Ahora puedes elegir la carpeta de exportación de tus PDF.\n\nElige una carpeta de un drive para que tus PDF se sincronicen automáticamente con la nube.</string>
+    <string name="whats_new_sync_pc_title">Comparte con tu ordenador</string>
+    <string name="whats_new_sync_pc_description">También puedes usar una herramienta como Syncthing para compartir tu carpeta local con tu PC (consulta el tutorial en el foro).</string>
+    <string name="whats_new_settings_title">En Mi cuenta</string>
+    <string name="whats_new_settings_description">Encontrarás estos ajustes en la página «Mi cuenta».</string>
 </resources>
