@@ -1,8 +1,7 @@
 **The Gate (𝕘𝟠)**
 
 A privacy-focused app for creating delivery notes and invoices. Designed for farmers, suits any small organisation.
-
-[www.the-gate.fr](www.the-gate.fr)
+[www.the-gate.fr](https://www.the-gate.fr/)
 
 **Multiplatform**
 
