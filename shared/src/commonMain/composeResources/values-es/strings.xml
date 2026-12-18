@@ -1298,4 +1298,9 @@ Une erreur s'est produite :
     <string name="whats_new_sync_pc_description">También puedes usar una herramienta como Syncthing para compartir tu carpeta local con tu PC (consulta el tutorial en el foro).</string>
     <string name="whats_new_settings_title">En Mi cuenta</string>
     <string name="whats_new_settings_description">Encontrarás estos ajustes en la página «Mi cuenta».</string>
+
+    <!-- #54 - multi-client grouping warning -->
+    <string name="convert_mixed_clients_title">Clientes diferentes</string>
+    <string name="convert_mixed_clients_body">Has seleccionado documentos de clientes diferentes. ¿Quieres continuar?</string>
+    <string name="convert_mixed_clients_confirm">Continuar</string>
 </resources>

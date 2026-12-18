@@ -1296,4 +1296,9 @@ Es ist ein Fehler aufgetreten :
     <string name="whats_new_sync_pc_description">Du kannst auch ein Tool wie Syncthing verwenden, um deinen lokalen Ordner mit deinem PC zu teilen (siehe Tutorial im Forum).</string>
     <string name="whats_new_settings_title">In Mein Konto</string>
     <string name="whats_new_settings_description">Diese Einstellungen findest du unter „Mein Konto".</string>
+
+    <!-- #54 - multi-client grouping warning -->
+    <string name="convert_mixed_clients_title">Verschiedene Kund·innen</string>
+    <string name="convert_mixed_clients_body">Du hast Dokumente von verschiedenen Kund·innen ausgewählt. Möchtest du fortfahren?</string>
+    <string name="convert_mixed_clients_confirm">Fortfahren</string>
 </resources>

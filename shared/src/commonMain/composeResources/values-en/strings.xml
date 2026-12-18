@@ -1293,4 +1293,9 @@
     <string name="whats_new_sync_pc_description">You can also use a tool like Syncthing to share your local folder with your PC (see the tutorial on the forum).</string>
     <string name="whats_new_settings_title">In My account</string>
     <string name="whats_new_settings_description">You'll find these settings on the "My account" page.</string>
+
+    <!-- #54 - multi-client grouping warning -->
+    <string name="convert_mixed_clients_title">Different customers</string>
+    <string name="convert_mixed_clients_body">You've selected documents from different customers. Would you like to continue?</string>
+    <string name="convert_mixed_clients_confirm">Continue</string>
 </resources>

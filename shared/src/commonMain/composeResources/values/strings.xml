@@ -1517,4 +1517,9 @@ Une erreur s'est produite :
     <string name="product_categories_delete_confirm_body">Les produits qui portaient cette catégorie resteront, mais ils n'auront plus de catégorie.</string>
     <string name="product_categories_color_picker_title">Choisir une couleur</string>
     <string name="product_categories_empty_hint">Clique sur le bouton Réglages ci-dessous pour ajouter des catégories</string>
+
+    <!-- #54 - multi-client grouping warning -->
+    <string name="convert_mixed_clients_title">Clients différents</string>
+    <string name="convert_mixed_clients_body">Tu as sélectionné des documents de clients différents. Veux-tu continuer ?</string>
+    <string name="convert_mixed_clients_confirm">Continuer</string>
 </resources>
