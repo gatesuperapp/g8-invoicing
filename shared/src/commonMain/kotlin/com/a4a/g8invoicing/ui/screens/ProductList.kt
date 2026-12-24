@@ -85,8 +85,6 @@ fun ProductList(
 
     // Will recompose the BottomBar (only) when an item is selected, or when all items are unselected
     val selectedMode = remember { mutableStateOf(false) }
-    // Will recompose all the items when clicking "unselect all"
-    val keyToResetCheckboxes = remember { mutableStateOf(false) }
     // On delete document
     val openAlertDialog = remember { mutableStateOf(false) }
 
@@ -106,7 +104,7 @@ fun ProductList(
 
     // System back clears selection before navigating.
     PlatformBackHandler(enabled = selectedItems.isNotEmpty()) {
-        resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+        resetSelectedItems(selectedItems, selectedMode)
     }
 
     ScaffoldWithDimmedOverlay(
@@ -118,7 +116,7 @@ fun ProductList(
                 navController = navController,
                 onClickBackArrow = {
                     if (selectedItems.isNotEmpty()) {
-                        resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                        resetSelectedItems(selectedItems, selectedMode)
                     } else {
                         onClickBack()
                     }
@@ -145,10 +143,10 @@ fun ProductList(
                 },
                 onClickDuplicate = {
                     onClickDuplicate(selectedItems.toList())
-                    resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                    resetSelectedItems(selectedItems, selectedMode)
                 },
                 onClickUnselectAll = {
-                    resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                    resetSelectedItems(selectedItems, selectedMode)
                 },
                 onClickNew = { onClickNew() },
                 onClickCategory = onClickCategory,
@@ -156,7 +154,7 @@ fun ProductList(
                 productCategoriesForBulk = allCategories,
                 onPickBulkCategory = { picked ->
                     onBulkMarkCategory?.invoke(selectedItems.toList(), picked)
-                    resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                    resetSelectedItems(selectedItems, selectedMode)
                 },
                 onChangeBackground = {
                     isDimActive.value = !isDimActive.value
@@ -215,7 +213,7 @@ fun ProductList(
                                 selectedMode.value = false
                             }
                         },
-                        keyToUnselectAll = keyToResetCheckboxes.value
+                        selectedIds = selectedItems.mapNotNull { it.id }.toSet()
                     )
                 }
             }
@@ -245,10 +243,7 @@ fun ProductList(
 private fun resetSelectedItems(
     selectedItems: MutableList<ProductState>,
     selectedMode: MutableState<Boolean>,
-    triggerRecompose: MutableState<Boolean>,
 ) {
     selectedItems.clear()
     selectedMode.value = false
-    // To "reset" the checkbox rememberValue to false in ProductListItem when recomposing
-    triggerRecompose.value = !triggerRecompose.value
 }

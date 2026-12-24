@@ -1,0 +1,6 @@
+• Dashboard Products: toggle by turnover / by units sold (top list + chart)
+• Dashboard Statements: new by-date view (per day or per month depending on the period)
+• PDF export: you're asked before overwriting, with a "keep both" option
+• Document deletion: offered to remove the matching PDF too
+• Grouping: warns when documents span different clients, carries payment means over
+• Multi-select: checkmarks stay visible while scrolling

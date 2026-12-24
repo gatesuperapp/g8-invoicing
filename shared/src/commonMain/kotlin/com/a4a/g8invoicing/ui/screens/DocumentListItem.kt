@@ -16,6 +16,7 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
@@ -51,9 +52,14 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun DocumentListItem(
     document: DocumentState,
+    // Source of truth for the row's selection state — owned by the parent
+    // screen's selectedItems list. Hoisting it here avoids losing the
+    // checkmark when LazyColumn recycles the row off- and back on-screen
+    // (local remember would reset to false on recycle while the parent's
+    // selection set still held the doc). See #55.
+    isSelected: Boolean,
     onItemClick: () -> Unit = {},
     onItemCheckboxClick: (Boolean) -> Unit = {},
-    keyToResetCheckbox: Boolean,
     tagsEnabled: Boolean = true,
 ) {
     // Get the action based on document tag - computed in composable context.
@@ -86,8 +92,11 @@ fun DocumentListItem(
     var isPressed = remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
 
-    // Re-triggers remember calculation when key changes
-    val checkedState = remember(keyToResetCheckbox) { mutableStateOf(false) }
+    // Latest-value snapshot so the long-press callback (captured by the
+    // pointerInput block below) always sees the current isSelected without
+    // re-keying — re-keying the detector on every selection flip would
+    // cancel an in-flight press.
+    val selectedState = rememberUpdatedState(isSelected)
 
     Row(
         verticalAlignment = CenterVertically,
@@ -99,7 +108,7 @@ fun DocumentListItem(
             ) {
                 //onItemClick()
             }
-            .pointerInput(keyToResetCheckbox) {
+            .pointerInput(Unit) {
                 detectTapGestures(
                     onPress = { offset ->
                         val press = PressInteraction.Press(offset)
@@ -113,12 +122,11 @@ fun DocumentListItem(
                         onItemClick()
                     },
                     onLongPress = {
-                        checkedState.value = !checkedState.value
-                        onItemCheckboxClick(checkedState.value)
+                        onItemCheckboxClick(!selectedState.value)
                     }
                 )
             }
-            .background(if (checkedState.value) AppColors.divider else AppColors.surface)
+            .background(if (isSelected) AppColors.divider else AppColors.surface)
     ) {
 
         // Adding padding in the inside row, to keep the click & the ripple in all row
@@ -170,14 +178,13 @@ fun DocumentListItem(
             Column {
                 FlippyCheckBox(
                     fillColorWhenSelectionOff = if (isCancelled) AppColors.surface else action.iconColor,
-                    backgroundColorWhenSelectionOn = if (checkedState.value) AppColors.divider else AppColors.surface,
+                    backgroundColorWhenSelectionOn = if (isSelected) AppColors.divider else AppColors.surface,
                     onItemCheckboxClick = {
-                        checkedState.value = !checkedState.value
-                        onItemCheckboxClick(checkedState.value)
+                        onItemCheckboxClick(!isSelected)
                     },
-                    checkboxFace = if (checkedState.value) CheckboxFace.Front
+                    checkboxFace = if (isSelected) CheckboxFace.Front
                     else CheckboxFace.Back,
-                    checkedState = checkedState.value,
+                    checkedState = isSelected,
                     // Border is only shown when the fill is white — either
                     // because the doc is cancelled (yellow chip forced to
                     // white on the row), the tag is undefined (very old

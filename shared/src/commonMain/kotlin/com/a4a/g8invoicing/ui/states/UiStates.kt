@@ -84,32 +84,60 @@ data class DashboardMonthRow(
 
 // ---- Dashboard — Produits ---------------------------------------------
 
+// #43 — the Produits tab shows either turnover or quantity depending on the
+// user's pick. Same top-list layout, same chart, just swapped series /
+// column values.
+enum class ProductSummaryMode { BY_AMOUNT, BY_QUANTITY }
+
+// Compound identity for product aggregation: a name sold under two units
+// (e.g. tomatoes at kg AND at piece) splits into two distinct series so
+// summing quantities doesn't mix grams with kilos. Null [unit] represents
+// invoices that left the field blank. Display label is computed in the UI
+// so the "(unit)" suffix only shows up when the name is ambiguous across
+// keys — a unique name reads as its bare value.
+data class ProductKey(val name: String, val unit: String?)
+
 data class DashboardProductsUiState(
     val isEmpty: Boolean = true,
-    // Flat alphabetised list used by the chart's product picker. Includes
-    // every product name that landed on a paid invoice in the last 12 months.
-    val allProductNames: List<String> = emptyList(),
-    // Product name charted by default — the top earner across the 12-month
-    // window. Null when there's nothing to show.
-    val defaultProductName: String? = null,
+    // Flat list used by the chart's (name, unit) picker. Includes every
+    // (name, unit) pair that landed on a paid invoice in the last 12 months.
+    val allProductKeys: List<ProductKey> = emptyList(),
+    // Key charted by default — the top earner across the 12-month window.
+    // Null when there's nothing to show.
+    val defaultProductKey: ProductKey? = null,
     // Top products — ordered amount desc — for the user-picked period (month
-    // or year). Default picker value = current month, overridable from the
-    // picker above the list on the Produits tab.
+    // or year). Each line is one (name, unit) bucket, so a product sold
+    // under two units produces two lines.
     val topProducts: List<DashboardProductLine> = emptyList(),
     // Period powering the top-products list. Defaults to the current calendar
     // month at VM init; the dropdown lets the user switch to a previous
     // month or a whole year — same picker contract as the Relevé tab.
     val selectedPeriod: DashboardStatementsPeriod = DashboardStatementsPeriod.Month(1970, 1),
     val availablePeriods: List<DashboardStatementsPeriod> = emptyList(),
-    // 12-point series keyed by product name — the chart just pulls the
-    // selected product's entry on render. Each row's list length = 12,
-    // oldest first, newest last.
-    val seriesByProduct: Map<String, List<DashboardProductMonthlyAmount>> = emptyMap(),
+    // 12-point series keyed by (name, unit). Each list is 12 entries, oldest
+    // first, newest last. Field name is `amount` on the row type for
+    // historical reasons; in BY_QUANTITY mode the UI reads
+    // [quantitySeriesByProduct] instead, which carries a quantity sum in
+    // the same slot.
+    val seriesByProduct: Map<ProductKey, List<DashboardProductMonthlyAmount>> = emptyMap(),
+    // Parallel 12-point series — quantity sum per month per (name, unit).
+    val quantitySeriesByProduct: Map<ProductKey, List<DashboardProductMonthlyAmount>> = emptyMap(),
 )
 
 data class DashboardProductLine(
     val name: String,
     val amount: com.ionspin.kotlin.bignum.decimal.BigDecimal,
+    // Units sold in the picked period (see #43). Null when the invoices
+    // that went into [amount] carried no quantity at all — shouldn't happen
+    // in practice (quantity defaults to BigDecimal.ONE) but keeps the
+    // caller honest.
+    val quantity: com.ionspin.kotlin.bignum.decimal.BigDecimal =
+        com.ionspin.kotlin.bignum.decimal.BigDecimal.ZERO,
+    // Most-frequent unit label (`h`, `kg`, `pcs`, ...) across the invoices
+    // that fed this line. Null when none of them specified a unit. Taking
+    // the mode is safer than first-seen when the same product shipped
+    // under different units in different invoices.
+    val unit: String? = null,
 )
 
 data class DashboardProductMonthlyAmount(
@@ -119,6 +147,11 @@ data class DashboardProductMonthlyAmount(
 )
 
 // ---- Dashboard — Relevé -----------------------------------------------
+
+// #43 — Relevé tab can group either by client·e (default) or by date.
+// Switching stays UI state: no VM round-trip, the by-date view flattens
+// the existing clients list and re-buckets its rows per day/month.
+enum class StatementsViewMode { BY_CLIENT, BY_DATE }
 
 data class DashboardStatementsUiState(
     val clients: List<DashboardClientStatement> = emptyList(),

@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,16 +37,15 @@ import com.a4a.g8invoicing.ui.theme.textSecondary
 @Composable
 fun ClientOrIssuerListItem(
     clientOrIssuer: ClientOrIssuerState,
+    // Hoisted selection state — see #55 for why the row must not own it.
+    isSelected: Boolean,
     onItemClick: () -> Unit = {},
     onItemCheckboxClick: (Boolean) -> Unit = {},
     isCheckboxDisplayed: Boolean,
-    keyToResetCheckbox: Boolean,
 ) {
     var isPressed by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
-
-    // Re-triggers remember calculation when key changes
-    val checkedState = remember(keyToResetCheckbox) { mutableStateOf(false) }
+    val selectedState = rememberUpdatedState(isSelected)
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -58,7 +58,7 @@ fun ClientOrIssuerListItem(
             ) {
                 //onItemClick()
             }
-            .pointerInput(keyToResetCheckbox) {
+            .pointerInput(Unit) {
                 detectTapGestures(
                     onPress = { offset ->
                         val press = PressInteraction.Press(offset)
@@ -72,12 +72,11 @@ fun ClientOrIssuerListItem(
                         onItemClick()
                     },
                     onLongPress = {
-                        checkedState.value = !checkedState.value
-                        onItemCheckboxClick(checkedState.value)
+                        onItemCheckboxClick(!selectedState.value)
                     }
                 )
             }
-            .background(if (checkedState.value) AppColors.surfaceMuted else AppColors.surface)
+            .background(if (isSelected) AppColors.surfaceMuted else AppColors.surface)
     ) {
         // Adding padding in the inside row, to keep the click & the ripple in all row
         // (NB: putting padding on the checkbox works, but then when name is on 2 lines it's
@@ -95,14 +94,13 @@ fun ClientOrIssuerListItem(
                 Column {
                     FlippyCheckBox(
                         fillColorWhenSelectionOff = AppColors.surface, // Was actionTagUndefined().iconColor
-                        backgroundColorWhenSelectionOn = if (checkedState.value) AppColors.surfaceMuted else AppColors.surface,
+                        backgroundColorWhenSelectionOn = if (isSelected) AppColors.surfaceMuted else AppColors.surface,
                         onItemCheckboxClick = {
-                            checkedState.value = !checkedState.value
-                            onItemCheckboxClick(checkedState.value)
+                            onItemCheckboxClick(!isSelected)
                         },
-                        checkboxFace = if (checkedState.value) CheckboxFace.Front
+                        checkboxFace = if (isSelected) CheckboxFace.Front
                         else CheckboxFace.Back,
-                        checkedState = checkedState.value,
+                        checkedState = isSelected,
                         )
                 }
             }

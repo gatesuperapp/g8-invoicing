@@ -14,8 +14,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.TextFieldValue
@@ -38,6 +40,11 @@ import com.a4a.g8invoicing.ui.screens.shared.ScaffoldWithDimmedOverlay
 import com.a4a.g8invoicing.ui.screens.shared.filterByQuery
 import com.a4a.g8invoicing.ui.shared.AlertDialogDeleteDocument
 import com.a4a.g8invoicing.ui.shared.AlertDialogInvoiceCreated
+import com.a4a.g8invoicing.ui.shared.MixedClientsWarningDialog
+import com.a4a.g8invoicing.ui.shared.PdfCompanionDeletionPrompt
+import com.a4a.g8invoicing.ui.shared.PendingPdfDeletion
+import com.a4a.g8invoicing.ui.shared.hasMultipleClients
+import com.a4a.g8invoicing.ui.shared.resolvePdfDeletion
 import com.a4a.g8invoicing.ui.shared.GeneralBottomBar
 import com.a4a.g8invoicing.ui.shared.PlatformBackHandler
 import com.a4a.g8invoicing.ui.states.SalesOrderState
@@ -72,8 +79,12 @@ fun SalesOrderList(
 ) {
     val selectedItems = remember { mutableStateListOf<SalesOrderState>() }
     val selectedMode = remember { mutableStateOf(false) }
-    val keyToResetCheckboxes = remember { mutableStateOf(false) }
     val openAlertDialog = remember { mutableStateOf(false) }
+    // Pending convert action when the selection spans multiple clients — see #54.
+    val mixedClientsPending = remember { mutableStateOf<(() -> Unit)?>(null) }
+    // Pending companion-PDF deletion secondary modal — see #52.
+    var pendingPdfDelete by remember { mutableStateOf<PendingPdfDeletion<SalesOrderState>?>(null) }
+    val pdfDeletionScope = rememberCoroutineScope()
     val isDimActive = remember { mutableStateOf(false) }
 
     var searchExpanded by remember { mutableStateOf(false) }
@@ -95,7 +106,7 @@ fun SalesOrderList(
     }
 
     PlatformBackHandler(enabled = selectedItems.isNotEmpty()) {
-        resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+        resetSelectedItems(selectedItems, selectedMode)
     }
 
     ScaffoldWithDimmedOverlay(
@@ -107,7 +118,7 @@ fun SalesOrderList(
                 navController = navController,
                 onClickBackArrow = {
                     if (selectedItems.isNotEmpty()) {
-                        resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                        resetSelectedItems(selectedItems, selectedMode)
                     } else {
                         onClickBack()
                     }
@@ -134,24 +145,40 @@ fun SalesOrderList(
                 },
                 onClickDuplicate = {
                     onClickDuplicate(selectedItems.toList())
-                    resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                    resetSelectedItems(selectedItems, selectedMode)
                 },
                 onClickConvertToInvoice = {
-                    onClickConvertToInvoice(selectedItems.toList())
-                    resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                    val snapshot = selectedItems.toList()
+                    val proceed = {
+                        onClickConvertToInvoice(snapshot)
+                        resetSelectedItems(selectedItems, selectedMode)
+                    }
+                    if (snapshot.hasMultipleClients()) {
+                        mixedClientsPending.value = proceed
+                    } else {
+                        proceed()
+                    }
                 },
                 onClickConvertToDeliveryNote = {
-                    onClickConvertToDeliveryNote(selectedItems.toList())
-                    resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                    val snapshot = selectedItems.toList()
+                    val proceed = {
+                        onClickConvertToDeliveryNote(snapshot)
+                        resetSelectedItems(selectedItems, selectedMode)
+                    }
+                    if (snapshot.hasMultipleClients()) {
+                        mixedClientsPending.value = proceed
+                    } else {
+                        proceed()
+                    }
                 },
                 onClickUnselectAll = {
-                    resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                    resetSelectedItems(selectedItems, selectedMode)
                 },
                 onClickNew = { onClickNew() },
                 onClickCategory = onClickCategory,
                 onClickTag = { tag ->
                     onClickTag(selectedItems.toList(), tag)
-                    resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                    resetSelectedItems(selectedItems, selectedMode)
                 },
                 isSalesOrder = true,
                 isTagPickerEnabled = isTagPickerEnabled,
@@ -213,7 +240,7 @@ fun SalesOrderList(
                                     selectedMode.value = false
                                 }
                             },
-                            keyToResetCheckboxes = keyToResetCheckboxes.value,
+                            selectedIds = selectedItems.mapNotNull { it.documentId }.toSet(),
                             tagsEnabled = isTagPickerEnabled,
                         )
 
@@ -221,6 +248,19 @@ fun SalesOrderList(
                     }
                 }
             }
+        }
+
+        MixedClientsWarningDialog(
+            pending = mixedClientsPending.value,
+            onDismiss = { mixedClientsPending.value = null },
+        )
+
+        PdfCompanionDeletionPrompt(pendingPdfDelete) { docs, _ ->
+            onClickDelete(docs)
+            selectedItems.clear()
+            selectedMode.value = false
+            isDimActive.value = !isDimActive.value
+            pendingPdfDelete = null
         }
 
         when {
@@ -232,10 +272,18 @@ fun SalesOrderList(
                     },
                     onConfirmation = {
                         openAlertDialog.value = false
-                        onClickDelete(selectedItems.toList())
-                        selectedItems.clear()
-                        selectedMode.value = false
-                        isDimActive.value = !isDimActive.value
+                        val docs = selectedItems.toList()
+                        pdfDeletionScope.launch {
+                            val pdfPrompt = resolvePdfDeletion(docs)
+                            if (pdfPrompt != null) {
+                                pendingPdfDelete = pdfPrompt
+                            } else {
+                                onClickDelete(docs)
+                                selectedItems.clear()
+                                selectedMode.value = false
+                                isDimActive.value = !isDimActive.value
+                            }
+                        }
                     }
                 )
             }
@@ -268,9 +316,7 @@ fun SalesOrderList(
 private fun resetSelectedItems(
     selectedItems: MutableList<SalesOrderState>,
     selectedMode: MutableState<Boolean>,
-    keyToResetCheckboxes: MutableState<Boolean>,
 ) {
     selectedItems.clear()
     selectedMode.value = false
-    keyToResetCheckboxes.value = !keyToResetCheckboxes.value
 }

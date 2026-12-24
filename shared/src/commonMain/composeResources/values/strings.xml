@@ -559,7 +559,7 @@
     <string name="dashboard_sales_chart_title">Ventes par mois</string>
     <string name="dashboard_products_empty">Aucune facture pour l'instant — reviens ici dès qu'une facture est émise pour voir tes produits les plus vendus.</string>
     <string name="dashboard_products_top_section">Produits les plus vendus</string>
-    <string name="dashboard_products_chart_title">Ventes de produits par mois</string>
+    <string name="dashboard_products_chart_title">Évolution des ventes</string>
     <string name="dashboard_products_see_more">Voir plus</string>
     <string name="dashboard_products_see_less">Voir moins</string>
     <string name="dashboard_statements_empty">Aucun client avec un document pour l'instant.</string>
@@ -1525,4 +1525,45 @@ Une erreur s'est produite :
     <string name="product_categories_delete_confirm_body">Les produits qui portaient cette catégorie resteront, mais ils n'auront plus de catégorie.</string>
     <string name="product_categories_color_picker_title">Choisir une couleur</string>
     <string name="product_categories_empty_hint">Clique sur le bouton Réglages ci-dessous pour ajouter des catégories</string>
+
+    <!-- #54 - multi-client grouping warning -->
+    <string name="convert_mixed_clients_title">Clients différents</string>
+    <string name="convert_mixed_clients_body">Tu as sélectionné des documents de clients différents. Veux-tu continuer ?</string>
+    <string name="convert_mixed_clients_confirm">Continuer</string>
+
+    <!-- #51 - PDF export conflict modal -->
+    <string name="pdf_conflict_title">Remplacer le PDF ?</string>
+    <string name="pdf_conflict_body">Un fichier portant ce nom (ou une variante) est déjà présent dans ton dossier d'export.</string>
+    <string name="pdf_conflict_replace">Remplacer le PDF</string>
+    <string name="pdf_conflict_keep_both">Garder les deux</string>
+
+    <!-- #52 - delete matching PDFs when deleting docs (singular / plural) -->
+    <string name="doc_delete_pdf_title_one">Supprimer aussi le PDF ?</string>
+    <string name="doc_delete_pdf_title_many">Supprimer aussi les PDFs ?</string>
+    <string name="doc_delete_pdf_body_one">1 PDF lié à ces documents a été trouvé dans ton dossier d'export.</string>
+    <string name="doc_delete_pdf_body_many">%1$d PDFs liés à ces documents ont été trouvés dans ton dossier d'export.</string>
+    <string name="doc_delete_pdf_delete_one">Supprimer le PDF</string>
+    <string name="doc_delete_pdf_delete_many">Supprimer les PDFs</string>
+    <string name="doc_delete_pdf_keep_one">Garder le PDF</string>
+    <string name="doc_delete_pdf_keep_many">Garder les PDFs</string>
+
+    <!-- #43 - Dashboard Produits mode switch -->
+    <string name="dashboard_products_mode_amount">par montant</string>
+    <string name="dashboard_products_mode_quantity">par unité</string>
+    <!-- #43 - Dashboard Relevé view switch -->
+    <string name="dashboard_statements_view_by_client">par client·e</string>
+    <string name="dashboard_statements_view_by_date">par date</string>
+
+    <!-- 2.6 WhatsNew deck -->
+    <string name="whats_new_26_holiday_title">Écris au Petit Rhinoël</string>
+    <string name="whats_new_26_holiday_body">Joyeuses fêtes !\n\nQu'aimerais-tu voir dans l'appli en 2027 ? Une nouvelle fonctionnalité, une amélioration, une frustration… c'est le moment de faire tes vœux.</string>
+    <string name="whats_new_26_holiday_cta">Écrire ma lettre</string>
+    <string name="whats_new_26_holiday_url">https://grist.the-gate.fr/o/docs/forms/hahCjSqi2Q3D5U1o1qHUqA/4</string>
+    <string name="whats_new_26_gift_title">Moi, je t'ai préparé une petite version cadeau…</string>
+    <string name="whats_new_26_dashboard_title">Un tableau de bord plus précis</string>
+    <string name="whats_new_26_dashboard_description">Produits : analyse tes ventes par montant ou par unité, dans la liste et sur le graphique.\n\nRelevé : affiche-le par client·e ou par date (par jour ou par mois).</string>
+    <string name="whats_new_26_pdf_title">Fini les PDF en double</string>
+    <string name="whats_new_26_pdf_description">À l'export : si un PDF du même nom existe déjà, une modale te demande si tu veux le remplacer.\n\nÀ la suppression : une modale te propose de supprimer aussi le PDF du document.</string>
+    <string name="whats_new_26_grouping_title">Des regroupements plus sûrs</string>
+    <string name="whats_new_26_grouping_description">Quand tu regroupes des documents en facture, les moyens de paiement sont repris automatiquement. Et une modale t'alerte si les documents ne concernent pas tous la même personne ou entreprise.</string>
 </resources>

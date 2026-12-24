@@ -1104,7 +1104,7 @@
     <string name="dashboard_sales_chart_title">Sales per month</string>
     <string name="dashboard_products_empty">No invoices yet — come back here as soon as an invoice is issued to see your best-selling products.</string>
     <string name="dashboard_products_top_section">Best-selling products</string>
-    <string name="dashboard_products_chart_title">Product sales per month</string>
+    <string name="dashboard_products_chart_title">Sales evolution</string>
     <string name="dashboard_products_see_more">See more</string>
     <string name="dashboard_products_see_less">See less</string>
     <string name="dashboard_statements_empty">No client with a document yet.</string>
@@ -1293,4 +1293,45 @@
     <string name="whats_new_sync_pc_description">You can also use a tool like Syncthing to share your local folder with your PC (see the tutorial on the forum).</string>
     <string name="whats_new_settings_title">In My account</string>
     <string name="whats_new_settings_description">You'll find these settings on the "My account" page.</string>
+
+    <!-- #54 - multi-client grouping warning -->
+    <string name="convert_mixed_clients_title">Different customers</string>
+    <string name="convert_mixed_clients_body">You've selected documents from different customers. Would you like to continue?</string>
+    <string name="convert_mixed_clients_confirm">Continue</string>
+
+    <!-- #51 - PDF export conflict modal -->
+    <string name="pdf_conflict_title">Replace the PDF?</string>
+    <string name="pdf_conflict_body">A file with this name (or a variant) is already present in your export folder.</string>
+    <string name="pdf_conflict_replace">Replace the PDF</string>
+    <string name="pdf_conflict_keep_both">Keep both</string>
+
+    <!-- #52 - delete matching PDFs when deleting docs (singular / plural) -->
+    <string name="doc_delete_pdf_title_one">Also delete the PDF?</string>
+    <string name="doc_delete_pdf_title_many">Also delete the PDFs?</string>
+    <string name="doc_delete_pdf_body_one">1 PDF linked to these documents was found in your export folder.</string>
+    <string name="doc_delete_pdf_body_many">%1$d PDFs linked to these documents were found in your export folder.</string>
+    <string name="doc_delete_pdf_delete_one">Delete PDF</string>
+    <string name="doc_delete_pdf_delete_many">Delete PDFs</string>
+    <string name="doc_delete_pdf_keep_one">Keep PDF</string>
+    <string name="doc_delete_pdf_keep_many">Keep PDFs</string>
+
+    <!-- #43 - Dashboard Produits mode switch -->
+    <string name="dashboard_products_mode_amount">by turnover</string>
+    <string name="dashboard_products_mode_quantity">by units sold</string>
+    <!-- #43 - Dashboard Relevé view switch -->
+    <string name="dashboard_statements_view_by_client">by client</string>
+    <string name="dashboard_statements_view_by_date">by date</string>
+
+    <!-- 2.6 WhatsNew deck -->
+    <string name="whats_new_26_holiday_title">Send us your wish list</string>
+    <string name="whats_new_26_holiday_body">Happy holidays!\n\nWhat would you like to see in the app in 2027? A new feature, an improvement, something that bugs you… now's the time to make a wish.</string>
+    <string name="whats_new_26_holiday_cta">Write my letter</string>
+    <string name="whats_new_26_holiday_url">https://grist.the-gate.fr/o/docs/forms/hahCjSqi2Q3D5U1o1qHUqA/8</string>
+    <string name="whats_new_26_gift_title">I prepared a little gift version for you…</string>
+    <string name="whats_new_26_dashboard_title">A sharper dashboard</string>
+    <string name="whats_new_26_dashboard_description">Products: analyse your sales by turnover or by units sold, in the list and on the chart.\n\nStatements: view them by client or by date (per day or per month).</string>
+    <string name="whats_new_26_pdf_title">No more duplicate PDFs</string>
+    <string name="whats_new_26_pdf_description">On export: if a PDF with the same name already exists, a prompt asks whether you want to replace it.\n\nOn deletion: a prompt offers to remove the companion PDF too.</string>
+    <string name="whats_new_26_grouping_title">Safer grouping</string>
+    <string name="whats_new_26_grouping_description">When you group documents into an invoice, payment means are carried over automatically. And a prompt warns you if the documents don't all belong to the same person or company.</string>
 </resources>

@@ -235,16 +235,208 @@ actual class PdfFileManager actual constructor() {
         return null
     }
 
-    private fun deleteFromMediaStore(fileName: String): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+    // #51/#52 — target-aware conflict detection + deletion. The "target" is
+    // whichever location the next PDF write would land in:
+    //   • picked SAF custom folder (any API, when the user chose one in
+    //     Mon Compte → Dossier PDF),
+    //   • MediaStore Download/g8 (API ≥ 29 fallback),
+    //   • legacy Downloads/g8 File directory (API ≤ 28 fallback).
+    // All three are scanned by the same regex; callers don't care which
+    // backend holds the files. Variant regex also matches the MediaStore
+    // auto-suffix format " (N)" so re-exports that pre-date this refactor
+    // still get surfaced.
 
+    fun hasCustomPdfFolder(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            AndroidPdfContext.customPdfFolderUriProvider?.invoke() != null
+
+    // Name-based variant list for the #51 export flow. Matches `{base}.pdf`,
+    // `{base}_N.pdf` (our new keep-both format), and `{base} (N).pdf`
+    // (MediaStore's native auto-suffix format, left behind by past exports).
+    fun listVariantsInTarget(fileName: String): List<String> {
+        val base = fileName.removeSuffix(".pdf")
+        return scanTarget(Regex("^${Regex.escape(base)}(?:_\\d+| \\(\\d+\\))?\\.pdf$"))
+    }
+
+    // Compute the next unused `{base}_N.pdf`. The underscore format is the
+    // canonical keep-both name for the current target, picked over
+    // MediaStore's `{base} (N).pdf` so file managers that sort
+    // lexicographically keep siblings grouped by base.
+    fun nextVariantNameInTarget(fileName: String): String {
+        val base = fileName.removeSuffix(".pdf")
+        val existing = listVariantsInTarget(fileName)
+        val suffixRegex = Regex("^${Regex.escape(base)}(?:_(\\d+)| \\((\\d+)\\))\\.pdf$")
+        val maxN = existing.mapNotNull { name ->
+            suffixRegex.matchEntire(name)?.let { m ->
+                (m.groupValues[1].ifEmpty { m.groupValues[2] }).toIntOrNull()
+            }
+        }.maxOrNull() ?: 0
+        return "${base}_${maxN + 1}.pdf"
+    }
+
+    // Picks the "latest" variant to replace — the one with the highest N
+    // if any `_N` / ` (N)` siblings exist, otherwise the plain base name.
+    // Lets the #51 "Replace" branch overwrite the user's most-recent
+    // export (likely what they were iterating on) rather than clobbering
+    // the original and leaving the newer siblings behind.
+    fun lastVariantNameInTarget(fileName: String): String {
+        val base = fileName.removeSuffix(".pdf")
+        val existing = listVariantsInTarget(fileName)
+        if (existing.isEmpty()) return fileName
+        val suffixRegex = Regex("^${Regex.escape(base)}(?:_(\\d+)| \\((\\d+)\\))\\.pdf$")
+        val numbered = existing.mapNotNull { name ->
+            suffixRegex.matchEntire(name)?.let { m ->
+                val n = (m.groupValues[1].ifEmpty { m.groupValues[2] }).toIntOrNull()
+                if (n != null) name to n else null
+            }
+        }
+        return numbered.maxByOrNull { it.second }?.first ?: fileName
+    }
+
+    // Deletes the exact-name file from the current target. Used by the #51
+    // "Replace" branch so a MediaStore insert() doesn't auto-suffix next to
+    // the previous file. SAF writer already deletes-then-creates inside
+    // writeToCustomFolder, so calling this there is harmless.
+    fun deleteExactNameInTarget(fileName: String): Boolean = when {
+        hasCustomPdfFolder() -> deleteExactFromCustomFolder(fileName)
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> deleteExactFromMediaStore(fileName)
+        else -> deleteExactFromLegacyDownloads(fileName)
+    }
+
+    // #52 helpers — regex-driven list / delete, used by PdfSideEffects to
+    // sweep plain + Factur-X + keep-both variants in one pass.
+    fun listFilesInTargetMatching(regex: Regex): List<String> = scanTarget(regex)
+
+    fun deleteFilesInTargetMatching(regex: Regex): Int = when {
+        hasCustomPdfFolder() -> deleteCustomFolderMatching(regex)
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> deleteMediaStoreMatching(regex)
+        else -> deleteLegacyDownloadsMatching(regex)
+    }
+
+    private fun scanTarget(regex: Regex): List<String> = when {
+        hasCustomPdfFolder() -> scanCustomFolder(regex)
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ->
+            queryMediaStoreDownloadsG8().filter { regex.matches(it.first) }.map { it.first }
+        else -> scanLegacyDownloads(regex)
+    }
+
+    private fun scanCustomFolder(regex: Regex): List<String> {
+        val tree = openCustomTreeOrNull() ?: return emptyList()
+        return try {
+            tree.listFiles().mapNotNull { it.name }.filter { regex.matches(it) }
+        } catch (e: Exception) {
+            Log.e("PdfFileManager", "scanCustomFolder failed: ${e.message}")
+            emptyList()
+        }
+    }
+
+    private fun scanLegacyDownloads(regex: Regex): List<String> {
+        val folder = legacyDownloadsG8OrNull() ?: return emptyList()
+        return folder.listFiles { f -> f.isFile && regex.matches(f.name) }
+            ?.map { it.name } ?: emptyList()
+    }
+
+    private fun deleteExactFromCustomFolder(fileName: String): Boolean {
+        val tree = openCustomTreeOrNull() ?: return false
+        return try {
+            tree.findFile(fileName)?.delete() == true
+        } catch (_: Exception) { false }
+    }
+
+    private fun deleteExactFromMediaStore(fileName: String): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
         val uri = findMediaStoreUri(fileName) ?: return false
         return try {
             context.contentResolver.delete(uri, null, null) > 0
         } catch (e: Exception) {
-            Log.e("PdfFileManager", "Error deleting from MediaStore: ${e.message}")
+            Log.e("PdfFileManager", "deleteExactFromMediaStore failed: ${e.message}")
             false
         }
+    }
+
+    private fun deleteExactFromLegacyDownloads(fileName: String): Boolean {
+        val folder = legacyDownloadsG8OrNull() ?: return false
+        val file = File(folder, fileName)
+        return try {
+            file.exists() && file.delete()
+        } catch (_: Exception) { false }
+    }
+
+    private fun deleteCustomFolderMatching(regex: Regex): Int {
+        val tree = openCustomTreeOrNull() ?: return 0
+        if (!tree.canWrite()) return 0
+        return try {
+            tree.listFiles().count { df ->
+                val name = df.name ?: return@count false
+                regex.matches(name) && df.delete()
+            }
+        } catch (e: Exception) {
+            Log.e("PdfFileManager", "deleteCustomFolderMatching failed: ${e.message}")
+            0
+        }
+    }
+
+    private fun deleteMediaStoreMatching(regex: Regex): Int {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return 0
+        var count = 0
+        for ((name, uri) in queryMediaStoreDownloadsG8()) {
+            if (!regex.matches(name)) continue
+            try {
+                if (context.contentResolver.delete(uri, null, null) > 0) count++
+            } catch (e: Exception) {
+                Log.e("PdfFileManager", "deleteMediaStoreMatching $name failed: ${e.message}")
+            }
+        }
+        return count
+    }
+
+    private fun deleteLegacyDownloadsMatching(regex: Regex): Int {
+        val folder = legacyDownloadsG8OrNull() ?: return 0
+        return folder.listFiles { f -> f.isFile && regex.matches(f.name) }
+            ?.count { it.delete() } ?: 0
+    }
+
+    private fun openCustomTreeOrNull(): DocumentFile? {
+        val uri = AndroidPdfContext.customPdfFolderUriProvider?.invoke() ?: return null
+        return DocumentFile.fromTreeUri(context, uri)
+    }
+
+    private fun legacyDownloadsG8OrNull(): File? {
+        val folder = File(
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+            "g8",
+        )
+        return if (folder.exists() && folder.isDirectory) folder else null
+    }
+
+    // MediaStore stores RELATIVE_PATH as either "Download/g8/" or "Download/g8"
+    // depending on the Android version that originally wrote the row — match
+    // both so historical exports aren't missed.
+    private fun queryMediaStoreDownloadsG8(): List<Pair<String, Uri>> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return emptyList()
+        val projection = arrayOf(MediaStore.Downloads._ID, MediaStore.Downloads.DISPLAY_NAME)
+        val selection = "${MediaStore.Downloads.RELATIVE_PATH} = ? OR ${MediaStore.Downloads.RELATIVE_PATH} = ?"
+        val selectionArgs = arrayOf("Download/g8/", "Download/g8")
+        val results = mutableListOf<Pair<String, Uri>>()
+        try {
+            context.contentResolver.query(
+                MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                projection, selection, selectionArgs, null,
+            )?.use { cursor ->
+                val idCol = cursor.getColumnIndexOrThrow(MediaStore.Downloads._ID)
+                val nameCol = cursor.getColumnIndexOrThrow(MediaStore.Downloads.DISPLAY_NAME)
+                while (cursor.moveToNext()) {
+                    val name = cursor.getString(nameCol) ?: continue
+                    val id = cursor.getLong(idCol)
+                    results += name to android.content.ContentUris.withAppendedId(
+                        MediaStore.Downloads.EXTERNAL_CONTENT_URI, id,
+                    )
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("PdfFileManager", "MediaStore query failed: ${e.message}")
+        }
+        return results
     }
 }
 
@@ -266,4 +458,21 @@ actual class PdfGenerator actual constructor(
     actual fun generateFacturX(document: DocumentState, xmlBytes: ByteArray): String {
         return impl.generateFacturX(document, xmlBytes)
     }
+
+    // #51 helpers — compute the intended file name without running the full
+    // generation, so the export UI can scan the target folder for conflicts
+    // before paying iText cost. Force a chosen file name on the next write
+    // via generatePdfAs / generateFacturXAs (used by the "keep both" branch
+    // of the conflict modal).
+    fun buildPdfFileName(document: DocumentState): String = impl.buildFinalFileName(document)
+    fun buildFacturXFileName(document: DocumentState): String = impl.buildFacturXFinalFileName(document)
+
+    fun generatePdfAs(document: DocumentState, overrideFileName: String): String =
+        impl.generatePdf(document, overrideFileName)
+
+    fun generateFacturXAs(
+        document: DocumentState,
+        xmlBytes: ByteArray,
+        overrideFileName: String,
+    ): String = impl.generateFacturX(document, xmlBytes, overrideFileName)
 }

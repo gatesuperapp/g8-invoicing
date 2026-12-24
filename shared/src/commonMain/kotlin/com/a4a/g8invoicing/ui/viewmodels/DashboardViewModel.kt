@@ -17,6 +17,7 @@ import com.a4a.g8invoicing.ui.states.DashboardPeriod
 import com.a4a.g8invoicing.ui.states.DashboardProductLine
 import com.a4a.g8invoicing.ui.states.DashboardProductMonthlyAmount
 import com.a4a.g8invoicing.ui.states.DashboardProductsUiState
+import com.a4a.g8invoicing.ui.states.ProductKey
 import com.a4a.g8invoicing.ui.states.DashboardStatementRow
 import com.a4a.g8invoicing.ui.states.DashboardStatementsPeriod
 import com.a4a.g8invoicing.ui.states.DashboardStatementsUiState
@@ -295,14 +296,25 @@ class DashboardViewModel(
 
         // Walk every qualifying invoice once, keep the date so we can later
         // bucket both the rolling-12 chart AND the user-picked period list.
-        data class Row(val date: LocalDate, val yearMonth: String, val name: String, val amount: BigDecimal)
+        // Also tracks per-line [quantity] + [unit] for the #43 units-sold
+        // column — summed per product name below, with the most-frequent
+        // unit picked as the display label.
+        data class Row(
+            val date: LocalDate,
+            val yearMonth: String,
+            val name: String,
+            val amount: BigDecimal,
+            val quantity: BigDecimal,
+            val unit: String?,
+        )
         val allRows = relevantInvoices.flatMap { inv ->
             val date = parseIssuingDate(inv.documentDate) ?: return@flatMap emptyList()
             val ym = formatYearMonthKey(date.year, date.monthNumber)
             inv.documentProducts.orEmpty().map { p ->
                 val price = p.priceWithoutTax ?: BigDecimal.ZERO
                 val qty = p.quantity
-                Row(date, ym, p.name.text, price * qty)
+                val unitText = p.unit?.text?.trim()?.takeIf { it.isNotEmpty() }
+                Row(date, ym, p.name.text, price * qty, qty, unitText)
             }
         }
         if (allRows.isEmpty()) return DashboardProductsUiState(isEmpty = true)
@@ -316,32 +328,46 @@ class DashboardViewModel(
                 is DashboardStatementsPeriod.Year -> r.date.year == period.year
             }
         }
+        // Group by (name, unit) so a product sold under two units stays
+        // split — summing grams with kilos would mislead.
         val topProducts: List<DashboardProductLine> = periodRows
-            .groupBy { it.name }
-            .map { (name, bucket) -> DashboardProductLine(name = name, amount = bucket.sumOfBigDecimal { it.amount }) }
+            .groupBy { ProductKey(it.name, it.unit) }
+            .map { (key, bucket) ->
+                DashboardProductLine(
+                    name = key.name,
+                    amount = bucket.sumOfBigDecimal { it.amount },
+                    quantity = bucket.sumOfBigDecimal { it.quantity },
+                    unit = key.unit,
+                )
+            }
             .sortedByDescending { it.amount }
 
         // --- Chart (rolling 12 months) --------------------------------------
         val rowsIn12m = allRows.filter { it.date >= oldestAllowed }
-        val monthlyAggregate = rowsIn12m
-            .groupBy { it.yearMonth to it.name }
+        val amountAggregate = rowsIn12m
+            .groupBy { ProductKey(it.name, it.unit) to it.yearMonth }
             .mapValues { (_, bucket) -> bucket.sumOfBigDecimal { it.amount } }
+        val quantityAggregate = rowsIn12m
+            .groupBy { ProductKey(it.name, it.unit) to it.yearMonth }
+            .mapValues { (_, bucket) -> bucket.sumOfBigDecimal { it.quantity } }
         val months = (11 downTo 0).map { back ->
             today.minusMonthsSafe(back).let { LocalDate(it.year, it.monthNumber, 1) }
         }
-        val allNames = monthlyAggregate.keys.map { it.second }.toSortedSet().toList()
-        val seriesByProduct: Map<String, List<DashboardProductMonthlyAmount>> = allNames
-            .associateWith { name ->
-                months.map { month ->
-                    val ym = formatYearMonthKey(month.year, month.monthNumber)
-                    DashboardProductMonthlyAmount(
-                        yearMonth = ym,
-                        monthLabel = shortMonthLabel(month),
-                        amount = monthlyAggregate[ym to name] ?: BigDecimal.ZERO,
-                    )
-                }
+        val allKeys = amountAggregate.keys.map { it.first }.distinct()
+            .sortedWith(compareBy({ it.name }, { it.unit ?: "" }))
+        fun buildSeries(src: Map<Pair<ProductKey, String>, BigDecimal>) = allKeys.associateWith { key ->
+            months.map { month ->
+                val ym = formatYearMonthKey(month.year, month.monthNumber)
+                DashboardProductMonthlyAmount(
+                    yearMonth = ym,
+                    monthLabel = shortMonthLabel(month),
+                    amount = src[key to ym] ?: BigDecimal.ZERO,
+                )
             }
-        val defaultProduct = seriesByProduct
+        }
+        val seriesByProduct = buildSeries(amountAggregate)
+        val quantitySeriesByProduct = buildSeries(quantityAggregate)
+        val defaultProduct: ProductKey? = seriesByProduct
             .mapValues { (_, serie) -> serie.sumOfBigDecimal { it.amount } }
             .maxByOrNull { it.value }
             ?.key
@@ -353,12 +379,13 @@ class DashboardViewModel(
 
         return DashboardProductsUiState(
             isEmpty = false,
-            allProductNames = allNames,
-            defaultProductName = defaultProduct,
+            allProductKeys = allKeys,
+            defaultProductKey = defaultProduct,
             topProducts = topProducts,
             selectedPeriod = period,
             availablePeriods = availablePeriods,
             seriesByProduct = seriesByProduct,
+            quantitySeriesByProduct = quantitySeriesByProduct,
         )
     }
 

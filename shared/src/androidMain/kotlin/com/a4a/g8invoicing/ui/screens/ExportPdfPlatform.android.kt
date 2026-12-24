@@ -34,7 +34,9 @@ import androidx.compose.runtime.getValue
 import com.a4a.g8invoicing.pdf.PdfFolderController
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -90,6 +92,10 @@ import com.a4a.g8invoicing.shared.resources.invoice_pdf_due_date
 import com.a4a.g8invoicing.shared.resources.document_payment_section_title
 import com.a4a.g8invoicing.shared.resources.label_separator
 import com.a4a.g8invoicing.shared.resources.ok
+import com.a4a.g8invoicing.shared.resources.pdf_conflict_body
+import com.a4a.g8invoicing.shared.resources.pdf_conflict_keep_both
+import com.a4a.g8invoicing.shared.resources.pdf_conflict_replace
+import com.a4a.g8invoicing.shared.resources.pdf_conflict_title
 import com.a4a.g8invoicing.shared.resources.document_table_description
 import com.a4a.g8invoicing.shared.resources.document_table_quantity
 import com.a4a.g8invoicing.shared.resources.document_table_tax_rate
@@ -102,6 +108,7 @@ import com.a4a.g8invoicing.shared.resources.total_with_tax
 import com.a4a.g8invoicing.shared.resources.total_without_tax
 import com.a4a.g8invoicing.shared.resources.vat
 import com.a4a.g8invoicing.ui.shared.AlertDialogErrorOrInfo
+import com.a4a.g8invoicing.ui.shared.AppConfirmDialog
 import com.a4a.g8invoicing.ui.shared.PdfExportErrorDialog
 import com.a4a.g8invoicing.ui.shared.AndroidPdfContext
 import com.a4a.g8invoicing.ui.shared.DocumentType
@@ -132,6 +139,14 @@ actual fun ExportPdfPlatform(
     var exportStatus by remember { mutableStateOf(ExportStatus.WAITING_PERMISSION) }
     var finalFileName by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf("") }
+
+    // #51 — if a custom SAF folder is picked and already holds `{base}.pdf`
+    // or a `{base}_N.pdf` variant, ask the user before writing. Null override
+    // uses the default DocumentNumber-Date-Client name (= silent-replace
+    // behaviour for the "Replace" branch); a non-null override forces the
+    // "keep both" `{base}_N.pdf` candidate.
+    var pendingConflictBaseName by remember { mutableStateOf<String?>(null) }
+    var exportFileNameOverride by remember { mutableStateOf<String?>(null) }
 
     // Set Android context for PdfFileManager
     LaunchedEffect(Unit) {
@@ -231,13 +246,40 @@ actual fun ExportPdfPlatform(
         }
     }
 
+    // Resolves the expected PDF file name for the current document and
+    // decides whether to run the export immediately or raise the #51
+    // conflict modal. Only runs the check for the Android custom-SAF-folder
+    // path (MediaStore auto-suffixes on its own, legacy ≤API 28 path is out
+    // of #51 scope). SAF listFiles can be slow on large folders → move to IO.
+    val conflictScope = rememberCoroutineScope()
+    val startExportOrPromptConflict: () -> Unit = {
+        conflictScope.launch {
+            val fm = PdfFileManager()
+            val generator = PdfGenerator(strings, fm)
+            val expectedName = if (facturxXmlBytes != null) {
+                generator.buildFacturXFileName(document)
+            } else {
+                generator.buildPdfFileName(document)
+            }
+            val existing = withContext(Dispatchers.IO) {
+                fm.listVariantsInTarget(expectedName)
+            }
+            if (existing.isNotEmpty()) {
+                pendingConflictBaseName = expectedName
+            } else {
+                exportFileNameOverride = null
+                exportStatus = ExportStatus.ONGOING
+            }
+        }
+    }
+
     // Permission launcher (only for Android 9 and below)
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
         val allGranted = permissions.entries.all { it.value }
         if (allGranted) {
-            exportStatus = ExportStatus.ONGOING
+            startExportOrPromptConflict()
         } else {
             errorMessage = strPermissionDenied
             openErrorDialog.value = true
@@ -248,7 +290,7 @@ actual fun ExportPdfPlatform(
     // Request permissions or start export on launch
     LaunchedEffect(Unit) {
         if (hasPermissions) {
-            exportStatus = ExportStatus.ONGOING
+            startExportOrPromptConflict()
         } else {
             permissionLauncher.launch(
                 arrayOf(
@@ -257,6 +299,48 @@ actual fun ExportPdfPlatform(
                 )
             )
         }
+    }
+
+    // #51 — conflict resolution modal (custom SAF folder only).
+    pendingConflictBaseName?.let { baseName ->
+        AppConfirmDialog(
+            title = stringResource(Res.string.pdf_conflict_title),
+            body = stringResource(Res.string.pdf_conflict_body),
+            confirmText = stringResource(Res.string.pdf_conflict_replace),
+            cancelText = stringResource(Res.string.pdf_conflict_keep_both),
+            onConfirm = {
+                // "Replace" — target the LATEST variant (highest N) so the
+                // user's most-recent export gets overwritten rather than
+                // the original with the newer siblings left behind. Falls
+                // back to the plain base name when no `_N` variant exists.
+                // Pre-delete needed because MediaStore / legacy writers
+                // would auto-suffix on name collision; SAF writer also
+                // delete-then-creates, so calling it there is harmless.
+                conflictScope.launch {
+                    val targetName = withContext(Dispatchers.IO) {
+                        val fm = PdfFileManager()
+                        fm.lastVariantNameInTarget(baseName).also { fm.deleteExactNameInTarget(it) }
+                    }
+                    exportFileNameOverride = targetName.takeIf { it != baseName }
+                    pendingConflictBaseName = null
+                    exportStatus = ExportStatus.ONGOING
+                }
+            },
+            onDismiss = {
+                // Secondary button ("Keep both") uses onDismiss — AppConfirmDialog
+                // treats the cancel slot as a non-destructive alt action. Compute
+                // the next unused variant now so the export writes `{base}_N.pdf`
+                // instead of overwriting.
+                conflictScope.launch {
+                    val nextName = withContext(Dispatchers.IO) {
+                        PdfFileManager().nextVariantNameInTarget(baseName)
+                    }
+                    exportFileNameOverride = nextName
+                    pendingConflictBaseName = null
+                    exportStatus = ExportStatus.ONGOING
+                }
+            },
+        )
     }
 
     // Error dialog
@@ -313,14 +397,23 @@ actual fun ExportPdfPlatform(
             )
         }
 
+        // "Autorisation requise…" is only meaningful while we're actually
+        // waiting on a system permission dialog (API ≤ 28). On modern
+        // Android this status briefly flashes between the LaunchedEffect
+        // firing and the coroutine resolving to either the #51 conflict
+        // modal or ONGOING — nothing user-actionable, so blank it out.
+        // Same for the pending conflict modal window itself.
+        val statusLabel = when {
+            pendingConflictBaseName != null -> ""
+            exportStatus == ExportStatus.WAITING_PERMISSION ->
+                if (needsPermission && !hasPermissions) strWaitingPermission else ""
+            exportStatus == ExportStatus.ONGOING -> strOngoing
+            exportStatus == ExportStatus.DONE -> strDone
+            else -> strError
+        }
         Text(
             modifier = Modifier.padding(bottom = 30.dp),
-            text = when (exportStatus) {
-                ExportStatus.WAITING_PERMISSION -> strWaitingPermission
-                ExportStatus.ONGOING -> strOngoing
-                ExportStatus.DONE -> strDone
-                ExportStatus.ERROR -> strError
-            },
+            text = statusLabel,
             style = MaterialTheme.typography.headlineSmall,
             color = Color.White
         )
@@ -332,14 +425,27 @@ actual fun ExportPdfPlatform(
             // Initialize Android context for ImageStorage (needed for logo)
             AndroidImageContext.context = context
 
+            // Snapshot the override at launch so recompositions during export
+            // don't race the writer. Null = default DocumentNumber-Date-Client
+            // file name; non-null = the "keep both" `{base}_N.pdf` computed
+            // by the conflict modal.
+            val overrideForWrite = exportFileNameOverride
             LaunchedEffect(Unit) {
                 launch(Dispatchers.Default) {
                     try {
                         val pdfGenerator = PdfGenerator(strings, fileManager)
                         finalFileName = if (facturxXmlBytes != null) {
-                            pdfGenerator.generateFacturX(document, facturxXmlBytes)
+                            if (overrideForWrite != null) {
+                                pdfGenerator.generateFacturXAs(document, facturxXmlBytes, overrideForWrite)
+                            } else {
+                                pdfGenerator.generateFacturX(document, facturxXmlBytes)
+                            }
                         } else {
-                            pdfGenerator.generatePdf(document)
+                            if (overrideForWrite != null) {
+                                pdfGenerator.generatePdfAs(document, overrideForWrite)
+                            } else {
+                                pdfGenerator.generatePdf(document)
+                            }
                         }
                         exportStatus = ExportStatus.DONE
                     } catch (e: Exception) {

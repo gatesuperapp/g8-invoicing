@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.map
 val Context.dataStore by preferencesDataStore("settings")
 
 // Version actuelle de l'app (à mettre à jour à chaque release)
-const val CURRENT_APP_VERSION = "2.5"
+const val CURRENT_APP_VERSION = "2.6"
 
 object PrefKeys {
     val HAS_SEEN_POPUP = booleanPreferencesKey("has_seen_popup")
@@ -109,9 +109,9 @@ suspend fun setSeenDbExportPopup(context: Context) {
     }
 }
 
-// QA helper — uncomment both lines to force the What's New popup on every launch
-// (useful when testing the dialog without bumping CURRENT_APP_VERSION).
-// private const val FORCE_SHOW_WHATS_NEW_FOR_QA = true
+// QA helper — flip to true to force the What's New popup on every launch,
+// bypassing the LAST_SEEN_VERSION gate. Must stay false in shipped builds.
+private const val FORCE_SHOW_WHATS_NEW_FOR_QA = false
 
 // Vérifier si on doit afficher les nouveautés (mise à jour uniquement, pas nouvelle installation)
 fun shouldShowWhatsNew(context: Context) =
@@ -120,7 +120,7 @@ fun shouldShowWhatsNew(context: Context) =
         val hasSeenPopup = prefs[PrefKeys.HAS_SEEN_POPUP] ?: false
 
         when {
-            // FORCE_SHOW_WHATS_NEW_FOR_QA -> true
+            FORCE_SHOW_WHATS_NEW_FOR_QA -> true
             // Version déjà vue → ne pas afficher
             lastSeenVersion == CURRENT_APP_VERSION -> false
             // Version précédente existe et différente → mise à jour → afficher

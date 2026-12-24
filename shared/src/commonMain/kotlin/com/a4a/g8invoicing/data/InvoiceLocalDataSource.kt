@@ -38,6 +38,7 @@ import com.ionspin.kotlin.bignum.decimal.RoundingMode
 import g8invoicing.DocumentClientOrIssuer
 import g8invoicing.DocumentClientOrIssuerAddressQueries
 import g8invoicing.DocumentClientOrIssuerEmailQueries
+import g8invoicing.GetLastInvoicePaymentReuseForIssuer
 import g8invoicing.DocumentClientOrIssuerQueries
 import g8invoicing.DocumentProductQueries
 import g8invoicing.GetLastInsertedInvoicePaymentTerms
@@ -397,6 +398,51 @@ class InvoiceLocalDataSource(
         )
     }
 
+    // Resolves the payment-means / payment-bank fields that a convert*ToInvoice
+    // flow should inherit from the master issuer's last invoice. Chip ids and
+    // the "Autre" boolean carry over regardless of locale; the prose labels
+    // (payment_means_label, payment_bank_label) are language-gated so a user
+    // who switched FR→EN doesn't inherit stale French wording. Any null field
+    // in the returned record signals the caller to fall back to its own
+    // locale-aware defaults (matches createNew's pattern).
+    private data class PaymentMeansReuseForConvert(
+        val selections: Set<String>?,
+        val otherChecked: Boolean,
+        val segments: List<com.a4a.g8invoicing.data.models.PaymentLabelSegment>?,
+        val bankSegments: List<com.a4a.g8invoicing.data.models.PaymentBankSegment>?,
+    )
+
+    private fun computePaymentMeansReuseForConvert(
+        reuse: GetLastInvoicePaymentReuseForIssuer?,
+        issuer: ClientOrIssuerState?,
+    ): PaymentMeansReuseForConvert {
+        val reusableWithLang = reuse.takeIf { reuse?.format_locale == AppLocaleHolder.languageCode }
+        val selections = reuse?.payment_means_selections
+            ?.split(",")
+            ?.map { it.trim() }
+            ?.filter { it.isNotEmpty() }
+            ?.toSet()
+            ?.takeIf { it.isNotEmpty() }
+        val segments = reusableWithLang?.payment_means_label?.let {
+            com.a4a.g8invoicing.data.models.parsePaymentLabel(it)
+        }?.takeIf { it.isNotEmpty() }
+        val currentBankCountry = issuer?.banks?.firstOrNull()?.countryCode
+        val bankSegments = reusableWithLang?.payment_bank_label?.let {
+            val parsed = com.a4a.g8invoicing.data.models.parsePaymentBankLabel(it)
+            com.a4a.g8invoicing.data.models.adaptPaymentBankSegmentsForCountry(
+                segments = parsed,
+                previousCountry = reusableWithLang.payment_bank_country,
+                currentCountry = currentBankCountry,
+            )
+        }?.takeIf { it.isNotEmpty() }
+        return PaymentMeansReuseForConvert(
+            selections = selections,
+            otherChecked = (reuse?.payment_means_other_checked ?: 0L) != 0L,
+            segments = segments,
+            bankSegments = bankSegments,
+        )
+    }
+
     // --- fetch ---
     // Correctly uses withContext(Dispatchers.IO).
     // Internal fetch* helpers are synchronous and will run on this IO context.
@@ -660,6 +706,7 @@ class InvoiceLocalDataSource(
 
             try {
                 val seededTerms = seedPaymentTermsForNewInvoice()
+                val reusedPM = computePaymentMeansReuseForConvert(reuse, issuer)
                 val newInvoiceState = InvoiceState(
                     documentNumber = TextFieldValue(docNumber),
                     documentDate = DateUtils.getCurrentDateFormatted(),
@@ -677,14 +724,17 @@ class InvoiceLocalDataSource(
                     labelsSnapshot = frozenLabels,
                     showCurrencyAndAutoTaxColumn = true,
                     formatLocale = AppLocaleHolder.languageCode,
-                    paymentMeansSelections = setOf(
+                    paymentMeansSelections = reusedPM.selections ?: setOf(
                         com.a4a.g8invoicing.data.models.PaymentMeans.TRANSFER.chipId,
                         com.a4a.g8invoicing.data.models.PaymentMeans.CHEQUE.chipId,
                         com.a4a.g8invoicing.data.models.PaymentMeans.CASH.chipId,
                     ),
-                    paymentMeansSegments = com.a4a.g8invoicing.data.models.defaultPaymentSegments(
-                        getString(Res.string.document_payment_means_default_label)
-                    ),
+                    paymentMeansOtherChecked = reusedPM.otherChecked,
+                    paymentMeansSegments = reusedPM.segments
+                        ?: com.a4a.g8invoicing.data.models.defaultPaymentSegments(
+                            getString(Res.string.document_payment_means_default_label)
+                        ),
+                    paymentBankSegments = reusedPM.bankSegments ?: emptyList(),
                     paymentTermsRecoveryFees = seededTerms.first,
                     paymentTermsLateFees = seededTerms.second,
                     paymentTermsDiscount = seededTerms.third,
@@ -771,6 +821,7 @@ class InvoiceLocalDataSource(
 
             try {
                 val seededTerms = seedPaymentTermsForNewInvoice()
+                val reusedPM = computePaymentMeansReuseForConvert(reuse, issuer)
                 val newInvoiceState = InvoiceState(
                     documentNumber = TextFieldValue(docNumber),
                     documentDate = DateUtils.getCurrentDateFormatted(),
@@ -790,14 +841,17 @@ class InvoiceLocalDataSource(
                     footerText = TextFieldValue(getExistingFooter() ?: getString(Res.string.document_default_footer)),
                     watermarkText = frozenWatermark,
                     labelsSnapshot = frozenLabels,
-                    paymentMeansSelections = setOf(
+                    paymentMeansSelections = reusedPM.selections ?: setOf(
                         com.a4a.g8invoicing.data.models.PaymentMeans.TRANSFER.chipId,
                         com.a4a.g8invoicing.data.models.PaymentMeans.CHEQUE.chipId,
                         com.a4a.g8invoicing.data.models.PaymentMeans.CASH.chipId,
                     ),
-                    paymentMeansSegments = com.a4a.g8invoicing.data.models.defaultPaymentSegments(
-                        getString(Res.string.document_payment_means_default_label)
-                    ),
+                    paymentMeansOtherChecked = reusedPM.otherChecked,
+                    paymentMeansSegments = reusedPM.segments
+                        ?: com.a4a.g8invoicing.data.models.defaultPaymentSegments(
+                            getString(Res.string.document_payment_means_default_label)
+                        ),
+                    paymentBankSegments = reusedPM.bankSegments ?: emptyList(),
                     paymentTermsRecoveryFees = seededTerms.first,
                     paymentTermsLateFees = seededTerms.second,
                     paymentTermsDiscount = seededTerms.third,
@@ -893,6 +947,7 @@ class InvoiceLocalDataSource(
 
             try {
                 val seededTerms = seedPaymentTermsForNewInvoice()
+                val reusedPM = computePaymentMeansReuseForConvert(reuse, issuer)
                 val newInvoiceState = InvoiceState(
                     documentNumber = TextFieldValue(docNumber),
                     documentDate = DateUtils.getCurrentDateFormatted(),
@@ -909,14 +964,17 @@ class InvoiceLocalDataSource(
                     footerText = TextFieldValue(getExistingFooter() ?: getString(Res.string.document_default_footer)),
                     watermarkText = frozenWatermark,
                     labelsSnapshot = frozenLabels,
-                    paymentMeansSelections = setOf(
+                    paymentMeansSelections = reusedPM.selections ?: setOf(
                         com.a4a.g8invoicing.data.models.PaymentMeans.TRANSFER.chipId,
                         com.a4a.g8invoicing.data.models.PaymentMeans.CHEQUE.chipId,
                         com.a4a.g8invoicing.data.models.PaymentMeans.CASH.chipId,
                     ),
-                    paymentMeansSegments = com.a4a.g8invoicing.data.models.defaultPaymentSegments(
-                        getString(Res.string.document_payment_means_default_label)
-                    ),
+                    paymentMeansOtherChecked = reusedPM.otherChecked,
+                    paymentMeansSegments = reusedPM.segments
+                        ?: com.a4a.g8invoicing.data.models.defaultPaymentSegments(
+                            getString(Res.string.document_payment_means_default_label)
+                        ),
+                    paymentBankSegments = reusedPM.bankSegments ?: emptyList(),
                     paymentTermsRecoveryFees = seededTerms.first,
                     paymentTermsLateFees = seededTerms.second,
                     paymentTermsDiscount = seededTerms.third,

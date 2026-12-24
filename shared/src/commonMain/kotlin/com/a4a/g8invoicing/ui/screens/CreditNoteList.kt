@@ -12,7 +12,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.TextFieldValue
@@ -27,7 +29,10 @@ import com.a4a.g8invoicing.ui.screens.shared.ScaffoldWithDimmedOverlay
 import com.a4a.g8invoicing.ui.screens.shared.filterByQuery
 import com.a4a.g8invoicing.ui.shared.AlertDialogDeleteDocument
 import com.a4a.g8invoicing.ui.shared.GeneralBottomBar
+import com.a4a.g8invoicing.ui.shared.PdfCompanionDeletionPrompt
+import com.a4a.g8invoicing.ui.shared.PendingPdfDeletion
 import com.a4a.g8invoicing.ui.shared.PlatformBackHandler
+import com.a4a.g8invoicing.ui.shared.resolvePdfDeletion
 import com.a4a.g8invoicing.ui.states.CreditNoteState
 import com.a4a.g8invoicing.ui.states.CreditNotesUiState
 import org.jetbrains.compose.resources.stringResource
@@ -53,12 +58,13 @@ fun CreditNoteList(
 
     // Will recompose the BottomBar (only) when an item is selected, or when all items are unselected
     val selectedMode = remember { mutableStateOf(false) }
-    // Will recompose all the items when clicking "unselect all"
-    val keyToResetCheckboxes = remember { mutableStateOf(false) }
 
     // Alert dialogs
     val openAlertDialog = remember { mutableStateOf(false) }
     val checkIfAutoSaveDialogMustBeOpened = remember { mutableStateOf(false) }
+    // Pending companion-PDF deletion secondary modal — see #52.
+    var pendingPdfDelete by remember { mutableStateOf<PendingPdfDeletion<CreditNoteState>?>(null) }
+    val pdfDeletionScope = rememberCoroutineScope()
 
     // Add background when bottom menu expanded
     val isDimActive = remember { mutableStateOf(false) }
@@ -76,7 +82,7 @@ fun CreditNoteList(
 
     // System back clears selection before navigating.
     PlatformBackHandler(enabled = selectedItems.isNotEmpty()) {
-        resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+        resetSelectedItems(selectedItems, selectedMode)
     }
 
     ScaffoldWithDimmedOverlay(
@@ -88,7 +94,7 @@ fun CreditNoteList(
                 navController = navController,
                 onClickBackArrow = {
                     if (selectedItems.isNotEmpty()) {
-                        resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                        resetSelectedItems(selectedItems, selectedMode)
                     } else {
                         onClickBack()
                     }
@@ -111,14 +117,14 @@ fun CreditNoteList(
                 },
                 onClickDuplicate = {
                     onClickDuplicate(selectedItems.toList())
-                    resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                    resetSelectedItems(selectedItems, selectedMode)
                 },
                 onClickUnselectAll = {
-                    resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                    resetSelectedItems(selectedItems, selectedMode)
                 },
                 onClickTag = {
                     onClickTag(selectedItems.toList(), it)
-                    resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                    resetSelectedItems(selectedItems, selectedMode)
                 },
                 onClickNew = { onClickNew() },
                 onClickCategory = onClickCategory,
@@ -179,7 +185,7 @@ fun CreditNoteList(
                                 selectedMode.value = false
                             }
                         },
-                        keyToResetCheckboxes = keyToResetCheckboxes.value,
+                        selectedIds = selectedItems.mapNotNull { it.documentId }.toSet(),
                         // Credit notes ship no gStore tagging module and no
                         // draft/sent workflow — every row shows the neutral
                         // undefined pill (white + grey border) with no status
@@ -200,13 +206,29 @@ fun CreditNoteList(
                     },
                     onConfirmation = {
                         openAlertDialog.value = false
-                        onClickDelete(selectedItems.toList())
-                        selectedItems.clear()
-                        selectedMode.value = false
-                        isDimActive.value = !isDimActive.value
+                        val docs = selectedItems.toList()
+                        pdfDeletionScope.launch {
+                            val pdfPrompt = resolvePdfDeletion(docs)
+                            if (pdfPrompt != null) {
+                                pendingPdfDelete = pdfPrompt
+                            } else {
+                                onClickDelete(docs)
+                                selectedItems.clear()
+                                selectedMode.value = false
+                                isDimActive.value = !isDimActive.value
+                            }
+                        }
                     }
                 )
             }
+        }
+
+        PdfCompanionDeletionPrompt(pendingPdfDelete) { docs, _ ->
+            onClickDelete(docs)
+            selectedItems.clear()
+            selectedMode.value = false
+            isDimActive.value = !isDimActive.value
+            pendingPdfDelete = null
         }
     }
 }
@@ -214,10 +236,7 @@ fun CreditNoteList(
 private fun resetSelectedItems(
     selectedItems: MutableList<CreditNoteState>,
     selectedMode: MutableState<Boolean>,
-    keyToResetCheckboxes: MutableState<Boolean>,
 ) {
     selectedItems.clear()
     selectedMode.value = false
-    // Allow to "reset" the checkbox rememberValue to false inDeliveryNoteListItem when recomposing
-    keyToResetCheckboxes.value = !keyToResetCheckboxes.value
 }
