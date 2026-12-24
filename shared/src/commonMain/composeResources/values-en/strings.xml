@@ -1299,10 +1299,10 @@
     <string name="convert_mixed_clients_body">You've selected documents from different customers. Would you like to continue?</string>
     <string name="convert_mixed_clients_confirm">Continue</string>
 
-    <!-- #51 - PDF export conflict modal (custom SAF folder) -->
-    <string name="pdf_conflict_title">This PDF already exists</string>
-    <string name="pdf_conflict_body">A file with this name (or a variant) is already present in the export folder.</string>
-    <string name="pdf_conflict_replace">Replace</string>
+    <!-- #51 - PDF export conflict modal -->
+    <string name="pdf_conflict_title">Replace the PDF?</string>
+    <string name="pdf_conflict_body">A file with this name (or a variant) is already present in your export folder.</string>
+    <string name="pdf_conflict_replace">Replace the PDF</string>
     <string name="pdf_conflict_keep_both">Keep both</string>
 
     <!-- #52 - delete matching PDFs when deleting docs (singular / plural) -->

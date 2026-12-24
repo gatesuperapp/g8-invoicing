@@ -1523,10 +1523,10 @@ Une erreur s'est produite :
     <string name="convert_mixed_clients_body">Tu as sélectionné des documents de clients différents. Veux-tu continuer ?</string>
     <string name="convert_mixed_clients_confirm">Continuer</string>
 
-    <!-- #51 - PDF export conflict modal (custom SAF folder) -->
-    <string name="pdf_conflict_title">Ce PDF existe déjà</string>
-    <string name="pdf_conflict_body">Un fichier portant ce nom (ou une variante) est déjà présent dans le dossier d'export.</string>
-    <string name="pdf_conflict_replace">Remplacer</string>
+    <!-- #51 - PDF export conflict modal -->
+    <string name="pdf_conflict_title">Remplacer le PDF ?</string>
+    <string name="pdf_conflict_body">Un fichier portant ce nom (ou une variante) est déjà présent dans ton dossier d'export.</string>
+    <string name="pdf_conflict_replace">Remplacer le PDF</string>
     <string name="pdf_conflict_keep_both">Garder les deux</string>
 
     <!-- #52 - delete matching PDFs when deleting docs (singular / plural) -->

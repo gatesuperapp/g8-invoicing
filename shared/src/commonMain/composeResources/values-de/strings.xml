@@ -1302,10 +1302,10 @@ Es ist ein Fehler aufgetreten :
     <string name="convert_mixed_clients_body">Du hast Dokumente von verschiedenen Kund·innen ausgewählt. Möchtest du fortfahren?</string>
     <string name="convert_mixed_clients_confirm">Fortfahren</string>
 
-    <!-- #51 - PDF export conflict modal (custom SAF folder) -->
-    <string name="pdf_conflict_title">Diese PDF existiert bereits</string>
-    <string name="pdf_conflict_body">Eine Datei mit diesem Namen (oder einer Variante) existiert bereits im Export-Ordner.</string>
-    <string name="pdf_conflict_replace">Ersetzen</string>
+    <!-- #51 - PDF export conflict modal -->
+    <string name="pdf_conflict_title">PDF ersetzen?</string>
+    <string name="pdf_conflict_body">Eine Datei mit diesem Namen (oder einer Variante) existiert bereits in deinem Export-Ordner.</string>
+    <string name="pdf_conflict_replace">PDF ersetzen</string>
     <string name="pdf_conflict_keep_both">Beide behalten</string>
 
     <!-- #52 - delete matching PDFs when deleting docs (singular / plural) -->

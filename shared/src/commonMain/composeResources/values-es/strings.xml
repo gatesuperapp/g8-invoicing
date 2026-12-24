@@ -1304,10 +1304,10 @@ Une erreur s'est produite :
     <string name="convert_mixed_clients_body">Has seleccionado documentos de clientes diferentes. ¿Quieres continuar?</string>
     <string name="convert_mixed_clients_confirm">Continuar</string>
 
-    <!-- #51 - PDF export conflict modal (custom SAF folder) -->
-    <string name="pdf_conflict_title">Este PDF ya existe</string>
-    <string name="pdf_conflict_body">Ya hay un archivo con este nombre (o una variante) en la carpeta de exportación.</string>
-    <string name="pdf_conflict_replace">Reemplazar</string>
+    <!-- #51 - PDF export conflict modal -->
+    <string name="pdf_conflict_title">¿Reemplazar el PDF?</string>
+    <string name="pdf_conflict_body">Ya hay un archivo con este nombre (o una variante) en tu carpeta de exportación.</string>
+    <string name="pdf_conflict_replace">Reemplazar el PDF</string>
     <string name="pdf_conflict_keep_both">Guardar ambos</string>
 
     <!-- #52 - delete matching PDFs when deleting docs (singular / plural) -->
