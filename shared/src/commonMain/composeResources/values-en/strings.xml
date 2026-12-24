@@ -1321,4 +1321,17 @@
     <!-- #43 - Dashboard Relevé view switch -->
     <string name="dashboard_statements_view_by_client">by client</string>
     <string name="dashboard_statements_view_by_date">by date</string>
+
+    <!-- 2.6 WhatsNew deck -->
+    <string name="whats_new_26_holiday_title">Send us your wish list</string>
+    <string name="whats_new_26_holiday_body">Happy holidays!\n\nWhat would you like to see in the app in 2027? A new feature, an improvement, something that bugs you… now's the time to make a wish.</string>
+    <string name="whats_new_26_holiday_cta">Write my letter</string>
+    <string name="whats_new_26_holiday_url">https://grist.the-gate.fr/o/docs/forms/hahCjSqi2Q3D5U1o1qHUqA/8</string>
+    <string name="whats_new_26_gift_title">I prepared a little gift version for you…</string>
+    <string name="whats_new_26_dashboard_title">A sharper dashboard</string>
+    <string name="whats_new_26_dashboard_description">Products: analyse your sales by turnover or by units sold, in the list and on the chart.\n\nStatements: view them by client or by date (per day or per month).</string>
+    <string name="whats_new_26_pdf_title">No more duplicate PDFs</string>
+    <string name="whats_new_26_pdf_description">On export: if a PDF with the same name already exists, a prompt asks whether you want to replace it.\n\nOn deletion: a prompt offers to remove the companion PDF too.</string>
+    <string name="whats_new_26_grouping_title">Safer grouping</string>
+    <string name="whats_new_26_grouping_description">When you group documents into an invoice, payment means are carried over automatically. And a prompt warns you if the documents don't all belong to the same person or company.</string>
 </resources>

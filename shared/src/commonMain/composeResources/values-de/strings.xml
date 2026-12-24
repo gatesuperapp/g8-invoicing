@@ -1324,4 +1324,17 @@ Es ist ein Fehler aufgetreten :
     <!-- #43 - Dashboard Relevé view switch -->
     <string name="dashboard_statements_view_by_client">nach Kund·in</string>
     <string name="dashboard_statements_view_by_date">nach Datum</string>
+
+    <!-- 2.6 WhatsNew deck -->
+    <string name="whats_new_26_holiday_title">Schreib an den kleinen Rhinoël</string>
+    <string name="whats_new_26_holiday_body">Frohe Feiertage!\n\nWas möchtest du 2027 in der App sehen? Eine neue Funktion, eine Verbesserung, ein nerviges Detail… jetzt ist die Zeit für deine Wünsche.</string>
+    <string name="whats_new_26_holiday_cta">Meinen Brief schreiben</string>
+    <string name="whats_new_26_holiday_url">https://grist.the-gate.fr/o/docs/forms/hahCjSqi2Q3D5U1o1qHUqA/8</string>
+    <string name="whats_new_26_gift_title">Ich habe eine kleine Geschenkversion für dich vorbereitet…</string>
+    <string name="whats_new_26_dashboard_title">Ein präziseres Dashboard</string>
+    <string name="whats_new_26_dashboard_description">Produkte: analysiere deine Verkäufe nach Umsatz oder nach Menge — in der Liste und im Diagramm.\n\nAuszug: nach Kund·in oder nach Datum (pro Tag oder pro Monat).</string>
+    <string name="whats_new_26_pdf_title">Keine doppelten PDFs mehr</string>
+    <string name="whats_new_26_pdf_description">Beim Export: wenn eine PDF mit demselben Namen bereits existiert, fragt ein Dialog nach, ob du sie ersetzen möchtest.\n\nBeim Löschen: ein Dialog bietet an, auch die zugehörige PDF zu entfernen.</string>
+    <string name="whats_new_26_grouping_title">Sicherere Gruppierung</string>
+    <string name="whats_new_26_grouping_description">Beim Zusammenfassen von Dokumenten zu einer Rechnung werden die Zahlungsmittel automatisch übernommen. Und ein Dialog warnt dich, wenn die Dokumente nicht alle zur selben Person oder Firma gehören.</string>
 </resources>

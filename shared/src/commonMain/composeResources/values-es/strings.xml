@@ -1326,4 +1326,17 @@ Une erreur s'est produite :
     <!-- #43 - Dashboard Relevé view switch -->
     <string name="dashboard_statements_view_by_client">por cliente</string>
     <string name="dashboard_statements_view_by_date">por fecha</string>
+
+    <!-- 2.6 WhatsNew deck -->
+    <string name="whats_new_26_holiday_title">Escríbele al pequeño Rhinoël</string>
+    <string name="whats_new_26_holiday_body">¡Felices fiestas!\n\n¿Qué te gustaría ver en la app en 2027? Una nueva función, una mejora, algo que te frustra… es el momento de pedir tus deseos.</string>
+    <string name="whats_new_26_holiday_cta">Escribir mi carta</string>
+    <string name="whats_new_26_holiday_url">https://grist.the-gate.fr/o/docs/forms/hahCjSqi2Q3D5U1o1qHUqA/8</string>
+    <string name="whats_new_26_gift_title">Te he preparado una pequeña versión regalo…</string>
+    <string name="whats_new_26_dashboard_title">Un panel más preciso</string>
+    <string name="whats_new_26_dashboard_description">Productos: analiza tus ventas por importe o por unidad, en la lista y en el gráfico.\n\nExtracto: visualízalo por cliente o por fecha (por día o por mes).</string>
+    <string name="whats_new_26_pdf_title">Se acabaron los PDF duplicados</string>
+    <string name="whats_new_26_pdf_description">Al exportar: si ya existe un PDF con el mismo nombre, un aviso te pregunta si quieres reemplazarlo.\n\nAl eliminar: un aviso te propone eliminar también el PDF asociado.</string>
+    <string name="whats_new_26_grouping_title">Agrupaciones más seguras</string>
+    <string name="whats_new_26_grouping_description">Cuando agrupas documentos en una factura, los métodos de pago se mantienen automáticamente. Y un aviso te avisa si los documentos no pertenecen todos a la misma persona o empresa.</string>
 </resources>

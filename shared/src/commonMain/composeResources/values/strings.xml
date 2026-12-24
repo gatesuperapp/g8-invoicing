@@ -1545,4 +1545,17 @@ Une erreur s'est produite :
     <!-- #43 - Dashboard Relevé view switch -->
     <string name="dashboard_statements_view_by_client">par client·e</string>
     <string name="dashboard_statements_view_by_date">par date</string>
+
+    <!-- 2.6 WhatsNew deck -->
+    <string name="whats_new_26_holiday_title">Écris au Petit Rhinoël</string>
+    <string name="whats_new_26_holiday_body">Joyeuses fêtes !\n\nQu'aimerais-tu voir dans l'appli en 2027 ? Une nouvelle fonctionnalité, une amélioration, une frustration… c'est le moment de faire tes vœux.</string>
+    <string name="whats_new_26_holiday_cta">Écrire ma lettre</string>
+    <string name="whats_new_26_holiday_url">https://grist.the-gate.fr/o/docs/forms/hahCjSqi2Q3D5U1o1qHUqA/4</string>
+    <string name="whats_new_26_gift_title">Moi, je t'ai préparé une petite version cadeau…</string>
+    <string name="whats_new_26_dashboard_title">Un tableau de bord plus précis</string>
+    <string name="whats_new_26_dashboard_description">Produits : analyse tes ventes par montant ou par unité, dans la liste et sur le graphique.\n\nRelevé : affiche-le par client·e ou par date (par jour ou par mois).</string>
+    <string name="whats_new_26_pdf_title">Fini les PDF en double</string>
+    <string name="whats_new_26_pdf_description">À l'export : si un PDF du même nom existe déjà, une modale te demande si tu veux le remplacer.\n\nÀ la suppression : une modale te propose de supprimer aussi le PDF du document.</string>
+    <string name="whats_new_26_grouping_title">Des regroupements plus sûrs</string>
+    <string name="whats_new_26_grouping_description">Quand tu regroupes des documents en facture, les moyens de paiement sont repris automatiquement. Et une modale t'alerte si les documents ne concernent pas tous la même personne ou entreprise.</string>
 </resources>
