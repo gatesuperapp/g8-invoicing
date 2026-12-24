@@ -1104,7 +1104,7 @@
     <string name="dashboard_sales_chart_title">Sales per month</string>
     <string name="dashboard_products_empty">No invoices yet — come back here as soon as an invoice is issued to see your best-selling products.</string>
     <string name="dashboard_products_top_section">Best-selling products</string>
-    <string name="dashboard_products_chart_title">Product sales per month</string>
+    <string name="dashboard_products_chart_title">Sales evolution</string>
     <string name="dashboard_products_see_more">See more</string>
     <string name="dashboard_products_see_less">See less</string>
     <string name="dashboard_statements_empty">No client with a document yet.</string>
@@ -1298,4 +1298,23 @@
     <string name="convert_mixed_clients_title">Different customers</string>
     <string name="convert_mixed_clients_body">You've selected documents from different customers. Would you like to continue?</string>
     <string name="convert_mixed_clients_confirm">Continue</string>
+
+    <!-- #51 - PDF export conflict modal (custom SAF folder) -->
+    <string name="pdf_conflict_title">This PDF already exists</string>
+    <string name="pdf_conflict_body">A file with this name (or a variant) is already present in the export folder.</string>
+    <string name="pdf_conflict_replace">Replace</string>
+    <string name="pdf_conflict_keep_both">Keep both</string>
+
+    <!-- #52 - delete matching PDFs when deleting docs -->
+    <string name="doc_delete_pdf_title">Also delete the PDFs?</string>
+    <string name="doc_delete_pdf_body">%1$d PDF(s) linked to these documents were found in your export folder.</string>
+    <string name="doc_delete_pdf_delete">Delete PDFs</string>
+    <string name="doc_delete_pdf_keep">Keep PDFs</string>
+
+    <!-- #43 - Dashboard Produits mode switch -->
+    <string name="dashboard_products_mode_amount">by turnover</string>
+    <string name="dashboard_products_mode_quantity">by units sold</string>
+    <!-- #43 - Dashboard Relevé view switch -->
+    <string name="dashboard_statements_view_by_client">by client</string>
+    <string name="dashboard_statements_view_by_date">by date</string>
 </resources>

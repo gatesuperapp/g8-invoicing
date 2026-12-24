@@ -1110,7 +1110,7 @@ Une erreur s'est produite :
     <string name="dashboard_sales_chart_title">Ventas por mes</string>
     <string name="dashboard_products_empty">Aún no hay facturas — vuelve aquí cuando emitas una factura para ver tus productos más vendidos.</string>
     <string name="dashboard_products_top_section">Productos más vendidos</string>
-    <string name="dashboard_products_chart_title">Ventas de productos por mes</string>
+    <string name="dashboard_products_chart_title">Evolución de ventas</string>
     <string name="dashboard_products_see_more">Ver más</string>
     <string name="dashboard_products_see_less">Ver menos</string>
     <string name="dashboard_statements_empty">Aún no hay ningún cliente con documento.</string>
@@ -1303,4 +1303,23 @@ Une erreur s'est produite :
     <string name="convert_mixed_clients_title">Clientes diferentes</string>
     <string name="convert_mixed_clients_body">Has seleccionado documentos de clientes diferentes. ¿Quieres continuar?</string>
     <string name="convert_mixed_clients_confirm">Continuar</string>
+
+    <!-- #51 - PDF export conflict modal (custom SAF folder) -->
+    <string name="pdf_conflict_title">Este PDF ya existe</string>
+    <string name="pdf_conflict_body">Ya hay un archivo con este nombre (o una variante) en la carpeta de exportación.</string>
+    <string name="pdf_conflict_replace">Reemplazar</string>
+    <string name="pdf_conflict_keep_both">Guardar ambos</string>
+
+    <!-- #52 - delete matching PDFs when deleting docs -->
+    <string name="doc_delete_pdf_title">¿Eliminar también los PDF?</string>
+    <string name="doc_delete_pdf_body">Se encontraron %1$d PDF vinculados a estos documentos en tu carpeta de exportación.</string>
+    <string name="doc_delete_pdf_delete">Eliminar PDF</string>
+    <string name="doc_delete_pdf_keep">Mantener PDF</string>
+
+    <!-- #43 - Dashboard Produits mode switch -->
+    <string name="dashboard_products_mode_amount">por importe</string>
+    <string name="dashboard_products_mode_quantity">por unidad</string>
+    <!-- #43 - Dashboard Relevé view switch -->
+    <string name="dashboard_statements_view_by_client">por cliente</string>
+    <string name="dashboard_statements_view_by_date">por fecha</string>
 </resources>
