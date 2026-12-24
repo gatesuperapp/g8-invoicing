@@ -773,12 +773,18 @@ fun MainCompose(
         // modals on top of the migration wizard.
         val migration19Pending = migration19Context != null
         // 1.8 wizard retired — never surface it. If the DataStore flag still
-        // reads "unseen" (upgrade from a pre-1.9 build, or a fresh install
-        // that hasn't yet been marked), mark it seen so the boot check doesn't
-        // resolve to true again next launch. The 1.9 migration wizard's own
-        // markSeen block also does this, but it fires only after the user
-        // completes 1.9 — this catches users who defer / dismiss 1.9.
-        if (onboarding) setSeenOnboarding18(context)
+        // reads "unseen" (upgrade from a pre-1.9 build, or an install that
+        // dismissed the wizard without completing it), flip just the single
+        // flag so the boot check doesn't resolve to true again next launch.
+        //
+        // Use the single-flag retire helper here, NOT setSeenOnboarding18 —
+        // the latter also writes LAST_SEEN_VERSION = CURRENT_APP_VERSION,
+        // which silently marked the current release's WhatsNew as seen for
+        // every upgrader whose HAS_SEEN_ONBOARDING_1_8 happened to be false
+        // (ex: 2.4 → 2.6 on an install that skipped the 1.8 wizard). The 1.9
+        // migration wizard's own markSeen block still does the full write
+        // (legitimate there — the wizard fully onboards the user).
+        if (onboarding) com.a4a.g8invoicing.data.retireOnboarding18Silently(context)
         showOnboarding = false
         // 1.8.1 e-invoice popup: only when the device is set to country=FR.
         // Country (not language) — the e-invoice obligation follows where the

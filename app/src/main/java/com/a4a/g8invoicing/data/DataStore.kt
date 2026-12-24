@@ -223,6 +223,20 @@ suspend fun setSeenOnboarding18(context: Context) {
     }
 }
 
+// Retire the (dead) 1.8 wizard silently on boot — flips only the single
+// HAS_SEEN_ONBOARDING_1_8 flag so the boot check doesn't resolve to true
+// again next launch. Use this at the "silently retire the 1.8 wizard"
+// branch in MainCompose instead of setSeenOnboarding18 above: the full
+// setter also writes LAST_SEEN_VERSION = CURRENT_APP_VERSION, which
+// swallowed the current release's WhatsNew for every upgrader whose
+// HAS_SEEN_ONBOARDING_1_8 happened to be false (e.g. 2.4 → 2.6 on an
+// install that skipped or dismissed the 1.8 wizard).
+suspend fun retireOnboarding18Silently(context: Context) {
+    context.dataStore.edit { prefs ->
+        prefs[PrefKeys.HAS_SEEN_ONBOARDING_1_8] = true
+    }
+}
+
 // Flip HAS_SEEN_ONBOARDING_1_8 back to false so the wizard re-fires on the
 // next boot. Called from MainCompose when RestoreManager reports a restore
 // from a pre-1.8 backup — the restored clients have no country_code and the
