@@ -1305,11 +1305,15 @@
     <string name="pdf_conflict_replace">Replace</string>
     <string name="pdf_conflict_keep_both">Keep both</string>
 
-    <!-- #52 - delete matching PDFs when deleting docs -->
-    <string name="doc_delete_pdf_title">Also delete the PDFs?</string>
-    <string name="doc_delete_pdf_body">%1$d PDF(s) linked to these documents were found in your export folder.</string>
-    <string name="doc_delete_pdf_delete">Delete PDFs</string>
-    <string name="doc_delete_pdf_keep">Keep PDFs</string>
+    <!-- #52 - delete matching PDFs when deleting docs (singular / plural) -->
+    <string name="doc_delete_pdf_title_one">Also delete the PDF?</string>
+    <string name="doc_delete_pdf_title_many">Also delete the PDFs?</string>
+    <string name="doc_delete_pdf_body_one">1 PDF linked to these documents was found in your export folder.</string>
+    <string name="doc_delete_pdf_body_many">%1$d PDFs linked to these documents were found in your export folder.</string>
+    <string name="doc_delete_pdf_delete_one">Delete PDF</string>
+    <string name="doc_delete_pdf_delete_many">Delete PDFs</string>
+    <string name="doc_delete_pdf_keep_one">Keep PDF</string>
+    <string name="doc_delete_pdf_keep_many">Keep PDFs</string>
 
     <!-- #43 - Dashboard Produits mode switch -->
     <string name="dashboard_products_mode_amount">by turnover</string>

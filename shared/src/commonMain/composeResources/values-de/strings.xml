@@ -1308,11 +1308,15 @@ Es ist ein Fehler aufgetreten :
     <string name="pdf_conflict_replace">Ersetzen</string>
     <string name="pdf_conflict_keep_both">Beide behalten</string>
 
-    <!-- #52 - delete matching PDFs when deleting docs -->
-    <string name="doc_delete_pdf_title">Auch die PDFs löschen?</string>
-    <string name="doc_delete_pdf_body">%1$d mit diesen Dokumenten verknüpfte PDF(s) wurden im Export-Ordner gefunden.</string>
-    <string name="doc_delete_pdf_delete">PDFs löschen</string>
-    <string name="doc_delete_pdf_keep">PDFs behalten</string>
+    <!-- #52 - delete matching PDFs when deleting docs (singular / plural) -->
+    <string name="doc_delete_pdf_title_one">Auch die PDF löschen?</string>
+    <string name="doc_delete_pdf_title_many">Auch die PDFs löschen?</string>
+    <string name="doc_delete_pdf_body_one">1 mit diesen Dokumenten verknüpfte PDF wurde im Export-Ordner gefunden.</string>
+    <string name="doc_delete_pdf_body_many">%1$d mit diesen Dokumenten verknüpfte PDFs wurden im Export-Ordner gefunden.</string>
+    <string name="doc_delete_pdf_delete_one">PDF löschen</string>
+    <string name="doc_delete_pdf_delete_many">PDFs löschen</string>
+    <string name="doc_delete_pdf_keep_one">PDF behalten</string>
+    <string name="doc_delete_pdf_keep_many">PDFs behalten</string>
 
     <!-- #43 - Dashboard Produits mode switch -->
     <string name="dashboard_products_mode_amount">nach Umsatz</string>

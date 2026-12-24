@@ -1529,11 +1529,15 @@ Une erreur s'est produite :
     <string name="pdf_conflict_replace">Remplacer</string>
     <string name="pdf_conflict_keep_both">Garder les deux</string>
 
-    <!-- #52 - delete matching PDFs when deleting docs -->
-    <string name="doc_delete_pdf_title">Supprimer aussi les PDF ?</string>
-    <string name="doc_delete_pdf_body">%1$d PDF lié(s) à ces documents ont été trouvés dans ton dossier d'export.</string>
-    <string name="doc_delete_pdf_delete">Supprimer les PDF</string>
-    <string name="doc_delete_pdf_keep">Garder les PDF</string>
+    <!-- #52 - delete matching PDFs when deleting docs (singular / plural) -->
+    <string name="doc_delete_pdf_title_one">Supprimer aussi le PDF ?</string>
+    <string name="doc_delete_pdf_title_many">Supprimer aussi les PDFs ?</string>
+    <string name="doc_delete_pdf_body_one">1 PDF lié à ces documents a été trouvé dans ton dossier d'export.</string>
+    <string name="doc_delete_pdf_body_many">%1$d PDFs liés à ces documents ont été trouvés dans ton dossier d'export.</string>
+    <string name="doc_delete_pdf_delete_one">Supprimer le PDF</string>
+    <string name="doc_delete_pdf_delete_many">Supprimer les PDFs</string>
+    <string name="doc_delete_pdf_keep_one">Garder le PDF</string>
+    <string name="doc_delete_pdf_keep_many">Garder les PDFs</string>
 
     <!-- #43 - Dashboard Produits mode switch -->
     <string name="dashboard_products_mode_amount">par montant</string>
