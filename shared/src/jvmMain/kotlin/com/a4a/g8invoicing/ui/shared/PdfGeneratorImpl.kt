@@ -112,7 +112,12 @@ class PdfGeneratorImpl(
         const val PRICES_LABEL_AMOUNT_GAP = 12f
     }
 
-    fun generatePdf(document: DocumentState): String {
+    fun generatePdf(document: DocumentState): String = generatePdf(document, null)
+
+    // overrideFileName lets the export UI force a specific file name after a
+    // user conflict-resolution (see #51 "keep both" → `{base}_N.pdf`). Null
+    // keeps the default DocumentNumber-Date-Client.pdf builder.
+    fun generatePdf(document: DocumentState, overrideFileName: String?): String {
         // Freeze the label locale to what the doc had at creation.
         // labelsSnapshot is a JSON Map<String,String>; when present, its
         // entries override the default (app-current) PdfStrings values.
@@ -123,7 +128,7 @@ class PdfGeneratorImpl(
         // things like "F/2026" as their invoice number, and the `/` breaks
         // File(cacheDir, name) since it treats it as a subdirectory.
         val tempFileName = "${sanitizeForFileName(document.documentNumber.text).ifBlank { "document" }}_temp.pdf"
-        val finalFileName = buildFinalFileName(document)
+        val finalFileName = overrideFileName ?: buildFinalFileName(document)
         val tempFilePath = fileManager.getTempFilePath(tempFileName)
 
         // Delete temp file if exists
@@ -163,10 +168,17 @@ class PdfGeneratorImpl(
      * (sRGB ICC profile), no encryption, and mandatory metadata (dc:title,
      * xmp:CreateDate, pdf:Producer — set below).
      */
-    fun generateFacturX(document: DocumentState, xmlBytes: ByteArray): String {
+    fun generateFacturX(document: DocumentState, xmlBytes: ByteArray): String =
+        generateFacturX(document, xmlBytes, null)
+
+    fun generateFacturX(
+        document: DocumentState,
+        xmlBytes: ByteArray,
+        overrideFileName: String?,
+    ): String {
         strings = effectiveStrings(document, defaultStrings)
 
-        val finalFileName = buildFacturXFinalFileName(document)
+        val finalFileName = overrideFileName ?: buildFacturXFinalFileName(document)
         val finalTempPath = fileManager.getTempFilePath(finalFileName)
         File(finalTempPath).delete()
 
@@ -261,7 +273,7 @@ class PdfGeneratorImpl(
         )
     }
 
-    private fun buildFacturXFinalFileName(document: DocumentState): String {
+    fun buildFacturXFinalFileName(document: DocumentState): String {
         val docNumber = sanitizeForFileName(document.documentNumber.text).ifBlank { "document" }
         val date = formatDateForFileName(document.documentDate)
         val client = buildClientNameForFileName(document.documentClient)
@@ -274,7 +286,7 @@ class PdfGeneratorImpl(
      * both parts are skipped instead of leaving empty segments, so the worst case
      * still yields `DocumentNumber.pdf`.
      */
-    private fun buildFinalFileName(document: DocumentState): String {
+    fun buildFinalFileName(document: DocumentState): String {
         val docNumber = sanitizeForFileName(document.documentNumber.text).ifBlank { "document" }
         val date = formatDateForFileName(document.documentDate)
         val client = buildClientNameForFileName(document.documentClient)

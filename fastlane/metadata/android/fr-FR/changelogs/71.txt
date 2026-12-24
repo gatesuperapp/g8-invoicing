@@ -1,0 +1,6 @@
+• Dashboard Produits : bascule par montant / par unité (liste + graphique)
+• Dashboard Relevé : nouvelle vue par date (jour ou mois selon la période)
+• Export PDF : on te demande avant d'écraser, avec l'option « garder les deux »
+• Suppression de document : on te propose de supprimer aussi le PDF correspondant
+• Regroupement : alerte si tes documents sont de clients différents, moyens de paiement repris
+• Sélection multi-documents : les coches restent visibles au scroll

@@ -50,8 +50,6 @@ fun ClientOrIssuerList(
 
     // Will recompose the BottomBar (only) when an item is selected, or when all items are unselected
     val selectedMode = remember { mutableStateOf(false) }
-    // Will recompose all the items when clicking "unselect all"
-    val keyToResetCheckboxes = remember { mutableStateOf(false) }
     // On delete document
     val openAlertDialog = remember { mutableStateOf(false) }
 
@@ -71,7 +69,7 @@ fun ClientOrIssuerList(
 
     // System back clears selection before navigating.
     PlatformBackHandler(enabled = selectedItems.isNotEmpty()) {
-        resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+        resetSelectedItems(selectedItems, selectedMode)
     }
 
     ScaffoldWithDimmedOverlay(
@@ -83,7 +81,7 @@ fun ClientOrIssuerList(
                 navController = navController,
                 onClickBackArrow = {
                     if (selectedItems.isNotEmpty()) {
-                        resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                        resetSelectedItems(selectedItems, selectedMode)
                     } else {
                         onClickBack()
                     }
@@ -106,10 +104,10 @@ fun ClientOrIssuerList(
                 },
                 onClickDuplicate = {
                     onClickDuplicate(selectedItems.toList())
-                    resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                    resetSelectedItems(selectedItems, selectedMode)
                 },
                 onClickUnselectAll = {
-                    resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                    resetSelectedItems(selectedItems, selectedMode)
                 },
                 onClickNew = { onClickNew() },
                 onClickCategory = onClickCategory,
@@ -159,7 +157,7 @@ fun ClientOrIssuerList(
                                 selectedMode.value = false
                             }
                         },
-                        keyToResetCheckboxes = keyToResetCheckboxes.value
+                        selectedIds = selectedItems.mapNotNull { it.id }.toSet()
                     )
                 }
             }
@@ -188,10 +186,7 @@ fun ClientOrIssuerList(
 private fun resetSelectedItems(
     selectedItems: MutableList<ClientOrIssuerState>,
     selectedMode: MutableState<Boolean>,
-    keyToResetCheckboxes: MutableState<Boolean>,
 ) {
     selectedItems.clear()
     selectedMode.value = false
-    // Allow to "reset" the checkbox rememberValue to false in ProductListItem when recomposing
-    keyToResetCheckboxes.value = !keyToResetCheckboxes.value
 }

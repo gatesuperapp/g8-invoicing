@@ -21,10 +21,13 @@ import com.a4a.g8invoicing.ui.theme.textSection
 @Composable
 fun DocumentListContent(
     documents: List<DocumentState>,
+    // documentIds currently in the parent's selection list — single source
+    // of truth so a row that scrolls off- and back on-screen keeps its
+    // checkmark (see #55). Empty set = no selection.
+    selectedIds: Set<Int>,
     onItemClick: (Int) -> Unit = {},
     addDocumentToSelectedList: (DocumentState) -> Unit = {},
     removeDocumentFromSelectedList: (DocumentState) -> Unit = {},
-    keyToResetCheckboxes: Boolean,
     // false = the doc-type-specific gStore tagging module is off, hide
     // pastilles + status labels on every row. Defaults to true so invoice
     // and credit-note lists (no gStore gate) keep rendering tags.
@@ -96,6 +99,7 @@ fun DocumentListContent(
             ) { document ->
                 DocumentListItem(
                     document = document,
+                    isSelected = document.documentId in selectedIds,
                     tagsEnabled = tagsEnabled,
                     onItemClick = {
                         document.documentId?.let {
@@ -103,14 +107,12 @@ fun DocumentListContent(
                         }
                     },
                     onItemCheckboxClick = { isChecked ->
-                        // Update list
                         if (isChecked) {
                             addDocumentToSelectedList(document)
                         } else {
                             removeDocumentFromSelectedList(document)
                         }
                     },
-                    keyToResetCheckbox = keyToResetCheckboxes
                 )
             }
         }

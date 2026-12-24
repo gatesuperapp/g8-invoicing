@@ -1,0 +1,6 @@
+• Dashboard Produkte: Umschalter nach Umsatz / nach Menge (Liste + Diagramm)
+• Dashboard Auszug: neue Ansicht nach Datum (pro Tag oder pro Monat, je nach Zeitraum)
+• PDF-Export: Rückfrage vor dem Überschreiben, Option „beide behalten"
+• Dokument löschen: angeboten, auch die zugehörige PDF zu entfernen
+• Gruppieren: warnt bei verschiedenen Kund·innen, Zahlungsmittel werden übernommen
+• Mehrfachauswahl: Häkchen bleiben beim Scrollen sichtbar

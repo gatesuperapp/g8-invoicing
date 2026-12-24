@@ -1,0 +1,6 @@
+• Dashboard Productos: alterna entre por importe / por unidad (lista + gráfico)
+• Dashboard Extracto: nueva vista por fecha (día o mes según el período)
+• Exportación PDF: pregunta antes de sobrescribir, opción «guardar ambos»
+• Eliminar documento: también propuesto eliminar el PDF correspondiente
+• Agrupación: aviso si clientes distintos, métodos de pago conservados
+• Selección múltiple: las marcas siguen visibles al desplazar

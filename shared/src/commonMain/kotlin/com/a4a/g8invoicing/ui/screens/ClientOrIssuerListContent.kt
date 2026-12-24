@@ -19,10 +19,12 @@ import com.a4a.g8invoicing.ui.shared.CheckboxFace
 @Composable
 fun ClientOrIssuerListContent(
     clientsOrIssuers: List<ClientOrIssuerState>,
+    // ids currently in the parent's selection list — single source of
+    // truth so a row keeps its checkmark on scroll (see #55).
+    selectedIds: Set<Int> = emptySet(),
     onItemClick: (ClientOrIssuerState) -> Unit = {},
     addToSelectedList: (ClientOrIssuerState) -> Unit = {},
     removeFromSelectedList: (ClientOrIssuerState) -> Unit = {},
-    keyToResetCheckboxes: Boolean = false,
     isCheckboxDisplayed: Boolean = true,
     currentClientOrIssuerId: Int? = null,
 ) {
@@ -68,19 +70,18 @@ fun ClientOrIssuerListContent(
 
             ClientOrIssuerListItem(
                 clientOrIssuer = client,
+                isSelected = client.id in selectedIds,
                 onItemClick = {
                     onItemClick(client)
                 },
                 onItemCheckboxClick = { isChecked ->
-                    // Update client list
                     if (isChecked) {
                         addToSelectedList(client)
                     } else {
                         removeFromSelectedList(client)
                     }
                 },
-                isCheckboxDisplayed,
-                keyToResetCheckbox = keyToResetCheckboxes
+                isCheckboxDisplayed = isCheckboxDisplayed,
             )
         }
     }

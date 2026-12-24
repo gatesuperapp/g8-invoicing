@@ -29,8 +29,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.TextFieldValue
@@ -74,8 +76,11 @@ import com.a4a.g8invoicing.shared.resources.credit_note_created_title
 import com.a4a.g8invoicing.ui.shared.AlertDialogDeleteDocument
 import com.a4a.g8invoicing.ui.shared.AlertDialogInvoiceCreated
 import com.a4a.g8invoicing.ui.shared.GeneralBottomBar
+import com.a4a.g8invoicing.ui.shared.PdfCompanionDeletionPrompt
+import com.a4a.g8invoicing.ui.shared.PendingPdfDeletion
 import com.a4a.g8invoicing.ui.shared.PlatformBackHandler
 import com.a4a.g8invoicing.ui.shared.OnboardingDialog
+import com.a4a.g8invoicing.ui.shared.resolvePdfDeletion
 import com.a4a.g8invoicing.ui.shared.WhatsNewDialog
 import com.a4a.g8invoicing.ui.shared.animations.BatOpenMouth
 import com.a4a.g8invoicing.ui.shared.animations.BatSmilingEyes
@@ -125,8 +130,9 @@ fun InvoiceList(
     val selectedItems = remember { mutableStateListOf<InvoiceState>() }
     // Will recompose the BottomBar (only) when an item is selected, or when all items are unselected
     val selectedMode = remember { mutableStateOf(false) }
-    // Will recompose all the items when clicking "unselect all"
-    val keyToResetCheckboxes = remember { mutableStateOf(false) }
+    // Pending companion-PDF deletion secondary modal — see #52.
+    var pendingPdfDelete by remember { mutableStateOf<PendingPdfDeletion<InvoiceState>?>(null) }
+    val pdfDeletionScope = rememberCoroutineScope()
 
     // Search state — lives at the screen level so the query survives item
     // taps + list recompositions but resets when leaving the tab.
@@ -186,7 +192,7 @@ fun InvoiceList(
     // first instead of falling through to navigation (which on the start
     // destination is a no-op and just flashes a ripple).
     PlatformBackHandler(enabled = selectedItems.isNotEmpty()) {
-        resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+        resetSelectedItems(selectedItems, selectedMode)
     }
 
     // Top bar actions for desktop (when bottom bar is hidden)
@@ -195,10 +201,10 @@ fun InvoiceList(
             arrayOf(actionNew(onClickNew))
         } else {
             arrayOf(
-                actionUnselectAll { resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes) },
+                actionUnselectAll { resetSelectedItems(selectedItems, selectedMode) },
                 actionDuplicate {
                     onClickDuplicate(selectedItems.toList())
-                    resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                    resetSelectedItems(selectedItems, selectedMode)
                 },
                 actionDelete {
                     isDimActive.value = true
@@ -217,7 +223,7 @@ fun InvoiceList(
                 navController = navController,
                 onClickBackArrow = {
                     if (selectedItems.isNotEmpty()) {
-                        resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                        resetSelectedItems(selectedItems, selectedMode)
                     } else {
                         onClickBack()
                     }
@@ -246,31 +252,31 @@ fun InvoiceList(
                     },
                     onClickCreateCreditNote = {
                         onClickCreateCreditNote(selectedItems.toList())
-                        resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                        resetSelectedItems(selectedItems, selectedMode)
                     },
                     onClickCreateCorrectedInvoice = {
                         onClickCreateCorrectedInvoice(selectedItems.toList())
-                        resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                        resetSelectedItems(selectedItems, selectedMode)
                     },
                     onClickDuplicate = {
                         onClickDuplicate(selectedItems.toList())
-                        resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                        resetSelectedItems(selectedItems, selectedMode)
                     },
                     onClickUnselectAll = {
-                        resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                        resetSelectedItems(selectedItems, selectedMode)
                     },
                     onClickTag = {
                         onClickTag(selectedItems.toList(), it)
-                        resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                        resetSelectedItems(selectedItems, selectedMode)
                     },
                     onClickLock = {
                         onClickLock(selectedItems.toList())
-                        resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                        resetSelectedItems(selectedItems, selectedMode)
                     },
                     onClickSendReminder = {
                         val document = selectedItems.first()
                         onSendReminder(document)
-                        resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                        resetSelectedItems(selectedItems, selectedMode)
                     },
                     onClickNew = { onClickNew() },
                     onClickCategory = onClickCategory,
@@ -339,7 +345,7 @@ fun InvoiceList(
                                     selectedMode.value = false
                                 }
                             },
-                            keyToResetCheckboxes = keyToResetCheckboxes.value
+                            selectedIds = selectedItems.mapNotNull { it.documentId }.toSet()
                         )
                         Spacer(modifier = Modifier.height(20.dp))
 
@@ -361,13 +367,29 @@ fun InvoiceList(
                 },
                 onConfirmation = {
                     openDeleteAlertDialog.value = false
-                    onClickDelete(selectedItems.toList())
-                    selectedItems.clear()
-                    selectedMode.value = false
-                    isDimActive.value = !isDimActive.value
+                    val docs = selectedItems.toList()
+                    pdfDeletionScope.launch {
+                        val pdfPrompt = resolvePdfDeletion(docs)
+                        if (pdfPrompt != null) {
+                            pendingPdfDelete = pdfPrompt
+                        } else {
+                            onClickDelete(docs)
+                            selectedItems.clear()
+                            selectedMode.value = false
+                            isDimActive.value = !isDimActive.value
+                        }
+                    }
                 },
                 isInvoice = true
             )
+        }
+
+        PdfCompanionDeletionPrompt(pendingPdfDelete) { docs, _ ->
+            onClickDelete(docs)
+            selectedItems.clear()
+            selectedMode.value = false
+            isDimActive.value = !isDimActive.value
+            pendingPdfDelete = null
         }
 
         // "Just-created" popups after converting to a credit note or a
@@ -550,10 +572,8 @@ private fun DisplayBatHelperMenuAdvice() {
 private fun resetSelectedItems(
     selectedItems: MutableList<InvoiceState>,
     selectedMode: MutableState<Boolean>,
-    keyToResetCheckboxes: MutableState<Boolean>,
 ) {
     selectedItems.clear()
     selectedMode.value = false
-    keyToResetCheckboxes.value = !keyToResetCheckboxes.value
 }
 

@@ -26,8 +26,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.TextFieldValue
@@ -56,6 +58,11 @@ import com.a4a.g8invoicing.ui.screens.shared.ScaffoldWithDimmedOverlay
 import com.a4a.g8invoicing.ui.screens.shared.filterByQuery
 import com.a4a.g8invoicing.ui.shared.AlertDialogDeleteDocument
 import com.a4a.g8invoicing.ui.shared.AlertDialogInvoiceCreated
+import com.a4a.g8invoicing.ui.shared.MixedClientsWarningDialog
+import com.a4a.g8invoicing.ui.shared.PdfCompanionDeletionPrompt
+import com.a4a.g8invoicing.ui.shared.PendingPdfDeletion
+import com.a4a.g8invoicing.ui.shared.hasMultipleClients
+import com.a4a.g8invoicing.ui.shared.resolvePdfDeletion
 import com.a4a.g8invoicing.ui.shared.GeneralBottomBar
 import com.a4a.g8invoicing.ui.shared.PlatformBackHandler
 import com.a4a.g8invoicing.ui.shared.animations.BatWavyArms
@@ -88,11 +95,14 @@ fun DeliveryNoteList(
 
     // Will recompose the BottomBar (only) when an item is selected, or when all items are unselected
     val selectedMode = remember { mutableStateOf(false) }
-    // Will recompose all the items when clicking "unselect all"
-    val keyToResetCheckboxes = remember { mutableStateOf(false) }
 
     // Alert dialogs
     val openAlertDialog = remember { mutableStateOf(false) }
+    // Pending convert action when the selection spans multiple clients — see #54.
+    val mixedClientsPending = remember { mutableStateOf<(() -> Unit)?>(null) }
+    // Pending companion-PDF deletion secondary modal — see #52.
+    var pendingPdfDelete by remember { mutableStateOf<PendingPdfDeletion<DeliveryNoteState>?>(null) }
+    val pdfDeletionScope = rememberCoroutineScope()
 
     // Add background when bottom menu expanded
     val isDimActive = remember { mutableStateOf(false) }
@@ -122,7 +132,7 @@ fun DeliveryNoteList(
 
     // System back clears selection before navigating.
     PlatformBackHandler(enabled = selectedItems.isNotEmpty()) {
-        resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+        resetSelectedItems(selectedItems, selectedMode)
     }
 
     ScaffoldWithDimmedOverlay(
@@ -134,7 +144,7 @@ fun DeliveryNoteList(
                 navController = navController,
                 onClickBackArrow = {
                     if (selectedItems.isNotEmpty()) {
-                        resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                        resetSelectedItems(selectedItems, selectedMode)
                     } else {
                         onClickBack()
                     }
@@ -164,20 +174,28 @@ fun DeliveryNoteList(
                 },
                 onClickDuplicate = {
                     onClickDuplicate(selectedItems.toList())
-                    resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                    resetSelectedItems(selectedItems, selectedMode)
                 },
                 onClickConvert = {
-                    onClickConvert(selectedItems.toList())
-                    resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                    val snapshot = selectedItems.toList()
+                    val proceed = {
+                        onClickConvert(snapshot)
+                        resetSelectedItems(selectedItems, selectedMode)
+                    }
+                    if (snapshot.hasMultipleClients()) {
+                        mixedClientsPending.value = proceed
+                    } else {
+                        proceed()
+                    }
                 },
                 onClickUnselectAll = {
-                    resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                    resetSelectedItems(selectedItems, selectedMode)
                 },
                 onClickNew = { onClickNew() },
                 onClickCategory = onClickCategory,
                 onClickTag = { tag ->
                     onClickTag(selectedItems.toList(), tag)
-                    resetSelectedItems(selectedItems, selectedMode, keyToResetCheckboxes)
+                    resetSelectedItems(selectedItems, selectedMode)
                 },
                 isConvertible = true,
                 isTagPickerEnabled = isTagPickerEnabled,
@@ -251,7 +269,7 @@ fun DeliveryNoteList(
                                     selectedMode.value = false
                                 }
                             },
-                            keyToResetCheckboxes = keyToResetCheckboxes.value,
+                            selectedIds = selectedItems.mapNotNull { it.documentId }.toSet(),
                             tagsEnabled = isTagPickerEnabled,
                         )
 
@@ -266,6 +284,19 @@ fun DeliveryNoteList(
             }
         }
 
+        MixedClientsWarningDialog(
+            pending = mixedClientsPending.value,
+            onDismiss = { mixedClientsPending.value = null },
+        )
+
+        PdfCompanionDeletionPrompt(pendingPdfDelete) { docs, _ ->
+            onClickDelete(docs)
+            selectedItems.clear()
+            selectedMode.value = false
+            isDimActive.value = !isDimActive.value
+            pendingPdfDelete = null
+        }
+
         when {
             openAlertDialog.value -> {
                 AlertDialogDeleteDocument(
@@ -275,10 +306,18 @@ fun DeliveryNoteList(
                     },
                     onConfirmation = {
                         openAlertDialog.value = false
-                        onClickDelete(selectedItems.toList())
-                        selectedItems.clear()
-                        selectedMode.value = false
-                        isDimActive.value = !isDimActive.value
+                        val docs = selectedItems.toList()
+                        pdfDeletionScope.launch {
+                            val pdfPrompt = resolvePdfDeletion(docs)
+                            if (pdfPrompt != null) {
+                                pendingPdfDelete = pdfPrompt
+                            } else {
+                                onClickDelete(docs)
+                                selectedItems.clear()
+                                selectedMode.value = false
+                                isDimActive.value = !isDimActive.value
+                            }
+                        }
                     }
                 )
             }
@@ -390,10 +429,7 @@ private fun DisplayBatHelperAdvice() {
 private fun resetSelectedItems(
     selectedItems: MutableList<DeliveryNoteState>,
     selectedMode: MutableState<Boolean>,
-    keyToResetCheckboxes: MutableState<Boolean>,
 ) {
     selectedItems.clear()
     selectedMode.value = false
-    // Allow to "reset" the checkbox rememberValue to false inDeliveryNoteListItem when recomposing
-    keyToResetCheckboxes.value = !keyToResetCheckboxes.value
 }

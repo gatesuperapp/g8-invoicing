@@ -14,11 +14,13 @@ import com.a4a.g8invoicing.ui.theme.AppColors
 @Composable
 fun ProductListContent(
     products: List<ProductState>,
+    // ids currently in the parent's selection list — single source of
+    // truth so a row keeps its checkmark on scroll (see #55).
+    selectedIds: Set<Int> = emptySet(),
     onProductClick: (ProductState) -> Unit = {},
     addToSelectedList: (ProductState) -> Unit = {},
     removeFromSelectedList: (ProductState) -> Unit = {},
     displayCheckboxes: Boolean = true, // Will not be displayed when the list is opened from a document
-    keyToUnselectAll: Boolean = false,
     clientId: Int? = null, // ID du client pour afficher son prix spécifique
 ) {
     // Same recipe as DocumentListContent: screen-coloured container +
@@ -41,19 +43,18 @@ fun ProductListContent(
         ) { product ->
             ProductListItem(
                 product = product,
+                isSelected = product.id in selectedIds,
                 onItemClick = {
                     onProductClick(product)
                 },
                 onItemCheckboxClick = { isChecked ->
-                    // Update product list
                     if (isChecked) {
                         addToSelectedList(product)
                     } else {
                         removeFromSelectedList(product)
                     }
                 },
-                displayCheckboxes,
-                keyToUnselectAll,
+                isCheckboxDisplayed = displayCheckboxes,
                 clientId = clientId
             )
         }

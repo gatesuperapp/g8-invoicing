@@ -90,6 +90,14 @@ import com.a4a.g8invoicing.ui.theme.ColorCancelled
 import com.a4a.g8invoicing.ui.theme.ColorGreenPaid
 import com.a4a.g8invoicing.ui.theme.ColorGreyDraft
 import com.a4a.g8invoicing.ui.theme.ColorRedLate
+import com.a4a.g8invoicing.data.stripTrailingZeros
+import com.a4a.g8invoicing.shared.resources.dashboard_products_mode_amount
+import com.a4a.g8invoicing.shared.resources.dashboard_products_mode_quantity
+import com.a4a.g8invoicing.shared.resources.dashboard_statements_view_by_client
+import com.a4a.g8invoicing.shared.resources.dashboard_statements_view_by_date
+import com.a4a.g8invoicing.ui.states.ProductKey
+import com.a4a.g8invoicing.ui.states.ProductSummaryMode
+import com.a4a.g8invoicing.ui.states.StatementsViewMode
 import com.a4a.g8invoicing.ui.theme.ColorReminded
 import com.a4a.g8invoicing.ui.theme.ColorSent
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
@@ -286,7 +294,10 @@ private fun DashboardInvoicesTab(
             Spacer(Modifier.height(28.dp))
 
             SectionTitle(stringResource(Res.string.dashboard_sales_chart_title))
-            ChartCard(data.salesSeries, currencyCode, formatLocale)
+            ChartCard(
+                serie = data.salesSeries,
+                valueLabel = { amt -> formatAmount(amt, currencyCode, formatLocale) },
+            )
         }
 
         Spacer(Modifier.height(40.dp))
@@ -461,13 +472,31 @@ private fun DashboardProductsTab(
     }
 
     // Chart product selector lives at the screen level so the user's pick
-    // survives recompositions and dropdown toggles below.
-    var selectedProduct by remember(data.defaultProductName) {
-        mutableStateOf(data.defaultProductName.orEmpty())
+    // survives recompositions and dropdown toggles below. Null until a
+    // default key is known (empty state guarded above).
+    var selectedProduct by remember(data.defaultProductKey) {
+        mutableStateOf<ProductKey?>(data.defaultProductKey)
     }
     // Expand/collapse state for the top-N products list — defaults to top 3
     // visible, user can expand to see the full tail.
     var topExpanded by remember(data.selectedPeriod) { mutableStateOf(false) }
+    // #43 — two independent BY_AMOUNT vs BY_QUANTITY switches:
+    //   [topMode]   → drives the top-products list sort + value column,
+    //   [chartMode] → drives the 12-month chart series + Y-axis labels.
+    // Separate state so toggling one doesn't drag the other with it.
+    var topMode by remember { mutableStateOf(ProductSummaryMode.BY_AMOUNT) }
+    var chartMode by remember { mutableStateOf(ProductSummaryMode.BY_AMOUNT) }
+
+    // Mode-aware value formatter — same body for both sections, the caller
+    // passes the mode it cares about. In BY_QUANTITY, the unit label
+    // suffixes the number; drops when the row carries no unit.
+    fun formatValue(value: BigDecimal, unit: String?, mode: ProductSummaryMode): String = when (mode) {
+        ProductSummaryMode.BY_AMOUNT -> formatAmount(value, currencyCode, formatLocale)
+        ProductSummaryMode.BY_QUANTITY -> {
+            val n = value.stripTrailingZeros().toPlainString().replace(".", ",")
+            unit?.takeIf { it.isNotBlank() }?.let { "$n $it" } ?: n
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -478,11 +507,25 @@ private fun DashboardProductsTab(
         // --- Top products for the picked period ---------------------------
         SectionTitle(stringResource(Res.string.dashboard_products_top_section))
 
-        MonthOrYearPicker(
-            selectedPeriod = data.selectedPeriod,
-            availablePeriods = data.availablePeriods,
-            onPick = onPickProductsPeriod,
-        )
+        // Period picker on the left, BY_AMOUNT / BY_QUANTITY mode picker on
+        // the right — both share the MonthOrYearPicker's pill style so the
+        // row reads as a matching pair.
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            MonthOrYearPicker(
+                selectedPeriod = data.selectedPeriod,
+                availablePeriods = data.availablePeriods,
+                onPick = onPickProductsPeriod,
+                modifier = Modifier.weight(1f),
+            )
+            ProductSummaryModeDropdown(
+                mode = topMode,
+                onPick = { topMode = it },
+                modifier = Modifier.weight(1f),
+            )
+        }
 
         Spacer(Modifier.height(12.dp))
 
@@ -498,19 +541,40 @@ private fun DashboardProductsTab(
                 )
             }
         } else {
-            val visible = if (topExpanded) data.topProducts else data.topProducts.take(3)
+            // topMode drives the sort — BY_AMOUNT keeps the original turnover
+            // order, BY_QUANTITY re-sorts client-side on the quantity field.
+            val sorted = when (topMode) {
+                ProductSummaryMode.BY_AMOUNT -> data.topProducts.sortedByDescending { it.amount }
+                ProductSummaryMode.BY_QUANTITY -> data.topProducts.sortedByDescending { it.quantity }
+            }
+            val visible = if (topExpanded) sorted else sorted.take(3)
+            // Only suffix the unit on names that appear multiple times in
+            // the top list — products with a unique name read cleanly as
+            // their bare name even when a unit is stored.
+            val ambiguousNames = sorted
+                .groupingBy { it.name }
+                .eachCount()
+                .filterValues { it > 1 }
+                .keys
             visible.forEach { line ->
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    val displayName = if (line.name in ambiguousNames && !line.unit.isNullOrBlank())
+                        "${line.name} (${line.unit})"
+                    else line.name
                     Text(
-                        text = line.name,
+                        text = displayName,
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.weight(1f),
                     )
+                    val rightValue = when (topMode) {
+                        ProductSummaryMode.BY_AMOUNT -> line.amount
+                        ProductSummaryMode.BY_QUANTITY -> line.quantity
+                    }
                     Text(
-                        text = formatAmount(line.amount, currencyCode, formatLocale),
+                        text = formatValue(rightValue, line.unit, topMode),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
                     )
@@ -547,14 +611,36 @@ private fun DashboardProductsTab(
 
         // --- Chart --------------------------------------------------------
         SectionTitle(stringResource(Res.string.dashboard_products_chart_title))
-        ProductPickerDropdown(
-            names = data.allProductNames,
-            selected = selectedProduct,
-            onSelect = { selectedProduct = it },
-        )
+        // Product picker on the left, chart-only mode picker on the right —
+        // changing this one only swaps the chart's series + Y-axis labels,
+        // the top list keeps its own [topMode] switch untouched.
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            ProductPickerDropdown(
+                keys = data.allProductKeys,
+                selected = selectedProduct,
+                onSelect = { selectedProduct = it },
+                modifier = Modifier.weight(1f),
+            )
+            ProductSummaryModeDropdown(
+                mode = chartMode,
+                onPick = { chartMode = it },
+                modifier = Modifier.weight(1f),
+            )
+        }
         Spacer(Modifier.height(12.dp))
-        val serie = data.seriesByProduct[selectedProduct].orEmpty()
-        ChartCard(serie, currencyCode, formatLocale)
+        val serie = selectedProduct?.let {
+            when (chartMode) {
+                ProductSummaryMode.BY_AMOUNT -> data.seriesByProduct[it].orEmpty()
+                ProductSummaryMode.BY_QUANTITY -> data.quantitySeriesByProduct[it].orEmpty()
+            }
+        }.orEmpty()
+        ChartCard(
+            serie = serie,
+            valueLabel = { amount -> formatValue(amount, selectedProduct?.unit, chartMode) },
+        )
 
         Spacer(Modifier.height(40.dp))
     }
@@ -626,54 +712,21 @@ private fun SectionTitle(text: String) {
     )
 }
 
+// #43 — right-side companion of MonthOrYearPicker on the Produits tab.
+// Shares the pill style so the two pickers read as a matching pair; drives
+// both the top list sort/column + the 12-month chart below.
 @Composable
-private fun ChartCard(
-    serie: List<DashboardProductMonthlyAmount>,
-    currencyCode: String,
-    formatLocale: String?,
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = AppColors.surfaceSubtle,
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            LineChart(
-                serie = serie,
-                currencyCode = currencyCode,
-                formatLocale = formatLocale,
-                modifier = Modifier.fillMaxWidth().aspectRatio(1.6f),
-            )
-            Spacer(Modifier.height(8.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                // Label indices 1, 3, 5, 7, 9, 11 — ensures the newest month
-                // (position 11 on a 12-point series) always gets a label.
-                // Painting every month would overlap on narrow phones.
-                serie.forEachIndexed { index, point ->
-                    if (index % 2 == 1) {
-                        Text(
-                            text = point.monthLabel,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = AppColors.textSecondary,
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ProductPickerDropdown(
-    names: List<String>,
-    selected: String,
-    onSelect: (String) -> Unit,
+private fun ProductSummaryModeDropdown(
+    mode: ProductSummaryMode,
+    onPick: (ProductSummaryMode) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    Box {
+    val label = when (mode) {
+        ProductSummaryMode.BY_AMOUNT -> stringResource(Res.string.dashboard_products_mode_amount)
+        ProductSummaryMode.BY_QUANTITY -> stringResource(Res.string.dashboard_products_mode_quantity)
+    }
+    Box(modifier = modifier) {
         Surface(
             modifier = Modifier.fillMaxWidth().clickable { expanded = true },
             shape = RoundedCornerShape(12.dp),
@@ -684,7 +737,7 @@ private fun ProductPickerDropdown(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = selected.ifEmpty { "—" },
+                    text = label,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.weight(1f),
@@ -698,11 +751,91 @@ private fun ProductPickerDropdown(
             }
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            names.forEach { name ->
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.dashboard_products_mode_amount)) },
+                onClick = {
+                    expanded = false
+                    onPick(ProductSummaryMode.BY_AMOUNT)
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.dashboard_products_mode_quantity)) },
+                onClick = {
+                    expanded = false
+                    onPick(ProductSummaryMode.BY_QUANTITY)
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ChartCard(
+    serie: List<DashboardProductMonthlyAmount>,
+    valueLabel: (BigDecimal) -> String,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = AppColors.surfaceSubtle,
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            LineChart(
+                serie = serie,
+                valueLabel = valueLabel,
+                modifier = Modifier.fillMaxWidth().aspectRatio(1.6f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ProductPickerDropdown(
+    keys: List<ProductKey>,
+    selected: ProductKey?,
+    onSelect: (ProductKey) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    // Only disambiguate names that appear under more than one unit — a
+    // product sold under a single unit reads as its bare name.
+    val ambiguousNames = remember(keys) {
+        keys.groupingBy { it.name }.eachCount().filterValues { it > 1 }.keys
+    }
+    fun displayLabel(key: ProductKey): String =
+        if (key.name in ambiguousNames && !key.unit.isNullOrBlank())
+            "${key.name} (${key.unit})"
+        else key.name
+    Box(modifier = modifier) {
+        Surface(
+            modifier = Modifier.fillMaxWidth().clickable { expanded = true },
+            shape = RoundedCornerShape(12.dp),
+            color = AppColors.surfaceSubtle,
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = selected?.let { displayLabel(it) } ?: "—",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.weight(1f),
+                )
+                Icon(
+                    Icons.Filled.ExpandMore,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = AppColors.textSecondary,
+                )
+            }
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            keys.forEach { key ->
                 DropdownMenuItem(
-                    text = { Text(name) },
+                    text = { Text(displayLabel(key)) },
                     onClick = {
-                        onSelect(name)
+                        onSelect(key)
                         expanded = false
                     },
                 )
@@ -714,8 +847,7 @@ private fun ProductPickerDropdown(
 @Composable
 private fun LineChart(
     serie: List<DashboardProductMonthlyAmount>,
-    currencyCode: String,
-    formatLocale: String?,
+    valueLabel: (BigDecimal) -> String,
     modifier: Modifier = Modifier,
 ) {
     if (serie.isEmpty()) {
@@ -728,27 +860,60 @@ private fun LineChart(
     val gridColor = AppColors.textSecondary.copy(alpha = 0.15f)
     val fillColor = lineColor.copy(alpha = 0.1f)
     val labelColor = AppColors.textPrimary
+    val monthColor = AppColors.textSecondary
 
-    // Pre-measure the per-point labels at a first guess font size, then
-    // shrink if they'd overlap on the current chart width. Measured once
-    // per layout pass — cheap even on 12 points.
     val textMeasurer = rememberTextMeasurer()
-    val labels = remember(serie, currencyCode, formatLocale) {
+    val labels = remember(serie, valueLabel) {
         serie.map { p ->
             if (p.amount == BigDecimal.ZERO) null
-            else formatAmount(p.amount, currencyCode, formatLocale)
+            else valueLabel(p.amount)
         }
     }
+    val monthLabels = remember(serie) { serie.map { it.monthLabel } }
 
     Canvas(modifier = modifier) {
         if (serie.size < 2) return@Canvas
         val w = size.width
         val h = size.height
-        // Reserve the top strip for the per-point labels so the chart
-        // itself doesn't sit under its own text.
-        val labelReserve = 20.dp.toPx()
-        val chartTop = labelReserve
-        val chartHeight = h - chartTop
+        val step = w / (serie.size - 1).coerceAtLeast(1)
+
+        // Value labels stagger above / below the dot — even indices sit
+        // above, odd indices sit below. Each lane only holds every-other
+        // label, so the autofit targets 2*step width; shrinks down to 7sp
+        // if the widest label still wouldn't fit.
+        val lanesCount = 2
+        val slotWidth = step * lanesCount
+        var fontSizeSp = 10f
+        var measuredValues: List<androidx.compose.ui.text.TextLayoutResult?>
+        while (true) {
+            val style = androidx.compose.ui.text.TextStyle(fontSize = fontSizeSp.sp)
+            measuredValues = labels.map { if (it == null) null else textMeasurer.measure(it, style) }
+            val widest = measuredValues.maxOfOrNull { it?.size?.width ?: 0 } ?: 0
+            if (widest <= slotWidth || fontSizeSp <= 7f) break
+            fontSizeSp -= 1f
+        }
+        val valueLabelHeight = measuredValues.firstOrNull { it != null }?.size?.height ?: 0
+
+        // Month labels — pre-measured too so we can reserve the bottom
+        // strip and paint them at their point's exact x.
+        val monthStyle = androidx.compose.ui.text.TextStyle(
+            fontSize = 10f.sp,
+            color = monthColor,
+        )
+        val measuredMonths = monthLabels.map { textMeasurer.measure(it, monthStyle) }
+        val monthLabelHeight = measuredMonths.first().size.height
+
+        // Top reserve = one value-label lane + dot gap.
+        // Bottom reserve = below-dot value-label lane + its dot gap + 9dp
+        // breathing room above the month strip + the month label itself.
+        // The 9dp gap keeps the lowest value label from kissing the month
+        // names below.
+        val dotGap = 4.dp.toPx()
+        val monthGap = 9.dp.toPx()
+        val topReserve = valueLabelHeight + dotGap
+        val bottomReserve = valueLabelHeight + dotGap + monthGap + monthLabelHeight
+        val chartTop = topReserve
+        val chartHeight = (h - topReserve - bottomReserve).coerceAtLeast(1f)
 
         // Horizontal grid lines (3 bands) across the chart area only.
         for (i in 0..3) {
@@ -756,7 +921,6 @@ private fun LineChart(
             drawLine(gridColor, Offset(0f, y), Offset(w, y), strokeWidth = 1f)
         }
 
-        val step = w / (serie.size - 1).coerceAtLeast(1)
         val points = serie.mapIndexed { i, p ->
             val x = i * step
             val norm = (p.amount.doubleValue(false) / maxDouble).toFloat()
@@ -787,33 +951,40 @@ private fun LineChart(
             drawCircle(color = lineColor, radius = 3f, center = pt)
         }
 
-        // Per-point value labels. Start at a comfortable size and shrink
-        // down to a floor if the widest label would collide with its
-        // neighbour's slot — one in two points gets a label if even that
-        // doesn't fit at the floor size.
-        val slotWidth = step
-        var fontSizeSp = 10f
-        var measured: List<androidx.compose.ui.text.TextLayoutResult?>
-        var paintEveryOther = false
-        while (true) {
-            val style = androidx.compose.ui.text.TextStyle(fontSize = fontSizeSp.sp)
-            measured = labels.map { if (it == null) null else textMeasurer.measure(it, style) }
-            val widest = measured.maxOfOrNull { it?.size?.width ?: 0 } ?: 0
-            if (widest <= slotWidth || fontSizeSp <= 7f) {
-                // Still too wide at floor font — fall back to painting
-                // one in two labels so adjacent slots have 2× the room.
-                if (widest > slotWidth) paintEveryOther = true
-                break
-            }
-            fontSizeSp -= 1f
-        }
-        measured.forEachIndexed { i, layout ->
+        // Per-point value labels — alternating above / below the dot. The
+        // lane assignment is tied to the *visible* order so the first
+        // painted label is always on top. Subsequent visible labels
+        // alternate below / above / below / …
+        //
+        // Consecutive points carrying the exact same amount collapse to a
+        // single label on the first one — "€5 €5 €5" above three adjacent
+        // dots at €5 reads as clutter, not information.
+        val dotRadius = 3f
+        var visibleCount = 0
+        measuredValues.forEachIndexed { i, layout ->
             if (layout == null) return@forEachIndexed
-            if (paintEveryOther && i % 2 == 0) return@forEachIndexed
+            if (i > 0 && serie[i].amount == serie[i - 1].amount) return@forEachIndexed
+            val aboveLane = visibleCount % 2 == 0
             val x = (points[i].x - layout.size.width / 2f).coerceIn(0f, w - layout.size.width)
-            // 4dp above the dot — keeps the label clear of the fill area.
-            val y = (points[i].y - layout.size.height - 4.dp.toPx()).coerceAtLeast(0f)
+            val y = if (aboveLane) {
+                (points[i].y - layout.size.height - dotGap).coerceAtLeast(0f)
+            } else {
+                (points[i].y + dotRadius + dotGap)
+                    .coerceAtMost(chartTop + chartHeight + bottomReserve - monthLabelHeight - monthGap - layout.size.height)
+            }
             drawText(layout, color = labelColor, topLeft = Offset(x, y))
+            visibleCount++
+        }
+
+        // Month labels — centred under each point's x position so they
+        // actually line up with the dot above them. Painting every month
+        // would overlap on narrow phones, so skip odd indices (keeps
+        // Jan/Mar/May/… pattern with the newest month at position 11).
+        measuredMonths.forEachIndexed { i, layout ->
+            if (i % 2 == 0) return@forEachIndexed
+            val x = (points[i].x - layout.size.width / 2f).coerceIn(0f, w - layout.size.width)
+            val y = chartTop + chartHeight + monthGap
+            drawText(layout, topLeft = Offset(x, y))
         }
     }
 }
@@ -835,6 +1006,9 @@ private fun DashboardStatementsTab(
     // Expansion state. We default to EXPANDED, so the map stores the inverse
     // (collapsed-when-true) to keep "absent key" meaning "expanded by default".
     val collapsedMap = remember { mutableStateMapOf<String, Boolean>() }
+    // #43 — BY_CLIENT (default) vs BY_DATE. Mode is UI-only; the by-date
+    // view flattens the existing data.clients list.
+    var viewMode by remember { mutableStateOf(StatementsViewMode.BY_CLIENT) }
 
     Column(
         modifier = Modifier
@@ -842,15 +1016,27 @@ private fun DashboardStatementsTab(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 20.dp),
     ) {
-        // Period picker — hidden until the first flow emission populates
+        // Period picker on the left, BY_CLIENT / BY_DATE view switch on the
+        // right — hidden until the first flow emission populates
         // availablePeriods; otherwise the default sentinel "Jan 1970"
         // flashes at the top of the tab during the Relevé fetch.
         if (data.availablePeriods.isNotEmpty()) {
-            MonthOrYearPicker(
-                selectedPeriod = data.selectedPeriod,
-                availablePeriods = data.availablePeriods,
-                onPick = onPickStatementsPeriod,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                MonthOrYearPicker(
+                    selectedPeriod = data.selectedPeriod,
+                    availablePeriods = data.availablePeriods,
+                    onPick = onPickStatementsPeriod,
+                    modifier = Modifier.weight(1f),
+                )
+                StatementsViewModeDropdown(
+                    mode = viewMode,
+                    onPick = { viewMode = it },
+                    modifier = Modifier.weight(1f),
+                )
+            }
             Spacer(Modifier.height(12.dp))
         }
 
@@ -911,18 +1097,46 @@ private fun DashboardStatementsTab(
                 )
             }
         } else {
-            data.clients.forEach { client ->
-                val expanded = collapsedMap[client.displayName] != true
-                ClientStatementCard(
-                    client = client,
-                    currencyCode = currencyCode,
-                    formatLocale = formatLocale,
-                    expanded = expanded,
-                    onToggle = {
-                        collapsedMap[client.displayName] = expanded
-                    },
-                )
-                Spacer(Modifier.height(10.dp))
+            when (viewMode) {
+                StatementsViewMode.BY_CLIENT -> {
+                    data.clients.forEach { client ->
+                        val expanded = collapsedMap[client.displayName] != true
+                        ClientStatementCard(
+                            client = client,
+                            currencyCode = currencyCode,
+                            formatLocale = formatLocale,
+                            expanded = expanded,
+                            onToggle = {
+                                collapsedMap[client.displayName] = expanded
+                            },
+                        )
+                        Spacer(Modifier.height(10.dp))
+                    }
+                }
+                StatementsViewMode.BY_DATE -> {
+                    val buckets = remember(data.clients, data.selectedPeriod) {
+                        buildDateBuckets(data.clients, data.selectedPeriod)
+                    }
+                    // Year period → each bucket holds docs from any day of
+                    // the month; the per-row date subtitle is needed for
+                    // disambiguation. Month period → one bucket = one day,
+                    // the header carries the full date already.
+                    val showPerRowDate = data.selectedPeriod is DashboardStatementsPeriod.Year
+                    buckets.forEach { bucket ->
+                        val expanded = collapsedMap[bucket.key] != true
+                        DateBucketCard(
+                            bucket = bucket,
+                            currencyCode = currencyCode,
+                            formatLocale = formatLocale,
+                            expanded = expanded,
+                            showPerRowDate = showPerRowDate,
+                            onToggle = {
+                                collapsedMap[bucket.key] = expanded
+                            },
+                        )
+                        Spacer(Modifier.height(10.dp))
+                    }
+                }
             }
         }
 
@@ -935,6 +1149,7 @@ private fun MonthOrYearPicker(
     selectedPeriod: DashboardStatementsPeriod,
     availablePeriods: List<DashboardStatementsPeriod>,
     onPick: (DashboardStatementsPeriod) -> Unit,
+    modifier: Modifier = Modifier.fillMaxWidth(),
 ) {
     var expanded by remember { mutableStateOf(false) }
     val label = labelForStatementsPeriod(selectedPeriod)
@@ -949,7 +1164,7 @@ private fun MonthOrYearPicker(
         val heightPx = windowInfo.containerSize.height
         if (heightPx > 0) (heightPx * 0.3f).toDp() else 240.dp
     }
-    Box {
+    Box(modifier = modifier) {
         Surface(
             modifier = Modifier.fillMaxWidth().clickable { expanded = true },
             shape = RoundedCornerShape(12.dp),
@@ -1170,4 +1385,276 @@ private fun statusDotColor(tagName: String?): Color? = when (tagName) {
     "cancelled" -> ColorCancelled
     "draft" -> ColorGreyDraft
     else -> null
+}
+
+// #43 — right-side companion of MonthOrYearPicker on the Relevé tab, same
+// pill style. Default BY_CLIENT keeps the historical layout; BY_DATE
+// re-buckets the rows by day (Month period) or by month (Year period).
+@Composable
+private fun StatementsViewModeDropdown(
+    mode: StatementsViewMode,
+    onPick: (StatementsViewMode) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val label = when (mode) {
+        StatementsViewMode.BY_CLIENT -> stringResource(Res.string.dashboard_statements_view_by_client)
+        StatementsViewMode.BY_DATE -> stringResource(Res.string.dashboard_statements_view_by_date)
+    }
+    Box(modifier = modifier) {
+        Surface(
+            modifier = Modifier.fillMaxWidth().clickable { expanded = true },
+            shape = RoundedCornerShape(12.dp),
+            color = AppColors.surfaceSubtle,
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.weight(1f),
+                )
+                Icon(
+                    Icons.Filled.ExpandMore,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = AppColors.textSecondary,
+                )
+            }
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.dashboard_statements_view_by_client)) },
+                onClick = {
+                    expanded = false
+                    onPick(StatementsViewMode.BY_CLIENT)
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.dashboard_statements_view_by_date)) },
+                onClick = {
+                    expanded = false
+                    onPick(StatementsViewMode.BY_DATE)
+                },
+            )
+        }
+    }
+}
+
+// Entry = one row + its original client name, so the by-date rendering
+// can still label each row with who it belonged to.
+private data class StatementEntry(
+    val row: DashboardStatementRow,
+    val clientName: String,
+)
+
+// Buckets flattened and regrouped by date. [key] is a sortable "yyyyMMdd"
+// (Month period) or "yyyyMM" (Year period); [label] is the human-facing
+// header. Sections mirror the invoice/credit-note/BL/BC/devis split from
+// the by-client layout.
+private data class StatementDateBucket(
+    val key: String,
+    val label: String,
+    val sections: List<Pair<org.jetbrains.compose.resources.StringResource, List<StatementEntry>>>,
+)
+
+private fun buildDateBuckets(
+    clients: List<DashboardClientStatement>,
+    period: DashboardStatementsPeriod,
+): List<StatementDateBucket> {
+    // Walk each doc list once and tag the entry with its original section.
+    // Lists are kept in the "invoices → credit → delivery → sales → quotes"
+    // order so each bucket's sections render in the same canonical order
+    // as the by-client card.
+    data class Tagged(
+        val entry: StatementEntry,
+        val sectionRes: org.jetbrains.compose.resources.StringResource,
+    )
+    val tagged: List<Tagged> = clients.flatMap { client ->
+        buildList {
+            client.invoices.forEach {
+                add(Tagged(StatementEntry(it, client.displayName), Res.string.dashboard_tab_invoices))
+            }
+            client.creditNotes.forEach {
+                add(Tagged(StatementEntry(it, client.displayName), Res.string.appbar_credit_notes))
+            }
+            client.deliveryNotes.forEach {
+                add(Tagged(StatementEntry(it, client.displayName), Res.string.appbar_delivery_notes))
+            }
+            client.salesOrders.forEach {
+                add(Tagged(StatementEntry(it, client.displayName), Res.string.appbar_sales_orders))
+            }
+            client.quotes.forEach {
+                add(Tagged(StatementEntry(it, client.displayName), Res.string.appbar_quotes))
+            }
+        }
+    }
+    // Key + label format differ by period: per-day on Month, per-month on Year.
+    data class Keyed(val key: String, val label: String, val tagged: Tagged)
+    val keyed: List<Keyed> = tagged.mapNotNull { t ->
+        val parts = t.entry.row.date.trim().split('/')
+        if (parts.size != 3) return@mapNotNull null
+        val dd = parts[0].toIntOrNull() ?: return@mapNotNull null
+        val mm = parts[1].toIntOrNull() ?: return@mapNotNull null
+        val yyyy = parts[2].toIntOrNull() ?: return@mapNotNull null
+        val (key, label) = when (period) {
+            is DashboardStatementsPeriod.Month -> {
+                val k = pad4(yyyy) + pad2(mm) + pad2(dd)
+                k to "$dd ${longFrenchMonth(mm)} $yyyy"
+            }
+            is DashboardStatementsPeriod.Year -> {
+                val k = pad4(yyyy) + pad2(mm)
+                k to "${longFrenchMonth(mm).replaceFirstChar { it.uppercase() }} $yyyy"
+            }
+        }
+        Keyed(key, label, t)
+    }
+    // Sort by key desc so the newest bucket surfaces first — same ordering
+    // convention as the Factures tab's monthly list.
+    return keyed
+        .groupBy { it.key }
+        .entries
+        .sortedByDescending { it.key }
+        .map { (_, keyedBucket) ->
+            // Preserve the canonical section order via a stable grouping.
+            val sections = keyedBucket
+                .groupBy { it.tagged.sectionRes }
+                .map { (titleRes, keyedInSection) -> titleRes to keyedInSection.map { it.tagged.entry } }
+            StatementDateBucket(
+                key = keyedBucket.first().key,
+                label = keyedBucket.first().label,
+                sections = sections,
+            )
+        }
+}
+
+private fun pad2(n: Int): String = if (n < 10) "0$n" else n.toString()
+private fun pad4(n: Int): String = when {
+    n < 10 -> "000$n"
+    n < 100 -> "00$n"
+    n < 1000 -> "0$n"
+    else -> n.toString()
+}
+
+private fun longFrenchMonth(m: Int): String = when (m) {
+    1 -> "janvier"; 2 -> "février"; 3 -> "mars"; 4 -> "avril"
+    5 -> "mai"; 6 -> "juin"; 7 -> "juillet"; 8 -> "août"
+    9 -> "septembre"; 10 -> "octobre"; 11 -> "novembre"; 12 -> "décembre"
+    else -> ""
+}
+
+@Composable
+private fun DateBucketCard(
+    bucket: StatementDateBucket,
+    currencyCode: String,
+    formatLocale: String?,
+    expanded: Boolean,
+    showPerRowDate: Boolean,
+    onToggle: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = AppColors.surfaceSubtle,
+    ) {
+        Column(Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onToggle() }
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = bucket.label,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = AppColors.textPrimary,
+                    modifier = Modifier.weight(1f),
+                )
+                val rotation by animateFloatAsState(if (expanded) 180f else 0f)
+                Icon(
+                    Icons.Filled.ExpandMore,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp).rotate(rotation),
+                    tint = AppColors.textSecondary,
+                )
+            }
+            AnimatedVisibility(visible = expanded) {
+                Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
+                    bucket.sections.forEach { (titleRes, entries) ->
+                        if (entries.isEmpty()) return@forEach
+                        DateBucketSection(
+                            title = stringResource(titleRes),
+                            entries = entries,
+                            currencyCode = currencyCode,
+                            formatLocale = formatLocale,
+                            showPerRowDate = showPerRowDate,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Mirrors StatementSection but, since the card header already carries the
+// date, swaps the row subtitle for the client name — "who" is the primary
+// anchor in the by-date view.
+@Composable
+private fun DateBucketSection(
+    title: String,
+    entries: List<StatementEntry>,
+    currencyCode: String,
+    formatLocale: String?,
+    showPerRowDate: Boolean,
+) {
+    Text(
+        text = title.uppercase(),
+        style = MaterialTheme.typography.labelSmall,
+        color = AppColors.textSecondary,
+        modifier = Modifier.padding(top = 10.dp, bottom = 4.dp),
+    )
+    entries.forEach { entry ->
+        val row = entry.row
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = row.number,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                )
+                // Year period → the bucket header is "Décembre 2026" so
+                // each row needs its day to be identifiable. Prepend the
+                // "dd/MM" to the client-name subtitle to keep a single
+                // compact line.
+                val subtitle = if (showPerRowDate) {
+                    val parts = row.date.split('/')
+                    val dayAndMonth = if (parts.size == 3) "${parts[0]}/${parts[1]}" else row.date
+                    "$dayAndMonth · ${entry.clientName}"
+                } else entry.clientName
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = AppColors.textSecondary,
+                )
+            }
+            val tagColor = statusDotColor(row.tagName)
+            if (tagColor != null) {
+                Box(Modifier.size(8.dp).background(tagColor, RoundedCornerShape(50)))
+                Spacer(Modifier.size(8.dp))
+            }
+            Text(
+                text = formatAmount(row.totalAmount, currencyCode, formatLocale),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+    }
 }
