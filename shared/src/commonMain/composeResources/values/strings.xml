@@ -1568,4 +1568,12 @@ Une erreur s'est produite :
     <string name="gstore_sales_order_ex_premium_title">Bons de commande en lecture seule</string>
     <string name="gstore_sales_order_ex_premium_body">Ton abonnement premium n'est plus actif. Tes bons de commande restent consultables et exportables, mais tu ne peux plus en créer, dupliquer ni modifier. Pour réactiver l'édition, deviens à nouveau membre premium.</string>
     <string name="gstore_sales_order_ex_premium_cta">D'accord</string>
+
+    <!-- #45 — free text block in product table -->
+    <string name="document_bottom_sheet_add_free_text">Ajouter un texte</string>
+    <string name="free_text_edit_title_new">Nouveau texte</string>
+    <string name="free_text_edit_title_edit">Modifier le texte</string>
+    <string name="free_text_edit_placeholder">Ton texte libre…</string>
+    <string name="free_text_edit_preserve_switch">Préserver sur les prochaines factures</string>
+    <string name="free_text_edit_save">Valider</string>
 </resources>

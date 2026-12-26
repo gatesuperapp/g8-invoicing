@@ -1344,4 +1344,12 @@
     <string name="gstore_sales_order_ex_premium_title">Sales orders are read-only</string>
     <string name="gstore_sales_order_ex_premium_body">Your premium subscription has expired. Your sales orders stay viewable and exportable, but you can no longer create, duplicate or edit them. To re-enable editing, renew your premium membership.</string>
     <string name="gstore_sales_order_ex_premium_cta">Got it</string>
+
+    <!-- #45 — free text block in product table -->
+    <string name="document_bottom_sheet_add_free_text">Add text</string>
+    <string name="free_text_edit_title_new">New text</string>
+    <string name="free_text_edit_title_edit">Edit text</string>
+    <string name="free_text_edit_placeholder">Your free text…</string>
+    <string name="free_text_edit_preserve_switch">Keep on next invoices</string>
+    <string name="free_text_edit_save">Save</string>
 </resources>

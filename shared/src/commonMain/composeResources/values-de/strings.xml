@@ -1347,4 +1347,12 @@ Es ist ein Fehler aufgetreten :
     <string name="gstore_sales_order_ex_premium_title">Bestellungen nur lesbar</string>
     <string name="gstore_sales_order_ex_premium_body">Dein Premium-Abo ist nicht mehr aktiv. Deine Bestellungen bleiben einsehbar und exportierbar, aber du kannst sie nicht mehr erstellen, duplizieren oder bearbeiten. Werde erneut Premium-Mitglied, um die Bearbeitung freizuschalten.</string>
     <string name="gstore_sales_order_ex_premium_cta">Alles klar</string>
+
+    <!-- #45 — free text block in product table -->
+    <string name="document_bottom_sheet_add_free_text">Text hinzufügen</string>
+    <string name="free_text_edit_title_new">Neuer Text</string>
+    <string name="free_text_edit_title_edit">Text bearbeiten</string>
+    <string name="free_text_edit_placeholder">Dein freier Text…</string>
+    <string name="free_text_edit_preserve_switch">Auf den nächsten Rechnungen beibehalten</string>
+    <string name="free_text_edit_save">Speichern</string>
 </resources>

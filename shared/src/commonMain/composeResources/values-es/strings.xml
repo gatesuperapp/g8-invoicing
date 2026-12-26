@@ -1349,4 +1349,12 @@ Une erreur s'est produite :
     <string name="gstore_sales_order_ex_premium_title">Pedidos en solo lectura</string>
     <string name="gstore_sales_order_ex_premium_body">Tu suscripción premium ya no está activa. Tus pedidos se pueden consultar y exportar, pero ya no puedes crearlos, duplicarlos ni modificarlos. Para volver a activar la edición, vuelve a ser miembro premium.</string>
     <string name="gstore_sales_order_ex_premium_cta">De acuerdo</string>
+
+    <!-- #45 — free text block in product table -->
+    <string name="document_bottom_sheet_add_free_text">Añadir texto</string>
+    <string name="free_text_edit_title_new">Nuevo texto</string>
+    <string name="free_text_edit_title_edit">Editar texto</string>
+    <string name="free_text_edit_placeholder">Tu texto libre…</string>
+    <string name="free_text_edit_preserve_switch">Conservar en las próximas facturas</string>
+    <string name="free_text_edit_save">Guardar</string>
 </resources>
