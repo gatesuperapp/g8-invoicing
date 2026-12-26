@@ -1344,4 +1344,9 @@ Une erreur s'est produite :
     <string name="gstore_quote_ex_premium_title_v2">Presupuestos en solo lectura</string>
     <string name="gstore_quote_ex_premium_body_v2">Tu suscripción premium ya no está activa. Tus presupuestos se pueden consultar y exportar, pero ya no puedes crearlos, duplicarlos ni modificarlos. Para volver a activar la edición, vuelve a ser miembro premium.</string>
     <string name="gstore_quote_ex_premium_cta_v2">De acuerdo</string>
+
+    <!-- #46 — ex-premium read-only for sales orders -->
+    <string name="gstore_sales_order_ex_premium_title">Pedidos en solo lectura</string>
+    <string name="gstore_sales_order_ex_premium_body">Tu suscripción premium ya no está activa. Tus pedidos se pueden consultar y exportar, pero ya no puedes crearlos, duplicarlos ni modificarlos. Para volver a activar la edición, vuelve a ser miembro premium.</string>
+    <string name="gstore_sales_order_ex_premium_cta">De acuerdo</string>
 </resources>
