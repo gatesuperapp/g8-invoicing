@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.navigation.NavController
 import com.a4a.g8invoicing.data.auth.ActivatedModulesRepository
+import com.a4a.g8invoicing.data.auth.SubscriptionRepository
 import com.a4a.g8invoicing.shared.resources.Res
 import com.a4a.g8invoicing.shared.resources.appbar_products
 import com.a4a.g8invoicing.shared.resources.product_empty_cta
@@ -59,8 +60,15 @@ fun ProductList(
 ) {
     val modulesRepo: ActivatedModulesRepository = koinInject()
     val activatedModules by modulesRepo.state.collectAsState()
+    // #46 — ex-premium gates categories UI off entirely (option B): the
+    // activation flag stays ON in the gStore, but any category surface
+    // (filter, admin screen entry, assignment row) hides until premium is
+    // back. Existing assignments survive in DB and reappear intact on
+    // renewal via the same check flipping to true.
+    val subscriptionRepository: SubscriptionRepository = koinInject()
     val categoriesModuleOn =
-        ActivatedModulesRepository.MODULE_PRODUCT_CATEGORIES in activatedModules
+        ActivatedModulesRepository.MODULE_PRODUCT_CATEGORIES in activatedModules &&
+            subscriptionRepository.isPremium()
     // Category filter — hoisted here so the TopBar dropdown and the list
     // filtering stay in sync. Refreshed whenever the module toggle flips or
     // the backing products list changes (a rename ripples through

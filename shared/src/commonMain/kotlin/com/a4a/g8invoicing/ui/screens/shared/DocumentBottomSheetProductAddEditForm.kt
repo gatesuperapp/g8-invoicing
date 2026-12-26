@@ -32,6 +32,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.a4a.g8invoicing.data.auth.ActivatedModulesRepository
+import com.a4a.g8invoicing.data.auth.SubscriptionRepository
 import com.a4a.g8invoicing.data.models.ProductNature
 import com.a4a.g8invoicing.data.models.UnitCode
 import com.a4a.g8invoicing.data.models.UnitCodeRepository
@@ -129,8 +130,12 @@ fun DocumentBottomSheetProductAddEditForm(
     // 2.1 category module — gates both the row rendering and the picker.
     val modulesRepo: ActivatedModulesRepository = koinInject()
     val activatedModules by modulesRepo.state.collectAsState()
+    // #46 (2.7): also hide for ex-premium users (option B); their existing
+    // assignments survive in DB and reappear on premium renewal.
+    val subscriptionRepository: SubscriptionRepository = koinInject()
     val categoriesModuleOn =
-        ActivatedModulesRepository.MODULE_PRODUCT_CATEGORIES in activatedModules
+        ActivatedModulesRepository.MODULE_PRODUCT_CATEGORIES in activatedModules &&
+            subscriptionRepository.isPremium()
 
     // See ProductAddEditForm for the same pattern — resolve the localised name
     // of the currently-selected unit code asynchronously.

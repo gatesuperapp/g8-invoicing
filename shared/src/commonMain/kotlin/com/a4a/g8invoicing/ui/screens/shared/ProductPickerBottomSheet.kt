@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import com.a4a.g8invoicing.data.CurrencyManager
 import com.a4a.g8invoicing.data.ProductLocalDataSourceInterface
 import com.a4a.g8invoicing.data.auth.ActivatedModulesRepository
+import com.a4a.g8invoicing.data.auth.SubscriptionRepository
 import com.a4a.g8invoicing.shared.resources.product_categories_none
 import com.a4a.g8invoicing.ui.states.ProductCategoryState
 import androidx.compose.runtime.collectAsState
@@ -143,8 +144,11 @@ fun ProductPickerBottomSheet(
     // what is just a derived view.
     val modulesRepo: ActivatedModulesRepository = koinInject()
     val activatedModules by modulesRepo.state.collectAsState()
+    // #46 (2.7): hide the category filter entirely for ex-premium (option B).
+    val subscriptionRepository: SubscriptionRepository = koinInject()
     val categoriesModuleOn =
-        ActivatedModulesRepository.MODULE_PRODUCT_CATEGORIES in activatedModules
+        ActivatedModulesRepository.MODULE_PRODUCT_CATEGORIES in activatedModules &&
+            subscriptionRepository.isPremium()
     val availableCategories = remember(nonNullProducts) {
         nonNullProducts.mapNotNull { it.category }.distinctBy { it.id }
     }

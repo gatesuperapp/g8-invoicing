@@ -52,6 +52,7 @@ import org.koin.compose.koinInject
 import com.a4a.g8invoicing.ui.screens.shared.ProductNaturePicker
 import com.a4a.g8invoicing.ui.screens.shared.UnitCodePicker
 import com.a4a.g8invoicing.data.auth.ActivatedModulesRepository
+import com.a4a.g8invoicing.data.auth.SubscriptionRepository
 import com.a4a.g8invoicing.shared.resources.product_category
 import com.a4a.g8invoicing.shared.resources.product_categories_none
 import com.a4a.g8invoicing.shared.resources.product_tax
@@ -110,8 +111,14 @@ fun ProductAddEditForm(
     // the premium module on in another tab.
     val modulesRepo: ActivatedModulesRepository = koinInject()
     val activatedModules by modulesRepo.state.collectAsState()
+    // #46 (2.7) — hide the "Catégorie" row for ex-premium (option B): the
+    // activation flag stays ON so the user keeps his assignments in DB,
+    // but the picker row + navigation to the categories admin disappear
+    // until premium is restored.
+    val subscriptionRepository: SubscriptionRepository = koinInject()
     val categoriesModuleOn =
-        ActivatedModulesRepository.MODULE_PRODUCT_CATEGORIES in activatedModules
+        ActivatedModulesRepository.MODULE_PRODUCT_CATEGORIES in activatedModules &&
+            subscriptionRepository.isPremium()
 
     // Resolve the localised name for the currently-selected unit code. Recomputes
     // on locale change (AppLocaleHolder.languageCode as a key) and on code
