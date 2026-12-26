@@ -1350,6 +1350,6 @@
     <string name="free_text_edit_title_new">New text</string>
     <string name="free_text_edit_title_edit">Edit text</string>
     <string name="free_text_edit_placeholder">Your free text…</string>
-    <string name="free_text_edit_preserve_switch">Keep on next invoices</string>
+    <string name="free_text_edit_preserve_switch">Show on next invoices</string>
     <string name="free_text_edit_save">Save</string>
 </resources>

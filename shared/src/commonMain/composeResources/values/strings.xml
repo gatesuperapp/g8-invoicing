@@ -1574,6 +1574,6 @@ Une erreur s'est produite :
     <string name="free_text_edit_title_new">Nouveau texte</string>
     <string name="free_text_edit_title_edit">Modifier le texte</string>
     <string name="free_text_edit_placeholder">Ton texte libre…</string>
-    <string name="free_text_edit_preserve_switch">Préserver sur les prochaines factures</string>
+    <string name="free_text_edit_preserve_switch">Afficher sur les prochaines factures</string>
     <string name="free_text_edit_save">Valider</string>
 </resources>

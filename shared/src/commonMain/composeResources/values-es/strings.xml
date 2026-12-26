@@ -1355,6 +1355,6 @@ Une erreur s'est produite :
     <string name="free_text_edit_title_new">Nuevo texto</string>
     <string name="free_text_edit_title_edit">Editar texto</string>
     <string name="free_text_edit_placeholder">Tu texto libre…</string>
-    <string name="free_text_edit_preserve_switch">Conservar en las próximas facturas</string>
+    <string name="free_text_edit_preserve_switch">Mostrar en las próximas facturas</string>
     <string name="free_text_edit_save">Guardar</string>
 </resources>

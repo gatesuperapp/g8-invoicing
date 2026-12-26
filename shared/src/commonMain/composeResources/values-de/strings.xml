@@ -1353,6 +1353,6 @@ Es ist ein Fehler aufgetreten :
     <string name="free_text_edit_title_new">Neuer Text</string>
     <string name="free_text_edit_title_edit">Text bearbeiten</string>
     <string name="free_text_edit_placeholder">Dein freier Text…</string>
-    <string name="free_text_edit_preserve_switch">Auf den nächsten Rechnungen beibehalten</string>
+    <string name="free_text_edit_preserve_switch">Auf den nächsten Rechnungen anzeigen</string>
     <string name="free_text_edit_save">Speichern</string>
 </resources>
