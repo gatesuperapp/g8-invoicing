@@ -1339,4 +1339,9 @@ Une erreur s'est produite :
     <string name="whats_new_26_pdf_description">Al exportar: si ya existe un PDF con el mismo nombre, un aviso te pregunta si quieres reemplazarlo.\n\nAl eliminar: un aviso te propone eliminar también el PDF asociado.</string>
     <string name="whats_new_26_grouping_title">Agrupaciones más seguras</string>
     <string name="whats_new_26_grouping_description">Cuando agrupas documentos en una factura, los métodos de pago se mantienen automáticamente. Y un aviso te avisa si los documentos no pertenecen todos a la misma persona o empresa.</string>
+
+    <!-- #46 — ex-premium read-only for quotes (v2 keys) -->
+    <string name="gstore_quote_ex_premium_title_v2">Presupuestos en solo lectura</string>
+    <string name="gstore_quote_ex_premium_body_v2">Tu suscripción premium ya no está activa. Tus presupuestos se pueden consultar y exportar, pero ya no puedes crearlos, duplicarlos ni modificarlos. Para volver a activar la edición, vuelve a ser miembro premium.</string>
+    <string name="gstore_quote_ex_premium_cta_v2">De acuerdo</string>
 </resources>

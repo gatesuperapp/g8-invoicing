@@ -1558,4 +1558,9 @@ Une erreur s'est produite :
     <string name="whats_new_26_pdf_description">À l'export : si un PDF du même nom existe déjà, une modale te demande si tu veux le remplacer.\n\nÀ la suppression : une modale te propose de supprimer aussi le PDF du document.</string>
     <string name="whats_new_26_grouping_title">Des regroupements plus sûrs</string>
     <string name="whats_new_26_grouping_description">Quand tu regroupes des documents en facture, les moyens de paiement sont repris automatiquement. Et une modale t'alerte si les documents ne concernent pas tous la même personne ou entreprise.</string>
+
+    <!-- #46 — ex-premium read-only for quotes (v2 keys; the v1 strings lived hardcoded in NavGraphQuoteList) -->
+    <string name="gstore_quote_ex_premium_title_v2">Devis en lecture seule</string>
+    <string name="gstore_quote_ex_premium_body_v2">Ton abonnement premium n'est plus actif. Tes devis restent consultables et exportables, mais tu ne peux plus en créer, dupliquer ni modifier. Pour réactiver l'édition, deviens à nouveau membre premium.</string>
+    <string name="gstore_quote_ex_premium_cta_v2">D'accord</string>
 </resources>

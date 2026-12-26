@@ -1337,4 +1337,9 @@ Es ist ein Fehler aufgetreten :
     <string name="whats_new_26_pdf_description">Beim Export: wenn eine PDF mit demselben Namen bereits existiert, fragt ein Dialog nach, ob du sie ersetzen möchtest.\n\nBeim Löschen: ein Dialog bietet an, auch die zugehörige PDF zu entfernen.</string>
     <string name="whats_new_26_grouping_title">Sicherere Gruppierung</string>
     <string name="whats_new_26_grouping_description">Beim Zusammenfassen von Dokumenten zu einer Rechnung werden die Zahlungsmittel automatisch übernommen. Und ein Dialog warnt dich, wenn die Dokumente nicht alle zur selben Person oder Firma gehören.</string>
+
+    <!-- #46 — ex-premium read-only for quotes (v2 keys) -->
+    <string name="gstore_quote_ex_premium_title_v2">Angebote nur lesbar</string>
+    <string name="gstore_quote_ex_premium_body_v2">Dein Premium-Abo ist nicht mehr aktiv. Deine Angebote bleiben einsehbar und exportierbar, aber du kannst sie nicht mehr erstellen, duplizieren oder bearbeiten. Werde erneut Premium-Mitglied, um die Bearbeitung freizuschalten.</string>
+    <string name="gstore_quote_ex_premium_cta_v2">Alles klar</string>
 </resources>
