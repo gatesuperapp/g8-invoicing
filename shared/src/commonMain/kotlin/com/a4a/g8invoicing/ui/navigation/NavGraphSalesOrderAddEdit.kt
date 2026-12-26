@@ -19,8 +19,13 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.a4a.g8invoicing.data.auth.ActivatedModulesRepository
+import com.a4a.g8invoicing.data.auth.SubscriptionRepository
 import com.a4a.g8invoicing.data.models.ClientOrIssuerType
 import com.a4a.g8invoicing.shared.resources.Res
+import com.a4a.g8invoicing.shared.resources.gstore_sales_order_ex_premium_body
+import com.a4a.g8invoicing.shared.resources.gstore_sales_order_ex_premium_cta
+import com.a4a.g8invoicing.shared.resources.gstore_sales_order_ex_premium_title
 import com.a4a.g8invoicing.shared.resources.version_mismatch_client_message
 import com.a4a.g8invoicing.shared.resources.version_mismatch_client_title
 import com.a4a.g8invoicing.shared.resources.version_mismatch_keep_current
@@ -44,6 +49,7 @@ import com.a4a.g8invoicing.ui.viewmodels.ProductType
 import com.a4a.g8invoicing.ui.viewmodels.SalesOrderAddEditViewModel
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -70,6 +76,21 @@ fun NavGraphBuilder.salesOrderAddEdit(
             parameters = { parametersOf(itemId) }
         )
         val salesOrderUiState by salesOrderViewModel.salesOrderUiState.collectAsState()
+
+        // #46 — same pattern as NavGraphQuoteAddEdit: ex-premium read-only.
+        // The view model gates every mutation silently; this LaunchedEffect
+        // just flips the flag at mount.
+        val activatedModules = koinInject<ActivatedModulesRepository>()
+        val subscriptionRepository = koinInject<SubscriptionRepository>()
+        val everActivated by activatedModules.everActivated.collectAsState()
+        val isSalesOrderReadOnly = remember {
+            !subscriptionRepository.isPremium() &&
+                ActivatedModulesRepository.MODULE_SALES_ORDER in everActivated
+        }
+        LaunchedEffect(isSalesOrderReadOnly) {
+            salesOrderViewModel.setReadOnly(isSalesOrderReadOnly)
+        }
+        var showSalesOrderReadOnlyNotice by remember { mutableStateOf(isSalesOrderReadOnly) }
 
         val clientOrIssuerListViewModel: ClientOrIssuerListViewModel = koinViewModel()
         val clientListUiState by clientOrIssuerListViewModel.clientsUiState.collectAsState()
@@ -467,5 +488,27 @@ fun NavGraphBuilder.salesOrderAddEdit(
         )
 
         FormValidationDialogHost(errorDialog)
+
+        // #46 — ex-premium read-only info dialog. One-shot at mount:
+        // informs the user they are viewing a locked bon de commande.
+        if (showSalesOrderReadOnlyNotice) {
+            AlertDialog(
+                onDismissRequest = { showSalesOrderReadOnlyNotice = false },
+                title = { Text(stringResource(Res.string.gstore_sales_order_ex_premium_title)) },
+                text = {
+                    Text(
+                        text = stringResource(Res.string.gstore_sales_order_ex_premium_body),
+                        style = MaterialTheme.typography.textCta,
+                    )
+                },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(
+                        onClick = { showSalesOrderReadOnlyNotice = false },
+                    ) {
+                        Text(stringResource(Res.string.gstore_sales_order_ex_premium_cta))
+                    }
+                },
+            )
+        }
     }
 }

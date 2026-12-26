@@ -1571,4 +1571,9 @@ Une erreur s'est produite :
     <string name="gstore_quote_ex_premium_title_v2">Devis en lecture seule</string>
     <string name="gstore_quote_ex_premium_body_v2">Ton abonnement premium n'est plus actif. Tes devis restent consultables et exportables, mais tu ne peux plus en créer, dupliquer ni modifier. Pour réactiver l'édition, deviens à nouveau membre premium.</string>
     <string name="gstore_quote_ex_premium_cta_v2">D'accord</string>
+
+    <!-- #46 — ex-premium read-only for sales orders (Bon de commande) -->
+    <string name="gstore_sales_order_ex_premium_title">Bons de commande en lecture seule</string>
+    <string name="gstore_sales_order_ex_premium_body">Ton abonnement premium n'est plus actif. Tes bons de commande restent consultables et exportables, mais tu ne peux plus en créer, dupliquer ni modifier. Pour réactiver l'édition, deviens à nouveau membre premium.</string>
+    <string name="gstore_sales_order_ex_premium_cta">D'accord</string>
 </resources>

@@ -33,6 +33,14 @@ class SalesOrderAddEditViewModel(
     private val _documentUiState = MutableStateFlow(SalesOrderState())
     val salesOrderUiState: StateFlow<SalesOrderState> = _documentUiState
 
+    // #46 — ex-premium read-only gate. Same pattern as QuoteAddEditViewModel:
+    // set once by NavGraphSalesOrderAddEdit at mount; every public mutation
+    // below early-returns when true so an ex-premium user can view and
+    // export an existing bon de commande but not modify it.
+    private val _readOnly = MutableStateFlow(false)
+    val readOnly: StateFlow<Boolean> = _readOnly
+    fun setReadOnly(value: Boolean) { _readOnly.value = value }
+
     init {
         autoSaveInLocalDb()
         try {
@@ -87,6 +95,7 @@ class SalesOrderAddEditViewModel(
     }
 
     fun updateUiState(screenElement: ScreenElement, value: Any) {
+        if (_readOnly.value) return
         _documentUiState.value =
             updateSalesOrderUiState(_documentUiState.value, screenElement, value)
     }
@@ -109,11 +118,13 @@ class SalesOrderAddEditViewModel(
     }
 
     fun setDocumentFont(fontId: String?) {
+        if (_readOnly.value) return
         _documentUiState.value = _documentUiState.value.copy(fontFamily = fontId)
         updateSalesOrderInLocalDb()
     }
 
     suspend fun saveDocumentProductInLocalDbAndGetId(documentProduct: DocumentProductState): Int? {
+        if (_readOnly.value) return null
         val currentDocumentId = _documentUiState.value.documentId?.toLong() ?: return null
         return try {
             documentDataSource.saveDocumentProductInDbAndLinkToDocument(
@@ -126,6 +137,7 @@ class SalesOrderAddEditViewModel(
     }
 
     fun updateDocumentProductsOrderInUiStateAndDb(updatedProducts: List<DocumentProductState>) {
+        if (_readOnly.value) return
         viewModelScope.launch {
             try {
                 val productsWithUpdatedSortOrder = updatedProducts.mapIndexed { index, product ->
@@ -149,6 +161,7 @@ class SalesOrderAddEditViewModel(
     }
 
     fun removeDocumentProductFromLocalDb(documentProductId: Int) {
+        if (_readOnly.value) return
         deleteJob?.cancel()
         deleteJob = viewModelScope.launch {
             try {
@@ -165,6 +178,7 @@ class SalesOrderAddEditViewModel(
     }
 
     fun removeDocumentProductFromUiState(documentProductId: Int) {
+        if (_readOnly.value) return
         try {
             val list = _documentUiState.value.documentProducts
                 ?.filterNot { it.id == documentProductId }?.toMutableList()
@@ -180,6 +194,7 @@ class SalesOrderAddEditViewModel(
     }
 
     fun saveDocumentProductInUiState(documentProduct: DocumentProductState) {
+        if (_readOnly.value) return
         try {
             val list = _documentUiState.value.documentProducts
             var maxId = 1
@@ -202,6 +217,7 @@ class SalesOrderAddEditViewModel(
     }
 
     fun saveDocumentClientOrIssuerInLocalDb(documentClientOrIssuer: ClientOrIssuerState) {
+        if (_readOnly.value) return
         saveJob?.cancel()
         saveJob = viewModelScope.launch {
             try {
@@ -230,6 +246,7 @@ class SalesOrderAddEditViewModel(
     }
 
     fun removeDocumentClientOrIssuerFromLocalDb(type: ClientOrIssuerType) {
+        if (_readOnly.value) return
         deleteJob?.cancel()
         deleteJob = viewModelScope.launch {
             try {
@@ -245,12 +262,14 @@ class SalesOrderAddEditViewModel(
     }
 
     fun removeDocumentClientOrIssuerFromUiState(type: ClientOrIssuerType) {
+        if (_readOnly.value) return
         if (type == ClientOrIssuerType.DOCUMENT_CLIENT)
             _documentUiState.value = _documentUiState.value.copy(documentClient = null)
         else _documentUiState.value = _documentUiState.value.copy(documentIssuer = null)
     }
 
     fun saveDocumentClientOrIssuerInUiState(documentClientOrIssuer: ClientOrIssuerState) {
+        if (_readOnly.value) return
         if (documentClientOrIssuer.type == ClientOrIssuerType.DOCUMENT_CLIENT)
             _documentUiState.value = _documentUiState.value.copy(documentClient = documentClientOrIssuer)
         else _documentUiState.value = _documentUiState.value.copy(documentIssuer = documentClientOrIssuer)

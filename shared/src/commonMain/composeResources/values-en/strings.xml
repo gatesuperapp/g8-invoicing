@@ -1339,4 +1339,9 @@
     <string name="gstore_quote_ex_premium_title_v2">Quotes are read-only</string>
     <string name="gstore_quote_ex_premium_body_v2">Your premium subscription has expired. Your quotes stay viewable and exportable, but you can no longer create, duplicate or edit them. To re-enable editing, renew your premium membership.</string>
     <string name="gstore_quote_ex_premium_cta_v2">Got it</string>
+
+    <!-- #46 — ex-premium read-only for sales orders -->
+    <string name="gstore_sales_order_ex_premium_title">Sales orders are read-only</string>
+    <string name="gstore_sales_order_ex_premium_body">Your premium subscription has expired. Your sales orders stay viewable and exportable, but you can no longer create, duplicate or edit them. To re-enable editing, renew your premium membership.</string>
+    <string name="gstore_sales_order_ex_premium_cta">Got it</string>
 </resources>
