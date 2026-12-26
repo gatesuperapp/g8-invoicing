@@ -1334,4 +1334,9 @@
     <string name="whats_new_26_pdf_description">On export: if a PDF with the same name already exists, a prompt asks whether you want to replace it.\n\nOn deletion: a prompt offers to remove the companion PDF too.</string>
     <string name="whats_new_26_grouping_title">Safer grouping</string>
     <string name="whats_new_26_grouping_description">When you group documents into an invoice, payment means are carried over automatically. And a prompt warns you if the documents don't all belong to the same person or company.</string>
+
+    <!-- #46 — ex-premium read-only for quotes (v2 keys) -->
+    <string name="gstore_quote_ex_premium_title_v2">Quotes are read-only</string>
+    <string name="gstore_quote_ex_premium_body_v2">Your premium subscription has expired. Your quotes stay viewable and exportable, but you can no longer create, duplicate or edit them. To re-enable editing, renew your premium membership.</string>
+    <string name="gstore_quote_ex_premium_cta_v2">Got it</string>
 </resources>

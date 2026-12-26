@@ -21,8 +21,13 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.a4a.g8invoicing.data.auth.ActivatedModulesRepository
+import com.a4a.g8invoicing.data.auth.SubscriptionRepository
 import com.a4a.g8invoicing.data.models.ClientOrIssuerType
 import com.a4a.g8invoicing.shared.resources.Res
+import com.a4a.g8invoicing.shared.resources.gstore_quote_ex_premium_body_v2
+import com.a4a.g8invoicing.shared.resources.gstore_quote_ex_premium_cta_v2
+import com.a4a.g8invoicing.shared.resources.gstore_quote_ex_premium_title_v2
 import com.a4a.g8invoicing.shared.resources.version_mismatch_client_message
 import com.a4a.g8invoicing.shared.resources.version_mismatch_client_title
 import com.a4a.g8invoicing.shared.resources.version_mismatch_keep_current
@@ -45,6 +50,7 @@ import com.a4a.g8invoicing.ui.viewmodels.ProductListViewModel
 import com.a4a.g8invoicing.ui.viewmodels.ProductType
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -71,6 +77,22 @@ fun NavGraphBuilder.quoteAddEdit(
             parameters = { parametersOf(itemId) }
         )
         val quoteUiState by quoteViewModel.quoteUiState.collectAsState()
+
+        // #46 — ex-premium read-only: user whose subscription has expired
+        // but who had MODULE_QUOTE activated keeps view + export access to
+        // existing quotes; the view model gates every mutation path.
+        // Computed once at mount so the flag doesn't flip mid-session.
+        val activatedModules = koinInject<ActivatedModulesRepository>()
+        val subscriptionRepository = koinInject<SubscriptionRepository>()
+        val everActivated by activatedModules.everActivated.collectAsState()
+        val isQuoteReadOnly = remember {
+            !subscriptionRepository.isPremium() &&
+                ActivatedModulesRepository.MODULE_QUOTE in everActivated
+        }
+        LaunchedEffect(isQuoteReadOnly) {
+            quoteViewModel.setReadOnly(isQuoteReadOnly)
+        }
+        var showQuoteReadOnlyNotice by remember { mutableStateOf(isQuoteReadOnly) }
 
         val clientOrIssuerListViewModel: ClientOrIssuerListViewModel = koinViewModel()
         val clientListUiState by clientOrIssuerListViewModel.clientsUiState.collectAsState()
@@ -538,5 +560,27 @@ fun NavGraphBuilder.quoteAddEdit(
         )
 
         FormValidationDialogHost(errorDialog)
+
+        // #46 — ex-premium read-only info dialog. One-shot at mount:
+        // informs the user they are viewing a locked quote. Dismissing just
+        // closes the modal — the viewmodel keeps gating silently on all
+        // mutation attempts. Export remains accessible from the header.
+        if (showQuoteReadOnlyNotice) {
+            AlertDialog(
+                onDismissRequest = { showQuoteReadOnlyNotice = false },
+                title = { Text(stringResource(Res.string.gstore_quote_ex_premium_title_v2)) },
+                text = {
+                    Text(
+                        text = stringResource(Res.string.gstore_quote_ex_premium_body_v2),
+                        style = MaterialTheme.typography.textCta,
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = { showQuoteReadOnlyNotice = false }) {
+                        Text(stringResource(Res.string.gstore_quote_ex_premium_cta_v2))
+                    }
+                },
+            )
+        }
     }
 }

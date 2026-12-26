@@ -34,6 +34,9 @@ import com.a4a.g8invoicing.data.auth.ActivatedModulesRepository
 import com.a4a.g8invoicing.data.auth.SubscriptionRepository
 import com.a4a.g8invoicing.data.models.TagUpdateOrCreationCase
 import com.a4a.g8invoicing.shared.resources.Res
+import com.a4a.g8invoicing.shared.resources.gstore_quote_ex_premium_body_v2
+import com.a4a.g8invoicing.shared.resources.gstore_quote_ex_premium_cta_v2
+import com.a4a.g8invoicing.shared.resources.gstore_quote_ex_premium_title_v2
 import com.a4a.g8invoicing.shared.resources.gstore_quote_trial_exhausted_body
 import com.a4a.g8invoicing.shared.resources.gstore_quote_trial_exhausted_cta
 import com.a4a.g8invoicing.shared.resources.gstore_quote_trial_exhausted_title
@@ -162,12 +165,6 @@ fun NavGraphBuilder.quoteList(
     }
 }
 
-// TODO(strings): move the FR literals below to shared/src/commonMain/composeResources/values/strings.xml
-// on the `translations` branch. Suggested keys:
-//   gstore_quote_ex_premium_title = "Compte premium requis"
-//   gstore_quote_ex_premium_body  = "Vos devis existants restent accessibles et exportables. Pour créer ou dupliquer de nouveaux devis, il faut être membre premium."
-//   gstore_quote_ex_premium_cta   = "D'accord"
-// Then replace the hardcoded strings in [QuoteExPremiumDialog] with stringResource(Res.string.*).
 @Composable
 private fun QuoteExPremiumDialog(onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
@@ -183,13 +180,13 @@ private fun QuoteExPremiumDialog(onDismiss: () -> Unit) {
                 horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = "Compte premium requis",
+                    text = stringResource(Res.string.gstore_quote_ex_premium_title_v2),
                     style = MaterialTheme.typography.textBodyBold.copy(fontWeight = FontWeight.Bold),
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    text = "Vos devis existants restent accessibles et exportables. Pour créer ou dupliquer de nouveaux devis, il faut être membre premium.",
+                    text = stringResource(Res.string.gstore_quote_ex_premium_body_v2),
                     style = MaterialTheme.typography.textBodySmall.copy(color = AppColors.textSecondary),
                     lineHeight = 20.sp,
                     textAlign = TextAlign.Center,
@@ -204,7 +201,7 @@ private fun QuoteExPremiumDialog(onDismiss: () -> Unit) {
                         containerColor = AppColors.accent,
                         contentColor = Color.White,
                     ),
-                ) { Text("D'accord") }
+                ) { Text(stringResource(Res.string.gstore_quote_ex_premium_cta_v2)) }
             }
         }
     }

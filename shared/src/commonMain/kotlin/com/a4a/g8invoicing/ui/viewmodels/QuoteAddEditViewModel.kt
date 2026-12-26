@@ -40,6 +40,17 @@ class QuoteAddEditViewModel(
     private val _documentUiState = MutableStateFlow(QuoteState())
     val quoteUiState: StateFlow<QuoteState> = _documentUiState
 
+    // #46 — ex-premium read-only gate. Set by NavGraphQuoteAddEdit at mount
+    // from (!isPremium && MODULE_QUOTE in everActivated). When true, every
+    // public mutation below early-returns so an ex-premium user can view
+    // and export existing quotes but not modify them (delete stays open,
+    // handled on the list screen). autoSaveInLocalDb is harmless here —
+    // it emits on _documentUiState changes, which no mutation produces
+    // while readOnly is true.
+    private val _readOnly = MutableStateFlow(false)
+    val readOnly: StateFlow<Boolean> = _readOnly
+    fun setReadOnly(value: Boolean) { _readOnly.value = value }
+
     init {
         autoSaveInLocalDb()
         try {
@@ -85,6 +96,7 @@ class QuoteAddEditViewModel(
 
     // See InvoiceAddEditViewModel.clearRetentionsInDb.
     suspend fun clearRetentionsInDb() {
+        if (_readOnly.value) return
         _documentUiState.value.documentId?.toLong()?.let { id ->
             documentDataSource.deleteAllRetentions(id)
         }
@@ -92,6 +104,7 @@ class QuoteAddEditViewModel(
 
     // See InvoiceAddEditViewModel.seedDefaultRetentionsInDb.
     suspend fun seedDefaultRetentionsInDb(issuer: ClientOrIssuerState) {
+        if (_readOnly.value) return
         val id = _documentUiState.value.documentId?.toLong() ?: return
         val defaults = defaultRetentionsForIssuer(
             issuer,
@@ -111,6 +124,7 @@ class QuoteAddEditViewModel(
     // null from the resolver — same UX as invoices (user then has to type
     // the mention manually via the text menu).
     suspend fun seedDefaultVatExemptionTextInDb(issuer: ClientOrIssuerState) {
+        if (_readOnly.value) return
         val id = _documentUiState.value.documentId?.toLong() ?: return
         val country = issuer.addresses?.firstOrNull()?.countryCode
         val default = com.a4a.g8invoicing.data.models.resolveVatExemptionText(country) ?: return
@@ -124,6 +138,7 @@ class QuoteAddEditViewModel(
         index: Int,
         retention: com.a4a.g8invoicing.ui.states.RetentionState,
     ) {
+        if (_readOnly.value) return
         val current = _documentUiState.value.retentions.toMutableList()
         if (index in current.indices) {
             current[index] = retention.copy(sortOrder = index)
@@ -138,6 +153,7 @@ class QuoteAddEditViewModel(
     }
 
     fun toggleRetentionHiddenAt(index: Int) {
+        if (_readOnly.value) return
         val current = _documentUiState.value.retentions.toMutableList()
         if (index in current.indices) {
             current[index] = current[index].copy(hidden = !current[index].hidden)
@@ -165,6 +181,7 @@ class QuoteAddEditViewModel(
     }
 
     fun updateUiState(screenElement: ScreenElement, value: Any) {
+        if (_readOnly.value) return
         _documentUiState.value =
             updateQuoteUiState(_documentUiState.value, screenElement, value)
     }
@@ -190,11 +207,13 @@ class QuoteAddEditViewModel(
     // Mirror of InvoiceAddEditViewModel.setDocumentFont — persists font_family
     // on the quote row via the standard update path.
     fun setDocumentFont(fontId: String?) {
+        if (_readOnly.value) return
         _documentUiState.value = _documentUiState.value.copy(fontFamily = fontId)
         updateQuoteInLocalDb()
     }
 
     suspend fun saveDocumentProductInLocalDbAndGetId(documentProduct: DocumentProductState): Int? {
+        if (_readOnly.value) return null
         val currentDocumentId = _documentUiState.value.documentId?.toLong()
         if (currentDocumentId == null) {
             return null
@@ -211,6 +230,7 @@ class QuoteAddEditViewModel(
     }
 
     fun updateDocumentProductsOrderInUiStateAndDb(updatedProducts: List<DocumentProductState>) {
+        if (_readOnly.value) return
         viewModelScope.launch {
             try {
                 val productsWithUpdatedSortOrder = updatedProducts.mapIndexed { index, product ->
@@ -235,6 +255,7 @@ class QuoteAddEditViewModel(
     }
 
     fun removeDocumentProductFromLocalDb(documentProductId: Int) {
+        if (_readOnly.value) return
         deleteJob?.cancel()
         deleteJob = viewModelScope.launch {
             try {
@@ -252,6 +273,7 @@ class QuoteAddEditViewModel(
     }
 
     fun removeDocumentProductFromUiState(documentProductId: Int) {
+        if (_readOnly.value) return
         try {
             val list = _documentUiState.value.documentProducts
                 ?.filterNot { it.id == documentProductId }?.toMutableList()
@@ -271,6 +293,7 @@ class QuoteAddEditViewModel(
     }
 
     fun saveDocumentProductInUiState(documentProduct: DocumentProductState) {
+        if (_readOnly.value) return
         try {
             val list = _documentUiState.value.documentProducts
             var maxId = 1
@@ -300,6 +323,7 @@ class QuoteAddEditViewModel(
     }
 
     fun saveDocumentClientOrIssuerInLocalDb(documentClientOrIssuer: ClientOrIssuerState) {
+        if (_readOnly.value) return
         saveJob?.cancel()
         saveJob = viewModelScope.launch {
             try {
@@ -330,6 +354,7 @@ class QuoteAddEditViewModel(
     }
 
     fun removeDocumentClientOrIssuerFromLocalDb(type: ClientOrIssuerType) {
+        if (_readOnly.value) return
         deleteJob?.cancel()
         deleteJob = viewModelScope.launch {
             try {
@@ -350,6 +375,7 @@ class QuoteAddEditViewModel(
     }
 
     fun removeDocumentClientOrIssuerFromUiState(type: ClientOrIssuerType) {
+        if (_readOnly.value) return
         if (type == ClientOrIssuerType.DOCUMENT_CLIENT)
             _documentUiState.value = _documentUiState.value.copy(
                 documentClient = null
@@ -360,6 +386,7 @@ class QuoteAddEditViewModel(
     }
 
     fun saveDocumentClientOrIssuerInUiState(documentClientOrIssuer: ClientOrIssuerState) {
+        if (_readOnly.value) return
         if (documentClientOrIssuer.type == ClientOrIssuerType.DOCUMENT_CLIENT)
             _documentUiState.value = _documentUiState.value.copy(
                 documentClient = documentClientOrIssuer
