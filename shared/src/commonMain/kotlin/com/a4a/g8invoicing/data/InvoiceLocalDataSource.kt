@@ -178,16 +178,31 @@ class InvoiceLocalDataSource(
                 )
             }?.takeIf { it.isNotEmpty() }
             // 3-way payment terms — each field is seeded independently from
-            // the last invoice's corresponding column (so a user who only
-            // customised "pénalités de retard" keeps the other two on their
-            // localised defaults instead of getting blanks). Language guard
-            // above; a user who switched from FR to EN gets fresh EN defaults
+            // the last invoice's corresponding column. Language guard above:
+            // a user who switched from FR to EN gets fresh EN defaults
             // instead of their old French wording.
-            val reusedRecoveryFees = reusableWithLang?.payment_terms_recovery_fees?.takeIf { it.isNotEmpty() }
-            val reusedLateFees = reusableWithLang?.payment_terms_late_fees?.takeIf { it.isNotEmpty() }
-            val reusedDiscount = reusableWithLang?.payment_terms_discount?.takeIf { it.isNotEmpty() }
+            //
+            // Empty is a user intent (= they cleared the field) and must be
+            // preserved as-is. The previous `takeIf { it.isNotEmpty() }`
+            // filter treated empty the same as "no prior invoice" and the
+            // localised default came back on every new doc. Now the fall-
+            // through fires only when the prior-invoice row is absent
+            // (fresh issuer / language switch), not when its stored value
+            // happens to be empty.
+            val reusedRecoveryFees =
+                if (reusableWithLang != null) reusableWithLang.payment_terms_recovery_fees.orEmpty() else null
+            val reusedLateFees =
+                if (reusableWithLang != null) reusableWithLang.payment_terms_late_fees.orEmpty() else null
+            val reusedDiscount =
+                if (reusableWithLang != null) reusableWithLang.payment_terms_discount.orEmpty() else null
             val lastTerms = getLastInvoicePaymentTerms()
                 ?.takeIf { it.format_locale == currentAppLocale }
+            val globalRecoveryFees =
+                if (lastTerms != null) lastTerms.payment_terms_recovery_fees.orEmpty() else null
+            val globalLateFees =
+                if (lastTerms != null) lastTerms.payment_terms_late_fees.orEmpty() else null
+            val globalDiscount =
+                if (lastTerms != null) lastTerms.payment_terms_discount.orEmpty() else null
 
             val newInvoiceState = InvoiceState(
                 documentNumber = TextFieldValue(
@@ -218,17 +233,17 @@ class InvoiceLocalDataSource(
                 paymentBankSegments = reusedBankSegments ?: emptyList(),
                 paymentTermsRecoveryFees = TextFieldValue(
                     reusedRecoveryFees
-                        ?: lastTerms?.payment_terms_recovery_fees?.takeIf { it.isNotEmpty() }
+                        ?: globalRecoveryFees
                         ?: getString(Res.string.payment_terms_recovery_fees_default)
                 ),
                 paymentTermsLateFees = TextFieldValue(
                     reusedLateFees
-                        ?: lastTerms?.payment_terms_late_fees?.takeIf { it.isNotEmpty() }
+                        ?: globalLateFees
                         ?: getString(Res.string.payment_terms_late_fees_default)
                 ),
                 paymentTermsDiscount = TextFieldValue(
                     reusedDiscount
-                        ?: lastTerms?.payment_terms_discount?.takeIf { it.isNotEmpty() }
+                        ?: globalDiscount
                         ?: getString(Res.string.payment_terms_discount_default)
                 ),
                 // Frozen at creation. Falls back to the master id of the
@@ -402,16 +417,16 @@ class InvoiceLocalDataSource(
     }
 
     /**
-     * Seed the 3 payment-terms fields for a brand-new invoice: last-invoice
-     * value if non-empty AND written in the same app language, else the
-     * localised default. Called by convertDeliveryNotesToInvoice /
-     * convertQuotesToInvoice — createNew has its own per-issuer variant.
+     * Seed the 3 payment-terms fields for a brand-new invoice from the last
+     * invoice (same app language), falling back to the localised default
+     * only when no prior invoice exists in that language. Called by
+     * convertDeliveryNotesToInvoice / convertQuotesToInvoice — createNew has
+     * its own per-issuer variant.
      *
-     * Language guard: previously-frozen terms are only carried over when the
-     * previous doc's format_locale matches the current app language. If the
-     * user has since switched language, we let getString() serve the
-     * defaults in the new language instead of showing a stale FR wording on
-     * an EN invoice.
+     * Empty is a user intent (= they cleared the field) and must be
+     * preserved as-is. Fall-through to the default fires only when the
+     * prior-invoice row is absent (fresh install / language switch), not
+     * when its stored value happens to be empty.
      */
     private suspend fun seedPaymentTermsForNewInvoice(): Triple<TextFieldValue, TextFieldValue, TextFieldValue> {
         val last = getLastInvoicePaymentTerms()
@@ -419,15 +434,15 @@ class InvoiceLocalDataSource(
         val reusable = last.takeIf { sameLanguage }
         return Triple(
             TextFieldValue(
-                reusable?.payment_terms_recovery_fees?.takeIf { it.isNotEmpty() }
+                reusable?.let { it.payment_terms_recovery_fees.orEmpty() }
                     ?: getString(Res.string.payment_terms_recovery_fees_default)
             ),
             TextFieldValue(
-                reusable?.payment_terms_late_fees?.takeIf { it.isNotEmpty() }
+                reusable?.let { it.payment_terms_late_fees.orEmpty() }
                     ?: getString(Res.string.payment_terms_late_fees_default)
             ),
             TextFieldValue(
-                reusable?.payment_terms_discount?.takeIf { it.isNotEmpty() }
+                reusable?.let { it.payment_terms_discount.orEmpty() }
                     ?: getString(Res.string.payment_terms_discount_default)
             ),
         )
