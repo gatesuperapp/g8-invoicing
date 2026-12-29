@@ -140,6 +140,7 @@ getLastQuotePaymentReuseForIssuer:
 SELECT q.payment_terms_recovery_fees, q.payment_terms_late_fees, q.payment_terms_discount,
        q.payment_means_selections,
        q.payment_means_label, q.payment_means_other_checked, q.payment_bank_label,
+       q.payment_means_hidden, q.payment_bank_hidden,
        q.vat_exemption_text,
        q.format_locale,
        (SELECT a.country_code

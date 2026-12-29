@@ -170,6 +170,11 @@ class QuoteLocalDataSource(
                     com.a4a.g8invoicing.data.models.PaymentMeans.CASH.chipId,
                 ),
                 paymentMeansOtherChecked = (reuse?.payment_means_other_checked ?: 0L) != 0L,
+                // Carry the two "hide" toggles over from the previous
+                // per-issuer quote (user kept them off / on explicitly).
+                // Language-independent, so no reusableWithLang gate.
+                paymentMeansHidden = (reuse?.payment_means_hidden ?: 0L) != 0L,
+                paymentBankHidden = (reuse?.payment_bank_hidden ?: 0L) != 0L,
                 paymentMeansSegments = reusedSegments
                     ?: com.a4a.g8invoicing.data.models.defaultPaymentSegments(
                         getString(Res.string.document_payment_means_default_label)
