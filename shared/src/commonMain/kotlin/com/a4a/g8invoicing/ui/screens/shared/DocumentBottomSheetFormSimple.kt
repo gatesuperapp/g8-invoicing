@@ -23,6 +23,7 @@ import com.a4a.g8invoicing.shared.resources.document_modal_product_cancel
 import com.a4a.g8invoicing.shared.resources.document_modal_product_save
 import com.a4a.g8invoicing.ui.shared.ScreenElement
 import com.a4a.g8invoicing.ui.theme.textCta
+import com.a4a.g8invoicing.ui.theme.textCtaDisabled
 import org.jetbrains.compose.resources.stringResource
 
 
@@ -40,6 +41,10 @@ fun DocumentBottomSheetFormSimple(
     // immediately, so there's nothing to Save and nothing to revert.
     // Dismiss goes through swipe-down / system back press → onDismissRequest.
     showActions: Boolean = true,
+    // isDoneEnabled = false renders the Save link in a muted style and
+    // suppresses the click — used to require non-empty input before letting
+    // the user commit (e.g. free-text block edit).
+    isDoneEnabled: Boolean = true,
 ) {
     // With Cancel/Save actions the user's edits are pending until they
     // explicitly confirm — shouldDismissOnClickOutside=false blocks the scrim
@@ -105,12 +110,15 @@ fun DocumentBottomSheetFormSimple(
 
                     if (showActions && !isDatePicker)
                         Text(
-                            style = MaterialTheme.typography.textCta,
+                            style = if (isDoneEnabled) MaterialTheme.typography.textCta
+                                    else MaterialTheme.typography.textCtaDisabled,
                             modifier = Modifier
                                 .padding(top = 32.dp, bottom = 20.dp)
-                                .clickable {
-                                    onClickDone(screenElement)
-                                }
+                                .then(
+                                    if (isDoneEnabled) Modifier.clickable {
+                                        onClickDone(screenElement)
+                                    } else Modifier
+                                )
                                 .align(Alignment.TopEnd),
                             text = stringResource(Res.string.document_modal_product_save)
                         )

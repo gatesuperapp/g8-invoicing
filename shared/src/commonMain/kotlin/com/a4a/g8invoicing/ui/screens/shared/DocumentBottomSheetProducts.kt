@@ -65,6 +65,10 @@ fun DocumentBottomSheetProducts(
     // notes and quotes don't carry withholding).
     onSaveRetention: (Int, RetentionState) -> Unit = { _, _ -> },
     onToggleRetentionHidden: (Int) -> Unit = {},
+    // #45 free-text block. Both null → the UI hides the add-text button and
+    // routes free-text row clicks through the normal product form (fallback).
+    onAddFreeText: ((text: String, preserveOnNext: Boolean) -> Unit)? = null,
+    onUpdateFreeText: ((id: Int, text: String, preserveOnNext: Boolean) -> Unit)? = null,
 ) {
     // NSC: at fullscreen, downward leftover from the LazyList → collapse to
     // half instead of dismissing. See DocumentBottomSheetTextElements for
@@ -133,16 +137,30 @@ fun DocumentBottomSheetProducts(
         var editingRetentionIndex: Int? by remember { mutableStateOf(null) }
         val editingRetention = editingRetentionIndex?.let { retentions.getOrNull(it) }
 
+        // #45 free-text modal. null = closed; non-null = open. The payload holds
+        // the current block (editing) or a null-id block (creating).
+        var freeTextEditing: FreeTextBlock? by remember { mutableStateOf(null) }
+        var freeTextModalOpen by remember { mutableStateOf(false) }
+
         // List of selected products
         DocumentBottomSheetProductsChosen(
             list = params.first ?: emptyList(),
             onClickChooseExisting = {
                 isProductListVisible = true
             },
-            onClickDocumentProduct = {
-                onClickDocumentProduct(it)
-                typeOfCreation = DocumentBottomSheetTypeOfForm.EDIT_PRODUCT
-                onShowDocumentForm(true)
+            onClickDocumentProduct = { product ->
+                if (product.freeText != null && onUpdateFreeText != null) {
+                    freeTextEditing = FreeTextBlock(
+                        id = product.id,
+                        text = product.freeText?.text.orEmpty(),
+                        preserveOnNext = product.preserveOnNext,
+                    )
+                    freeTextModalOpen = true
+                } else {
+                    onClickDocumentProduct(product)
+                    typeOfCreation = DocumentBottomSheetTypeOfForm.EDIT_PRODUCT
+                    onShowDocumentForm(true)
+                }
             },
             onClickDelete = onClickDeleteDocumentProduct,
             onOrderChange = onOrderChange,
@@ -156,6 +174,27 @@ fun DocumentBottomSheetProducts(
             },
             onToggleRetentionHidden = onToggleRetentionHidden,
         )
+        if (freeTextModalOpen) {
+            DocumentBottomSheetFreeTextEdit(
+                initial = freeTextEditing,
+                onDismiss = { freeTextModalOpen = false },
+                onValidate = { text, preserve ->
+                    val editingId = freeTextEditing?.id
+                    if (editingId != null) {
+                        onUpdateFreeText?.invoke(editingId, text, preserve)
+                    } else {
+                        onAddFreeText?.invoke(text, preserve)
+                    }
+                    freeTextModalOpen = false
+                    // Also close the picker: when the user came through the
+                    // picker's "Texte" row, validation should bring them back
+                    // to the main items sheet without leaving an empty picker
+                    // layered underneath. Harmless when the modal was opened
+                    // from a row-edit path (picker wasn't open).
+                    isProductListVisible = false
+                },
+            )
+        }
         // List of all products to chose from
         if (isProductListVisible) {
             ProductPickerBottomSheet(
@@ -164,6 +203,12 @@ fun DocumentBottomSheetProducts(
                 onDismiss = { isProductListVisible = false },
                 filterCategoryId = pickerFilterCategoryId,
                 onFilterCategoryIdChange = { pickerFilterCategoryId = it },
+                onClickAddFreeText = if (onAddFreeText != null) {
+                    {
+                        freeTextEditing = null
+                        freeTextModalOpen = true
+                    }
+                } else null,
                 onSelect = {
                     onClickProduct(it)
                     typeOfCreation = DocumentBottomSheetTypeOfForm.ADD_EXISTING_PRODUCT

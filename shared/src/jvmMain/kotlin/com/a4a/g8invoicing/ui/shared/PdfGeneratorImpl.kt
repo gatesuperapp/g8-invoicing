@@ -1107,10 +1107,10 @@ class PdfGeneratorImpl(
                             TextAlignment.LEFT, true, isSpan = true, spanColumns = columnCount
                         )
                     }
-                    addProductRows(products.filter { it.linkedDocNumber == docNumber }, table, displayUnitColumn, displayTaxColumn, currencyCode, formatLocale)
+                    addProductRows(products.filter { it.linkedDocNumber == docNumber }, table, displayUnitColumn, displayTaxColumn, currencyCode, formatLocale, columnCount)
                 }
             } else {
-                addProductRows(products, table, displayUnitColumn, displayTaxColumn, currencyCode, formatLocale)
+                addProductRows(products, table, displayUnitColumn, displayTaxColumn, currencyCode, formatLocale, columnCount)
             }
 
             return table
@@ -1127,8 +1127,24 @@ class PdfGeneratorImpl(
         displayTaxColumn: Boolean,
         currencyCode: String,
         formatLocale: String?,
+        columnCount: Int,
     ) {
         products.forEach { product ->
+            if (product.freeText != null) {
+                // Free-text block: a single row spanning every column, matching
+                // the linked-doc header visual (#45). An empty freeText still
+                // emits a merged (blank) row so the editor stays consistent
+                // with the row visual.
+                table.addCustomCell(
+                    product.freeText?.text.orEmpty(),
+                    TextAlignment.LEFT,
+                    isBold = false,
+                    isSpan = true,
+                    spanColumns = columnCount,
+                )
+                return@forEach
+            }
+
             val itemName = Paragraph(Text(product.name.text)).setFixedLeading(10F)
             val spacing = Paragraph("\n").setFixedLeading(4F)
             val descriptionText = product.description?.text

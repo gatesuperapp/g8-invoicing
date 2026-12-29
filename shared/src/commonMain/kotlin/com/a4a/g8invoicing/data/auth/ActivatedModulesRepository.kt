@@ -277,6 +277,14 @@ class ActivatedModulesRepository(
         // under the product name in the list.
         const val MODULE_PRODUCT_CATEGORIES = "product_categories"
 
+        // #45 (2.7) — free text blocks in the product table. When active, the
+        // items bottom sheet surfaces a secondary "Ajouter un texte" entry
+        // that inserts a full-row note between product lines. Toggling the
+        // module OFF only hides the entry point — existing blocks on
+        // previously-created docs still render and can be edited or deleted
+        // (persistence is independent of module state).
+        const val MODULE_FREE_TEXT_BLOCK = "free_text_block"
+
         // Recurring database backup to a user-chosen folder (Nextcloud,
         // local, SD card, Syncthing — any DocumentsProvider exposed via
         // SAF). Free module. Activation opens the SAF tree picker, runs
@@ -298,6 +306,7 @@ class ActivatedModulesRepository(
             MODULE_MULTI_ENTREPRISE,
             MODULE_FONT,
             MODULE_BACKUP_RECURRING,
+            MODULE_FREE_TEXT_BLOCK,
         )
 
         // Modules seeded into the activated set the first time the app boots after this

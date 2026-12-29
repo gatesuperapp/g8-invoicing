@@ -340,6 +340,40 @@ class InvoiceAddEditViewModel(
         }
     }
 
+    // A free-text block is a DocumentProductState with freeText non-null and
+    // stubbed numeric fields (name blank, quantity zero). The UI + PDF render
+    // it as a full-width note; price aggregation ignores zero-quantity rows.
+    suspend fun addFreeTextBlock(text: String, preserveOnNext: Boolean): Int? {
+        val stub = DocumentProductState(
+            name = TextFieldValue(""),
+            quantity = com.ionspin.kotlin.bignum.decimal.BigDecimal.ZERO,
+            freeText = TextFieldValue(text),
+            preserveOnNext = preserveOnNext,
+        )
+        val savedId = saveDocumentProductInLocalDbAndGetId(stub) ?: return null
+        saveDocumentProductInUiState(stub.copy(id = savedId))
+        return savedId
+    }
+
+    fun updateFreeTextBlock(id: Int, text: String, preserveOnNext: Boolean) {
+        viewModelScope.launch {
+            try {
+                val current = _documentUiState.value.documentProducts
+                    ?.firstOrNull { it.id == id } ?: return@launch
+                val updated = current.copy(
+                    freeText = TextFieldValue(text),
+                    preserveOnNext = preserveOnNext,
+                )
+                documentProductDataSource.updateDocumentProduct(updated)
+                val newList = _documentUiState.value.documentProducts
+                    ?.map { if (it.id == id) updated else it }
+                _documentUiState.update { it.copy(documentProducts = newList) }
+            } catch (e: Exception) {
+                // Error handling
+            }
+        }
+    }
+
     fun updateDocumentProductsOrderInUiStateAndDb(updatedProducts: List<DocumentProductState>) {
         viewModelScope.launch {
             try {

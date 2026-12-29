@@ -243,6 +243,24 @@ fun DocumentProductsRows(
     formatLocale: String? = null,
 ) {
     tableData.forEach { data ->
+        if (data.freeText != null) {
+            // Free-text block: one row that merges every column and renders
+            // the text left-aligned, matching the "FACT0001 - BL001" linked
+            // row visual. An empty string still renders as a merged (blank)
+            // row so clearing the text in the editor doesn't fall back to
+            // the regular product columns.
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                TableCell(
+                    text = data.freeText?.text.orEmpty(),
+                    weight = 1f,
+                    alignEnd = false,
+                )
+            }
+            return@forEach
+        }
 
         Row(
             Modifier

@@ -1,0 +1,14 @@
+-- Migration 12 → 13 (release 2.7) — Free text block in product table (#45).
+-- Add two columns to DocumentProduct so a row can represent either a
+-- regular product line (free_text IS NULL) or a free-text block
+-- (free_text IS NOT NULL). On a free-text row, name/quantity/price/tax/unit
+-- are not meaningful and the UI + PDF render the block spanning every
+-- column. preserve_on_next flags blocks that should be copied onto the
+-- next doc of the same type on createNew (per-issuer for invoices, global
+-- last for the four other doc types).
+--
+-- ADD COLUMN is enough — no existing row needs backfilling: free_text
+-- stays NULL (= regular product), preserve_on_next stays 0 (= don't carry).
+
+ALTER TABLE DocumentProduct ADD COLUMN free_text TEXT;
+ALTER TABLE DocumentProduct ADD COLUMN preserve_on_next INTEGER NOT NULL DEFAULT 0;

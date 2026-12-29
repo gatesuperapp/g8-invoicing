@@ -35,6 +35,15 @@ data class DocumentProductState(
     // master products row (either the one being created when productId is null
     // or the existing one when sync-to-master is on).
     var category: ProductCategoryState? = null,
+    // #45 (2.7) — free-text block. When non-null, this row is rendered as
+    // a full-width note instead of a product line; name/quantity/price
+    // fields are stubbed (name = "", quantity = 0) and ignored by the UI
+    // + PDF.
+    var freeText: TextFieldValue? = null,
+    // Flags a free-text block to be copied onto the next doc of the same
+    // type at createNew — per-issuer for invoices, global last for the
+    // other four types. Ignored when freeText is null.
+    var preserveOnNext: Boolean = false,
 )
 
 /**

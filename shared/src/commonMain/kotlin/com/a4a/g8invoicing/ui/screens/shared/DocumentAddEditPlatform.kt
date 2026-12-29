@@ -59,4 +59,6 @@ expect fun DocumentAddEditPlatform(
     onSaveRetention: (Int, com.a4a.g8invoicing.ui.states.RetentionState) -> Unit = { _, _ -> },
     onToggleRetentionHidden: (Int) -> Unit = {},
     onFontSelect: (com.a4a.g8invoicing.ui.theme.DocumentFont) -> Unit = {},
+    onAddFreeText: ((text: String, preserveOnNext: Boolean) -> Unit)? = null,
+    onUpdateFreeText: ((id: Int, text: String, preserveOnNext: Boolean) -> Unit)? = null,
 )

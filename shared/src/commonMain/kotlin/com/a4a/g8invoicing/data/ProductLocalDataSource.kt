@@ -243,7 +243,9 @@ class ProductLocalDataSource(
                         unit_code = documentProduct.unitCode,
                         type = documentProduct.type?.name,
                         tax_rate = documentProduct.taxRate?.doubleValue(false),
-                        price_without_tax = documentProduct.priceWithoutTax?.doubleValue(false)
+                        price_without_tax = documentProduct.priceWithoutTax?.doubleValue(false),
+                        free_text = documentProduct.freeText?.text,
+                        preserve_on_next = if (documentProduct.preserveOnNext) 1L else 0L,
                     )
                 }
             } catch (cause: Throwable) {
@@ -513,6 +515,10 @@ fun DocumentProduct.transformIntoEditableDocumentProduct(
         linkedDate = linkedDate,
         linkedDocNumber = linkedDocNumber,
         linkedDocType = linkedDocType,
-        sortOrder = sortOrder
+        sortOrder = sortOrder,
+        // #45 — free-text block fields pulled straight from the row; the
+        // UI branches on freeText != null to decide product vs note render.
+        freeText = this.free_text?.let { TextFieldValue(it) },
+        preserveOnNext = this.preserve_on_next != 0L,
     )
 }

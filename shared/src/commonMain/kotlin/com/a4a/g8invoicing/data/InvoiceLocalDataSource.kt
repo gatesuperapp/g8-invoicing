@@ -261,8 +261,43 @@ class InvoiceLocalDataSource(
                 saveTag(id, newInvoiceState) // saveTag is suspend
                 saveInfoInOtherTables(id, newInvoiceState) // saveInfoInOtherTables is suspend
                 saveRetentionsForInvoice(id, reusedRetentions)
+                existingIssuer?.originalClientOrIssuerId?.toLong()?.let { masterId ->
+                    carryPreservedFreeTextBlocks(masterId, id)
+                }
             }
             newInvoiceId // Return the ID
+        }
+    }
+
+    // #45 (2.7) — clones preserve_on_next free-text blocks from the most
+    // recent invoice for this master issuer into [newInvoiceId]. Issuer-scoped
+    // reuse keeps per-company footers / disclaimers separated when a user
+    // juggles multiple entreprises. No-op when the previous invoice has no
+    // preserved blocks (the SQL returns an empty list).
+    private suspend fun carryPreservedFreeTextBlocks(
+        masterIssuerId: Long,
+        newInvoiceId: Long,
+    ) {
+        try {
+            val blocks = invoiceQueries.getPreservedFreeTextBlocksForIssuer(
+                master_issuer_id = masterIssuerId,
+                exclude_invoice_id = newInvoiceId,
+            ).executeAsList()
+            blocks.forEach { row ->
+                val stub = DocumentProductState(
+                    name = TextFieldValue(""),
+                    quantity = BigDecimal.ZERO,
+                    freeText = TextFieldValue(row.free_text.orEmpty()),
+                    preserveOnNext = true,
+                )
+                saveDocumentProductInDbAndLinkToDocument(
+                    documentProduct = stub,
+                    documentId = newInvoiceId,
+                )
+            }
+        } catch (_: Exception) {
+            // Error handling — carry-over is best-effort; a failure shouldn't
+            // abort the invoice creation.
         }
     }
 
@@ -761,6 +796,9 @@ class InvoiceLocalDataSource(
                         saveInfoInOtherTables(id, deliveryNote)
                     }
                     saveRetentionsForInvoice(id, reusedRetentions)
+                    issuer?.originalClientOrIssuerId?.toLong()?.let { masterId ->
+                        carryPreservedFreeTextBlocks(masterId, id)
+                    }
                 }
                 newInvoiceId
             } catch (e: Exception) {
@@ -900,6 +938,9 @@ class InvoiceLocalDataSource(
                             )
                         }
                     }
+                    issuer?.originalClientOrIssuerId?.toLong()?.let { masterId ->
+                        carryPreservedFreeTextBlocks(masterId, id)
+                    }
                 }
                 newInvoiceId
             } catch (e: Exception) {
@@ -1021,6 +1062,9 @@ class InvoiceLocalDataSource(
                                 documentId = id,
                             )
                         }
+                    }
+                    issuer?.originalClientOrIssuerId?.toLong()?.let { masterId ->
+                        carryPreservedFreeTextBlocks(masterId, id)
                     }
                 }
                 newInvoiceId
@@ -1704,7 +1748,9 @@ fun saveDocumentProductInDbAndLink(
         unit = documentProduct.unit?.text,
         unit_code = documentProduct.unitCode,
         type = documentProduct.type?.name,
-        product_id = documentProduct.productId?.toLong()
+        product_id = documentProduct.productId?.toLong(),
+        free_text = documentProduct.freeText?.text,
+        preserve_on_next = if (documentProduct.preserveOnNext) 1L else 0L,
     )
     // Get the id after inserting
     newDocumentProductId = documentProductQueries.getLastInsertedRowId().executeAsOneOrNull()

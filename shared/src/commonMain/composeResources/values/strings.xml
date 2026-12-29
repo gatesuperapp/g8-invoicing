@@ -124,7 +124,8 @@
     <string name="document_bottom_sheet_picker_title_client">Client·es</string>
     <string name="document_bottom_sheet_picker_title_issuer">Émetteur·ices</string>
     <string name="document_bottom_sheet_picker_title_product">Produits</string>
-    <string name="document_bottom_sheet_add_product">Ajouter un produit</string>
+    <string name="document_bottom_sheet_add_product">Ajouter une ligne</string>
+    <string name="document_bottom_sheet_picker_title_free_text">Texte libre</string>
     <string name="document_bottom_sheet_document_product_add">Choisir dans ma liste</string>
     <string name="document_modal_product_cancel">Annuler</string>
     <string name="document_modal_product_save">Valider</string>
@@ -1576,4 +1577,15 @@ Une erreur s'est produite :
     <string name="gstore_sales_order_ex_premium_title">Bons de commande en lecture seule</string>
     <string name="gstore_sales_order_ex_premium_body">Ton abonnement premium n'est plus actif. Tes bons de commande restent consultables et exportables, mais tu ne peux plus en créer, dupliquer ni modifier. Pour réactiver l'édition, deviens à nouveau membre premium.</string>
     <string name="gstore_sales_order_ex_premium_cta">D'accord</string>
+
+    <!-- #45 — free text block in product table -->
+    <string name="document_bottom_sheet_add_free_text">Ajouter un texte</string>
+    <string name="free_text_edit_title_new">Nouveau texte</string>
+    <string name="free_text_edit_title_edit">Modifier le texte</string>
+    <string name="free_text_edit_placeholder">Ton texte libre…</string>
+    <string name="free_text_edit_preserve_switch">Afficher sur les prochaines factures</string>
+    <string name="free_text_edit_save">Valider</string>
+    <string name="gstore_module_free_text_block_title">Texte libre</string>
+    <string name="gstore_module_free_text_block_desc">Ajout de texte dans les lignes du tableau produit.</string>
+    <string name="gstore_module_free_text_block_detail">Active ce module pour permettre l'ajout de lignes de texte dans le tableau des produits des documents. L'option « Afficher sur les prochaines factures » reporte automatiquement le texte sur la prochaine facture.</string>
 </resources>

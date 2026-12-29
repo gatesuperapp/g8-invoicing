@@ -21,6 +21,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.a4a.g8invoicing.data.auth.ActivatedModulesRepository
 import com.a4a.g8invoicing.data.models.ClientOrIssuerType
 import com.a4a.g8invoicing.shared.resources.Res
 import com.a4a.g8invoicing.shared.resources.version_mismatch_client_message
@@ -45,6 +46,7 @@ import com.a4a.g8invoicing.ui.viewmodels.ProductListViewModel
 import com.a4a.g8invoicing.ui.viewmodels.ProductType
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -95,6 +97,14 @@ fun NavGraphBuilder.invoiceAddEdit(
         LaunchedEffect(showProductType) {
             productAddEditViewModel.setShowProductType(showProductType)
         }
+
+        // #45 (2.7) — free-text block entry point is gated by the gStore
+        // module. Existing blocks on prior invoices still render + remain
+        // editable / deletable regardless (the row-click + update + delete
+        // paths are always wired).
+        val activatedModules = koinInject<ActivatedModulesRepository>()
+        val activatedSet by activatedModules.state.collectAsState()
+        val freeTextModuleOn = ActivatedModulesRepository.MODULE_FREE_TEXT_BLOCK in activatedSet
 
         var showDocumentForm by remember { mutableStateOf(false) }
 
@@ -573,6 +583,17 @@ fun NavGraphBuilder.invoiceAddEdit(
             },
             onFontSelect = { font ->
                 invoiceViewModel.setDocumentFont(font.id)
+            },
+            // Gated by the gStore module. When off, the "Ajouter un texte"
+            // button is hidden in the items sheet but existing blocks on this
+            // doc keep rendering (and onUpdateFreeText below stays wired).
+            onAddFreeText = if (freeTextModuleOn) {
+                { text, preserve ->
+                    scope.launch { invoiceViewModel.addFreeTextBlock(text, preserve) }
+                }
+            } else null,
+            onUpdateFreeText = { id, text, preserve ->
+                invoiceViewModel.updateFreeTextBlock(id, text, preserve)
             },
         )
 

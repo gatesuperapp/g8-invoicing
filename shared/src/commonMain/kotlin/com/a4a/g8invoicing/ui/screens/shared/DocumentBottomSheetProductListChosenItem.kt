@@ -106,18 +106,30 @@ fun DocumentBottomSheetProductListChosenItem(
             horizontalArrangement = Arrangement.spacedBy(space = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = documentProduct.quantity.stripTrailingZeros().toPlainString()
-                    .replace(".", ","),
-                fontWeight = FontWeight.SemiBold,
-            )
-            Text(
-                modifier = Modifier.weight(1F),
-                text = documentProduct.name.text,
-                style = MaterialTheme.typography.textBodySmall.copy(fontWeight = FontWeight.SemiBold),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (documentProduct.freeText != null) {
+                Text(
+                    modifier = Modifier.weight(1F),
+                    text = documentProduct.freeText?.text.orEmpty(),
+                    style = MaterialTheme.typography.textBodySmall.copy(
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            } else {
+                Text(
+                    text = documentProduct.quantity.stripTrailingZeros().toPlainString()
+                        .replace(".", ","),
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    modifier = Modifier.weight(1F),
+                    text = documentProduct.name.text,
+                    style = MaterialTheme.typography.textBodySmall.copy(fontWeight = FontWeight.SemiBold),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             Icon(
                 modifier = Modifier
                     .size(15.dp)

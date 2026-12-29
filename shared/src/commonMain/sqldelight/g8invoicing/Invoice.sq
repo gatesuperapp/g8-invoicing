@@ -204,6 +204,32 @@ WHERE dci.type = 'issuer' AND dci.original_client_id = :master_issuer_id
 ORDER BY i.invoice_id DESC
 LIMIT 1;
 
+-- #45 (2.7) — free-text blocks carried over at createNew /
+-- convert*ToInvoice. Pulls every DocumentProduct row linked to the most
+-- recent invoice (strictly before :exclude_invoice_id) for the master issuer
+-- whose free_text is non-NULL and preserve_on_next is set. The caller clones
+-- those rows (name blank, quantity zero, preserve_on_next carried) into the
+-- new invoice. :exclude_invoice_id is the id of the just-created invoice,
+-- so the SQL can't pick it as its own source; pass 0 to disable exclusion.
+getPreservedFreeTextBlocksForIssuer:
+SELECT dp.*
+FROM DocumentProduct dp
+JOIN LinkInvoiceToDocumentProduct lidp ON lidp.document_product_id = dp.id
+WHERE lidp.invoice_id = (
+    SELECT i.invoice_id
+    FROM Invoice i
+    JOIN LinkInvoiceToDocumentClientOrIssuer l ON l.invoice_id = i.invoice_id
+    JOIN DocumentClientOrIssuer dci ON dci.id = l.document_client_or_issuer_id
+    WHERE dci.type = 'issuer'
+      AND dci.original_client_id = :master_issuer_id
+      AND i.invoice_id <> :exclude_invoice_id
+    ORDER BY i.invoice_id DESC
+    LIMIT 1
+)
+AND dp.free_text IS NOT NULL
+AND dp.preserve_on_next = 1
+ORDER BY lidp.sort_order;
+
 updateHideLinkedSourceHeaders:
 UPDATE Invoice
 SET hide_linked_source_headers = :hide_linked_source_headers,

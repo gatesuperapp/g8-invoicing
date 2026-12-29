@@ -82,6 +82,7 @@ import com.a4a.g8invoicing.shared.resources.Res
 import com.a4a.g8invoicing.shared.resources.currency_picker_search
 import com.a4a.g8invoicing.shared.resources.document_bottom_sheet_picker_empty_product
 import com.a4a.g8invoicing.shared.resources.document_bottom_sheet_picker_recent
+import com.a4a.g8invoicing.shared.resources.document_bottom_sheet_picker_title_free_text
 import com.a4a.g8invoicing.shared.resources.document_bottom_sheet_picker_title_product
 import com.a4a.g8invoicing.ui.states.ProductState
 import com.a4a.g8invoicing.ui.shared.PlatformBackHandler
@@ -114,6 +115,10 @@ fun ProductPickerBottomSheet(
     // still work without extra wiring.
     filterCategoryId: Int? = null,
     onFilterCategoryIdChange: ((Int?) -> Unit)? = null,
+    // #45 (2.7) — free-text block entry point. Non-null → a "Texte" row is
+    // rendered above the "Produits" header with its own "+" affordance. Null
+    // (= module off / unsupported doc type) hides the row entirely.
+    onClickAddFreeText: (() -> Unit)? = null,
 ) {
     val currencyManager: CurrencyManager = koinInject()
     val currencyCode = currencyManager.currentCurrency
@@ -234,11 +239,53 @@ fun ProductPickerBottomSheet(
                 .imePadding()
                 .navigationBarsPadding()
         ) {
+            // #45 — "Texte" row sits above the "Produits" header with the
+            // same bold title + "+" affordance. Hidden entirely when the
+            // module is off (onClickAddFreeText is null). No divider — the
+            // two labels read as a tight stack. The whole row is tappable,
+            // not just the icon.
+            if (onClickAddFreeText != null && !searchExpanded) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onClickAddFreeText() }
+                        .padding(start = 24.dp, end = 24.dp, top = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(Res.string.document_bottom_sheet_picker_title_free_text),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier
+                            .weight(1f)
+                            // 12.dp matches the Produits header's inner label
+                            // padding so the two titles share the same x.
+                            .padding(start = 12.dp),
+                    )
+                    // 36.dp box matches the "+" slot in the Produits header
+                    // so the two "+" icons line up on the right. No inner
+                    // clickable — the row handles the tap.
+                    Box(
+                        modifier = Modifier.size(36.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Add,
+                            contentDescription = null,
+                            tint = AppColors.iconPrimary,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                }
+            }
+            // Produits header row — shortened by 10.dp so it sits tight
+            // against the "Texte libre" row above. The inner height stays
+            // 54.dp so the expanded search TextField (52.dp) still fits with
+            // 1.dp top/bottom breathing room.
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(64.dp)
-                    .padding(horizontal = 24.dp, vertical = 6.dp),
+                    .height(54.dp)
+                    .padding(horizontal = 24.dp, vertical = 1.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 AnimatedContent(

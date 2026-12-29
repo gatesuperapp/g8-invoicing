@@ -199,6 +199,10 @@ fun DocumentAddEdit(
     // Persists the DocumentFont.id on the doc row. Default no-op so callers
     // that haven't wired it yet still compile.
     onFontSelect: (DocumentFont) -> Unit = {},
+    // #45 free-text block. Null means the doc type's NavGraph didn't wire it
+    // yet — the sheet omits the "Add text" button.
+    onAddFreeText: ((text: String, preserveOnNext: Boolean) -> Unit)? = null,
+    onUpdateFreeText: ((id: Int, text: String, preserveOnNext: Boolean) -> Unit)? = null,
 ) {
     // ModalBottomSheet lives in a separate window (Dialog), so it naturally
     // draws over the DocumentAddEditBottomBar with no z-order gymnastics —
@@ -877,6 +881,8 @@ fun DocumentAddEdit(
                     onToggleHideLinkedSourceHeaders = onToggleHideLinkedSourceHeaders,
                     onSaveRetention = onSaveRetention,
                     onToggleRetentionHidden = onToggleRetentionHidden,
+                    onAddFreeText = onAddFreeText,
+                    onUpdateFreeText = onUpdateFreeText,
                 )
                 BottomSheetType.FONT -> DocumentBottomSheetFont(
                     sheetContentHeight = animatedSheetHeight,

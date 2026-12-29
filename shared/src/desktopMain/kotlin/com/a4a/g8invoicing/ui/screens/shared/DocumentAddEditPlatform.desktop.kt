@@ -54,6 +54,8 @@ actual fun DocumentAddEditPlatform(
     onSaveRetention: (Int, com.a4a.g8invoicing.ui.states.RetentionState) -> Unit,
     onToggleRetentionHidden: (Int) -> Unit,
     onFontSelect: (com.a4a.g8invoicing.ui.theme.DocumentFont) -> Unit,
+    onAddFreeText: ((text: String, preserveOnNext: Boolean) -> Unit)?,
+    onUpdateFreeText: ((id: Int, text: String, preserveOnNext: Boolean) -> Unit)?,
 ) {
     // Desktop uses the desktop-specific UI with side panel
     // onFontSelect is dropped on desktop for now — the font picker lives in

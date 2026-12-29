@@ -32,6 +32,7 @@ import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.RequestQuote
 import androidx.compose.material.icons.outlined.Label
+import androidx.compose.material.icons.outlined.Notes
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.WaterDrop
@@ -81,6 +82,9 @@ import com.a4a.g8invoicing.shared.resources.gstore_module_facturx_title
 import com.a4a.g8invoicing.shared.resources.gstore_module_font_desc
 import com.a4a.g8invoicing.shared.resources.gstore_module_font_detail
 import com.a4a.g8invoicing.shared.resources.gstore_module_font_title
+import com.a4a.g8invoicing.shared.resources.gstore_module_free_text_block_desc
+import com.a4a.g8invoicing.shared.resources.gstore_module_free_text_block_detail
+import com.a4a.g8invoicing.shared.resources.gstore_module_free_text_block_title
 import com.a4a.g8invoicing.shared.resources.gstore_module_delivery_note_desc
 import com.a4a.g8invoicing.shared.resources.gstore_module_delivery_note_detail
 import com.a4a.g8invoicing.shared.resources.gstore_module_delivery_note_title
@@ -221,6 +225,18 @@ private val MODULES = listOf(
         descRes = Res.string.gstore_module_font_desc,
         detailRes = Res.string.gstore_module_font_detail,
         icon = Icons.Outlined.TextFields,
+        isFree = true,
+    ),
+    // #45 (2.7) — free-text blocks inside the product table. Free module.
+    // When off, the "Ajouter un texte" entry disappears from the items
+    // bottom sheet; existing blocks keep rendering and can be edited /
+    // deleted regardless.
+    GStoreModule(
+        id = ActivatedModulesRepository.MODULE_FREE_TEXT_BLOCK,
+        titleRes = Res.string.gstore_module_free_text_block_title,
+        descRes = Res.string.gstore_module_free_text_block_desc,
+        detailRes = Res.string.gstore_module_free_text_block_detail,
+        icon = Icons.Outlined.Notes,
         isFree = true,
     ),
     GStoreModule(
