@@ -60,6 +60,17 @@ fun DocumentBottomSheetProductListChosenContent(
     // source-header block; every eye click flips all of them.
     hideLinkedSourceHeaders: Boolean = false,
     onToggleHideLinkedSourceHeaders: (() -> Unit)? = null,
+    // Independent flag + toggle for the "Autres lignes" header. When null,
+    // the autres-lignes header reuses the BL eye (legacy behaviour).
+    hideOtherLinesHeader: Boolean = false,
+    onToggleHideOtherLinesHeader: (() -> Unit)? = null,
+    // Override for the "Autres lignes" header text (per-invoice). null → use
+    // the localised default from strings.xml.
+    otherLinesLabelOverride: String? = null,
+    // Non-null → tapping the "Autres lignes" header fires this callback
+    // (the invoice NavGraph opens a bottom-sheet editor styled like the
+    // footer edit).
+    onClickEditOtherLinesLabel: (() -> Unit)? = null,
     retentions: List<RetentionState> = emptyList(),
     onClickRetention: (Int) -> Unit = {},
     onToggleRetentionHidden: (Int) -> Unit = {},
@@ -147,10 +158,12 @@ fun DocumentBottomSheetProductListChosenContent(
             } else if (hasLinkedRow) {
                 item(key = "header_other_lines") {
                     DocumentBottomSheetProductListSourceBlock(
-                        docNumber = otherLinesLabel,
+                        docNumber = otherLinesLabelOverride?.takeIf { it.isNotEmpty() }
+                            ?: otherLinesLabel,
                         date = null,
-                        isHidden = hideLinkedSourceHeaders,
-                        onToggleHidden = onToggleHideLinkedSourceHeaders,
+                        isHidden = hideOtherLinesHeader,
+                        onToggleHidden = onToggleHideOtherLinesHeader,
+                        onClickLabel = onClickEditOtherLinesLabel,
                     )
                 }
             }

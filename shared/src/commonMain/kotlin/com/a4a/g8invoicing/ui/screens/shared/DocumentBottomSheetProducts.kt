@@ -61,6 +61,10 @@ fun DocumentBottomSheetProducts(
     showProductType: Boolean = false,
     hideLinkedSourceHeaders: Boolean = false,
     onToggleHideLinkedSourceHeaders: (() -> Unit)? = null,
+    hideOtherLinesHeader: Boolean = false,
+    onToggleHideOtherLinesHeader: (() -> Unit)? = null,
+    otherLinesLabelOverride: String? = null,
+    onClickEditOtherLinesLabel: (() -> Unit)? = null,
     // Retentions: only Invoice + CreditNote wire non-noop callbacks (delivery
     // notes and quotes don't carry withholding).
     onSaveRetention: (Int, RetentionState) -> Unit = { _, _ -> },
@@ -166,6 +170,10 @@ fun DocumentBottomSheetProducts(
             onOrderChange = onOrderChange,
             hideLinkedSourceHeaders = hideLinkedSourceHeaders,
             onToggleHideLinkedSourceHeaders = onToggleHideLinkedSourceHeaders,
+            hideOtherLinesHeader = hideOtherLinesHeader,
+            onToggleHideOtherLinesHeader = onToggleHideOtherLinesHeader,
+            otherLinesLabelOverride = otherLinesLabelOverride,
+            onClickEditOtherLinesLabel = onClickEditOtherLinesLabel,
             retentions = retentions,
             onClickRetention = { idx ->
                 editingRetentionIndex = idx

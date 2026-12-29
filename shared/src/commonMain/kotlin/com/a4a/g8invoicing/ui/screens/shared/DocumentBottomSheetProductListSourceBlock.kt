@@ -27,15 +27,19 @@ import com.a4a.g8invoicing.ui.theme.textBodySmall
 // Non-interactive header block shown above a group of product rows that share the
 // same source document (delivery note / quote), or above the free-standing
 // "Autres lignes" group. Outlined (no fill) to visually differentiate it from the
-// clickable product rows underneath. The trailing eye toggles visibility of ALL
-// header blocks in the preview + PDF at once — all icons on the screen mirror the
-// same state, and clicking any one flips them together.
+// clickable product rows underneath. The trailing eye toggles visibility of the
+// matching header(s). The "Autres lignes" variant passes [onClickLabel] so the
+// label area becomes tappable — the caller opens a bottom-sheet editor.
 @Composable
 fun DocumentBottomSheetProductListSourceBlock(
     docNumber: String,
     date: String?,
     isHidden: Boolean,
     onToggleHidden: (() -> Unit)?,
+    // Non-null → the label area becomes tappable (used by the "Autres lignes"
+    // variant so the user can rename the header). The eye icon keeps its own
+    // click target.
+    onClickLabel: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val dateText = date?.substringBefore(" ")?.takeIf { it.isNotBlank() }
@@ -45,6 +49,14 @@ fun DocumentBottomSheetProductListSourceBlock(
         modifier = modifier
             .fillMaxWidth()
             .border(1.dp, AppColors.divider, RectangleShape)
+            // Row-level clickable so the hover / ripple covers the whole
+            // header (label + trailing gap). The eye Box below has its own
+            // clickable and consumes its taps, so tapping the eye still
+            // toggles visibility rather than triggering the rename flow.
+            .then(
+                if (onClickLabel != null) Modifier.clickable(onClick = onClickLabel)
+                else Modifier
+            )
             .padding(
                 // Align the label with the drag-handle column of the product
                 // rows underneath (Box.padding(8.dp) around the DragHandle

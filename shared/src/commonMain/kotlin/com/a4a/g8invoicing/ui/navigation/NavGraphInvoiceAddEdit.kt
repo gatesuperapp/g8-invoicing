@@ -24,6 +24,7 @@ import androidx.navigation.navArgument
 import com.a4a.g8invoicing.data.auth.ActivatedModulesRepository
 import com.a4a.g8invoicing.data.models.ClientOrIssuerType
 import com.a4a.g8invoicing.shared.resources.Res
+import com.a4a.g8invoicing.shared.resources.document_products_other_lines
 import com.a4a.g8invoicing.shared.resources.version_mismatch_client_message
 import com.a4a.g8invoicing.shared.resources.version_mismatch_client_title
 import com.a4a.g8invoicing.shared.resources.version_mismatch_keep_current
@@ -135,6 +136,8 @@ fun NavGraphBuilder.invoiceAddEdit(
         var showClientVersionMismatchDialog by remember { mutableStateOf(false) }
         var pendingClientToEdit by remember { mutableStateOf<ClientOrIssuerState?>(null) }
         var pendingClientOpensForm by remember { mutableStateOf(false) }
+        // #45 (2.7) — rename-the-"Autres lignes"-header bottom sheet state.
+        var showOtherLinesLabelEdit by remember { mutableStateOf(false) }
 
         // Version mismatch dialog for issuer
         if (showVersionMismatchDialog && pendingIssuerToEdit != null) {
@@ -272,6 +275,10 @@ fun NavGraphBuilder.invoiceAddEdit(
         // Observe the counter so validating the doc-product tax edit dialog
         // triggers a recomposition and the picker re-reads the fresh list.
         val taxRatesRefreshCounter by productAddEditViewModel.taxRatesRefreshCounter.collectAsState()
+
+        // Resolved up here so the onSaveOtherLinesLabel lambda below can
+        // compare against the default without needing a composable scope.
+        val otherLinesDefaultLabel = stringResource(Res.string.document_products_other_lines)
 
         DocumentAddEditPlatform(
             navController = navController,
@@ -595,7 +602,47 @@ fun NavGraphBuilder.invoiceAddEdit(
             onUpdateFreeText = { id, text, preserve ->
                 invoiceViewModel.updateFreeTextBlock(id, text, preserve)
             },
+            hideOtherLinesHeader = document.hideOtherLinesHeader,
+            onToggleHideOtherLinesHeader = invoiceViewModel::toggleHideOtherLinesHeader,
+            otherLinesLabelOverride = document.otherLinesLabel,
+            onClickEditOtherLinesLabel = { showOtherLinesLabelEdit = true },
         )
+
+        if (showOtherLinesLabelEdit) {
+            // Same shell as the footer editor — DocumentBottomSheetFormSimple
+            // with a DocumentBottomSheetLargeText body. Buffered locally; on
+            // Done the value is normalised (empty / default → NULL) before
+            // the view model writes it.
+            var buffer by remember {
+                mutableStateOf(
+                    androidx.compose.ui.text.input.TextFieldValue(
+                        document.otherLinesLabel ?: otherLinesDefaultLabel,
+                    ),
+                )
+            }
+            com.a4a.g8invoicing.ui.screens.shared.DocumentBottomSheetFormSimple(
+                onClickCancel = { showOtherLinesLabelEdit = false },
+                onClickDone = {
+                    val trimmed = buffer.text.trim()
+                    val next = if (trimmed.isEmpty() || trimmed == otherLinesDefaultLabel) null
+                               else trimmed
+                    invoiceViewModel.setOtherLinesLabel(next)
+                    showOtherLinesLabelEdit = false
+                },
+                bottomSheetTitle = otherLinesDefaultLabel,
+                content = {
+                    // Inside the sheet content so the handler registers on
+                    // the ModalBottomSheet's Dialog window dispatcher (which
+                    // the Dialog absorbs before the Activity dispatcher).
+                    PlatformBackHandler(onBack = { showOtherLinesLabelEdit = false })
+                    com.a4a.g8invoicing.ui.screens.shared.DocumentBottomSheetLargeText(
+                        text = buffer,
+                        onValueChange = { buffer = it },
+                    )
+                },
+                screenElement = ScreenElement.DOCUMENT_FOOTER,
+            )
+        }
 
         FormValidationDialogHost(errorDialog)
 

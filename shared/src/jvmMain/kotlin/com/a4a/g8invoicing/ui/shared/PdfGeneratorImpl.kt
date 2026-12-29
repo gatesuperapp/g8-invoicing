@@ -437,7 +437,9 @@ class PdfGeneratorImpl(
             val displayTaxColumn = !document.showCurrencyAndAutoTaxColumn ||
                 products.any { it.taxRate != null }
             val hideLinkedHeaders = (document as? InvoiceState)?.hideLinkedSourceHeaders == true
-            createProductsTable(products, currencyCode, formatLocale, displayTaxColumn, hideLinkedHeaders)?.let {
+            val hideOtherLines = (document as? InvoiceState)?.hideOtherLinesHeader == true
+            val otherLinesOverride = (document as? InvoiceState)?.otherLinesLabel
+            createProductsTable(products, currencyCode, formatLocale, displayTaxColumn, hideLinkedHeaders, hideOtherLines, otherLinesOverride)?.let {
                 val marginTop = if (document.reference?.text.isNullOrEmpty() && document.freeField?.text.isNullOrEmpty()) 20f else 10f
                 doc.add(it.setMarginTop(marginTop).setMarginBottom(12f))
             }
@@ -1052,6 +1054,8 @@ class PdfGeneratorImpl(
         formatLocale: String?,
         displayTaxColumn: Boolean,
         hideLinkedSourceHeaders: Boolean = false,
+        hideOtherLinesHeader: Boolean = false,
+        otherLinesLabelOverride: String? = null,
     ): Table? {
         try {
             val displayUnitColumn = products.any { !it.unit?.text.isNullOrEmpty() }
@@ -1096,9 +1100,11 @@ class PdfGeneratorImpl(
             val columnCount = columnWidth.size
             if (linkedDeliveryNotes.isNotEmpty()) {
                 linkedDeliveryNotes.forEach { (docNumber, docDate) ->
-                    if (!hideLinkedSourceHeaders) {
-                        val headerText = if (docNumber.isNullOrEmpty()) {
-                            strings.otherLines
+                    val isOtherLines = docNumber.isNullOrEmpty()
+                    val hideThisHeader = if (isOtherLines) hideOtherLinesHeader else hideLinkedSourceHeaders
+                    if (!hideThisHeader) {
+                        val headerText = if (isOtherLines) {
+                            otherLinesLabelOverride?.takeIf { it.isNotEmpty() } ?: strings.otherLines
                         } else {
                             "$docNumber - ${docDate?.substringBefore(" ")}"
                         }

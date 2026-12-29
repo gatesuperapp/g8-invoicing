@@ -27,6 +27,10 @@ fun DocumentBottomSheetProductsChosen(
     onOrderChange: (List<DocumentProductState>) -> Unit,
     hideLinkedSourceHeaders: Boolean = false,
     onToggleHideLinkedSourceHeaders: (() -> Unit)? = null,
+    hideOtherLinesHeader: Boolean = false,
+    onToggleHideOtherLinesHeader: (() -> Unit)? = null,
+    otherLinesLabelOverride: String? = null,
+    onClickEditOtherLinesLabel: (() -> Unit)? = null,
     // Retention lines are pinned at the bottom of the doc, no drag handle,
     // no delete. Tapping a row opens the retention edit sheet.
     retentions: List<RetentionState> = emptyList(),
@@ -45,11 +49,14 @@ fun DocumentBottomSheetProductsChosen(
     ) {
         Spacer(modifier = Modifier.height(8.dp))
 
+        // Single "Ajouter" button: the free-text entry point was moved inside
+        // the product picker sheet (above the product list) so there's only
+        // one primary CTA here.
         ButtonAddOrChoose(
             onClickChooseExisting,
             hasBorder = false,
             isPickerButton = true,
-            stringResource(Res.string.document_bottom_sheet_add_product)
+            stringResource(Res.string.document_bottom_sheet_add_product),
         )
         // Display the list of chosen products + retentions inline. Retentions
         // are appended as trailing items in the same LazyColumn so they share
@@ -68,6 +75,10 @@ fun DocumentBottomSheetProductsChosen(
                 onOrderChange = onOrderChange,
                 hideLinkedSourceHeaders = hideLinkedSourceHeaders,
                 onToggleHideLinkedSourceHeaders = onToggleHideLinkedSourceHeaders,
+                hideOtherLinesHeader = hideOtherLinesHeader,
+                onToggleHideOtherLinesHeader = onToggleHideOtherLinesHeader,
+                otherLinesLabelOverride = otherLinesLabelOverride,
+                onClickEditOtherLinesLabel = onClickEditOtherLinesLabel,
                 retentions = retentions,
                 onClickRetention = onClickRetention,
                 onToggleRetentionHidden = onToggleRetentionHidden,

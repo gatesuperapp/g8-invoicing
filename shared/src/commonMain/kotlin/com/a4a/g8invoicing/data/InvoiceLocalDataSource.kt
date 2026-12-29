@@ -678,6 +678,8 @@ class InvoiceLocalDataSource(
             showCurrencyAndAutoTaxColumn = this.show_currency_and_auto_tax_column != 0L,
             formatLocale = this.format_locale,
             hideLinkedSourceHeaders = this.hide_linked_source_headers != 0L,
+            hideOtherLinesHeader = this.hide_other_lines_header != 0L,
+            otherLinesLabel = this.other_lines_label,
             paymentMeansSelections = this.payment_means_selections
                 ?.split(",")
                 ?.map { it.trim() }
@@ -1100,6 +1102,8 @@ class InvoiceLocalDataSource(
                     payment_bank_label = com.a4a.g8invoicing.data.models.serializePaymentBankLabel(document.paymentBankSegments),
                     vat_exemption_text = document.vatExemptionText?.text?.trim()?.takeIf { it.isNotEmpty() },
                     font_family = document.fontFamily,
+                    other_lines_label = document.otherLinesLabel?.takeIf { it.isNotEmpty() },
+                    hide_other_lines_header = if (document.hideOtherLinesHeader) 1L else 0L,
                     updated_at = DateUtils.getCurrentTimestamp()
                 )
                 document.documentId?.toLong()?.let { id ->
@@ -1129,6 +1133,38 @@ class InvoiceLocalDataSource(
                 invoiceQueries.updateHideLinkedSourceHeaders(
                     invoice_id = invoiceId,
                     hide_linked_source_headers = if (hide) 1L else 0L,
+                    updated_at = DateUtils.getCurrentTimestamp(),
+                )
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    // #45 (2.7) — mirror of updateHideLinkedSourceHeaders for the independent
+    // "Autres lignes" header eye. Kept as its own query so the two toggles
+    // stay persist-wise decoupled.
+    override suspend fun updateHideOtherLinesHeader(invoiceId: Long, hide: Boolean) {
+        withContext(DispatcherProvider.IO) {
+            try {
+                invoiceQueries.updateHideOtherLinesHeader(
+                    invoice_id = invoiceId,
+                    hide_other_lines_header = if (hide) 1L else 0L,
+                    updated_at = DateUtils.getCurrentTimestamp(),
+                )
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    // Rename the "Autres lignes" header on this invoice. NULL (or an empty
+    // string, which the SQL stores as NULL) falls back to the localised
+    // strings.xml default at render time.
+    override suspend fun updateOtherLinesLabel(invoiceId: Long, label: String?) {
+        withContext(DispatcherProvider.IO) {
+            try {
+                invoiceQueries.updateOtherLinesLabel(
+                    invoice_id = invoiceId,
+                    other_lines_label = label?.takeIf { it.isNotEmpty() },
                     updated_at = DateUtils.getCurrentTimestamp(),
                 )
             } catch (_: Exception) {
@@ -1601,6 +1637,8 @@ class InvoiceLocalDataSource(
                 original_company_id = document.originalCompanyId,
                 vat_exemption_text = document.vatExemptionText?.text?.trim()?.takeIf { it.isNotEmpty() },
                 font_family = document.fontFamily,
+                other_lines_label = document.otherLinesLabel?.takeIf { it.isNotEmpty() },
+                hide_other_lines_header = if (document.hideOtherLinesHeader) 1L else 0L,
             )
         } catch (e: Exception) {
             //Log.e("InvoiceDS", "Error saveInfoInInvoiceTable: ${e.message}")

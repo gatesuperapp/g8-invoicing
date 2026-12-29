@@ -12,3 +12,12 @@
 
 ALTER TABLE DocumentProduct ADD COLUMN free_text TEXT;
 ALTER TABLE DocumentProduct ADD COLUMN preserve_on_next INTEGER NOT NULL DEFAULT 0;
+
+-- #45 (2.7) — "Autres lignes" header on grouped invoices (BL / quote links +
+-- a mix of free-standing products). The user can rename that specific header
+-- (per-invoice override of the strings.xml default) and hide it independently
+-- from the BL / quote headers.
+--   other_lines_label       NULL = use the localised strings.xml default
+--   hide_other_lines_header 0 = show, 1 = hide (toggled by its own eye icon)
+ALTER TABLE Invoice ADD COLUMN other_lines_label TEXT;
+ALTER TABLE Invoice ADD COLUMN hide_other_lines_header INTEGER NOT NULL DEFAULT 0;

@@ -34,6 +34,8 @@ interface InvoiceLocalDataSourceInterface {
     suspend fun convertSalesOrdersToInvoice(salesOrders: List<com.a4a.g8invoicing.ui.states.SalesOrderState>): Long?
     suspend fun update(document: InvoiceState)
     suspend fun updateHideLinkedSourceHeaders(invoiceId: Long, hide: Boolean)
+    suspend fun updateHideOtherLinesHeader(invoiceId: Long, hide: Boolean)
+    suspend fun updateOtherLinesLabel(invoiceId: Long, label: String?)
     suspend fun updateVatExemptionText(invoiceId: Long, text: String?)
     suspend fun deleteAllRetentions(invoiceId: Long)
     suspend fun saveRetentions(invoiceId: Long, retentions: List<com.a4a.g8invoicing.ui.states.RetentionState>)

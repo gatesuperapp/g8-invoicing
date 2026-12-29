@@ -203,6 +203,10 @@ fun DocumentAddEdit(
     // yet — the sheet omits the "Add text" button.
     onAddFreeText: ((text: String, preserveOnNext: Boolean) -> Unit)? = null,
     onUpdateFreeText: ((id: Int, text: String, preserveOnNext: Boolean) -> Unit)? = null,
+    hideOtherLinesHeader: Boolean = false,
+    onToggleHideOtherLinesHeader: (() -> Unit)? = null,
+    otherLinesLabelOverride: String? = null,
+    onClickEditOtherLinesLabel: (() -> Unit)? = null,
 ) {
     // ModalBottomSheet lives in a separate window (Dialog), so it naturally
     // draws over the DocumentAddEditBottomBar with no z-order gymnastics —
@@ -883,6 +887,10 @@ fun DocumentAddEdit(
                     onToggleRetentionHidden = onToggleRetentionHidden,
                     onAddFreeText = onAddFreeText,
                     onUpdateFreeText = onUpdateFreeText,
+                    hideOtherLinesHeader = hideOtherLinesHeader,
+                    onToggleHideOtherLinesHeader = onToggleHideOtherLinesHeader,
+                    otherLinesLabelOverride = otherLinesLabelOverride,
+                    onClickEditOtherLinesLabel = onClickEditOtherLinesLabel,
                 )
                 BottomSheetType.FONT -> DocumentBottomSheetFont(
                     sheetContentHeight = animatedSheetHeight,

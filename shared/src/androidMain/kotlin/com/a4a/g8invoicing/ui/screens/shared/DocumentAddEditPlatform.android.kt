@@ -56,6 +56,10 @@ actual fun DocumentAddEditPlatform(
     onFontSelect: (com.a4a.g8invoicing.ui.theme.DocumentFont) -> Unit,
     onAddFreeText: ((text: String, preserveOnNext: Boolean) -> Unit)?,
     onUpdateFreeText: ((id: Int, text: String, preserveOnNext: Boolean) -> Unit)?,
+    hideOtherLinesHeader: Boolean,
+    onToggleHideOtherLinesHeader: (() -> Unit)?,
+    otherLinesLabelOverride: String?,
+    onClickEditOtherLinesLabel: (() -> Unit)?,
 ) {
     // Android uses the mobile DocumentAddEdit with bottom sheets
     DocumentAddEdit(
@@ -103,5 +107,9 @@ actual fun DocumentAddEditPlatform(
         onFontSelect = onFontSelect,
         onAddFreeText = onAddFreeText,
         onUpdateFreeText = onUpdateFreeText,
+        hideOtherLinesHeader = hideOtherLinesHeader,
+        onToggleHideOtherLinesHeader = onToggleHideOtherLinesHeader,
+        otherLinesLabelOverride = otherLinesLabelOverride,
+        onClickEditOtherLinesLabel = onClickEditOtherLinesLabel,
     )
 }

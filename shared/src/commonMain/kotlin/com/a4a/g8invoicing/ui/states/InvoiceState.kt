@@ -33,11 +33,16 @@ data class InvoiceState(
     override var showCurrencyAndAutoTaxColumn: Boolean = false,
     override var formatLocale: String? = null,
     override var originalCompanyId: Long? = null,
-    // Single toggle that hides the "BL/D001 - <date>" and "Autres lignes" grouping
-    // rows in the preview + PDF while keeping every product row visible. Rendered as
-    // one eye icon per source-header block in the doc form, all wired to the same
-    // boolean.
+    // Hides every "BL/D001 - <date>" grouping row in the preview + PDF (keeps
+    // product rows visible). One eye icon per BL / quote header in the form;
+    // all wired to this boolean.
     var hideLinkedSourceHeaders: Boolean = false,
+    // #45 (2.7) — separate flag for the "Autres lignes" header that appears
+    // when a mixed invoice holds free-standing product rows alongside the BL
+    // groups. Toggled by its own eye (independent of the BL headers) and
+    // paired with a per-invoice text override [otherLinesLabel].
+    var hideOtherLinesHeader: Boolean = false,
+    var otherLinesLabel: String? = null,
     // Payment-means chip selections — chip identities (enum names like
     // "TRANSFER", "PAYPAL"), NOT UN/CEFACT 4461 codes. PayPal + Stripe share
     // code 68; chip identity is what round-trips through the DB so both stay

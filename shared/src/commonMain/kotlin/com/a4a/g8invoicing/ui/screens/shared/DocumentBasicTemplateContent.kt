@@ -157,6 +157,10 @@ fun DocumentBasicTemplateContent(
                             labels = labels,
                             hideLinkedSourceHeaders =
                                 (document as? InvoiceState)?.hideLinkedSourceHeaders == true,
+                            hideOtherLinesHeader =
+                                (document as? InvoiceState)?.hideOtherLinesHeader == true,
+                            otherLinesLabelOverride =
+                                (document as? InvoiceState)?.otherLinesLabel,
                         )
                     }
                 }

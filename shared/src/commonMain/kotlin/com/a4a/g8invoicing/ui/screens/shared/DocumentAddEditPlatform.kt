@@ -61,4 +61,8 @@ expect fun DocumentAddEditPlatform(
     onFontSelect: (com.a4a.g8invoicing.ui.theme.DocumentFont) -> Unit = {},
     onAddFreeText: ((text: String, preserveOnNext: Boolean) -> Unit)? = null,
     onUpdateFreeText: ((id: Int, text: String, preserveOnNext: Boolean) -> Unit)? = null,
+    hideOtherLinesHeader: Boolean = false,
+    onToggleHideOtherLinesHeader: (() -> Unit)? = null,
+    otherLinesLabelOverride: String? = null,
+    onClickEditOtherLinesLabel: (() -> Unit)? = null,
 )

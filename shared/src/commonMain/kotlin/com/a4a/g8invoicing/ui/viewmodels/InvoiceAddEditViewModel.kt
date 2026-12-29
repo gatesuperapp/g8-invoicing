@@ -243,6 +243,27 @@ class InvoiceAddEditViewModel(
         }
     }
 
+    // #45 (2.7) — mirror of toggleHideLinkedSourceHeaders for the "Autres
+    // lignes" header's own eye.
+    fun toggleHideOtherLinesHeader() {
+        val current = _documentUiState.value
+        val next = !current.hideOtherLinesHeader
+        _documentUiState.value = current.copy(hideOtherLinesHeader = next)
+        val id = current.documentId?.toLong() ?: return
+        viewModelScope.launch {
+            documentDataSource.updateHideOtherLinesHeader(id, next)
+        }
+    }
+
+    fun setOtherLinesLabel(label: String?) {
+        val normalised = label?.takeIf { it.isNotEmpty() }
+        _documentUiState.value = _documentUiState.value.copy(otherLinesLabel = normalised)
+        val id = _documentUiState.value.documentId?.toLong() ?: return
+        viewModelScope.launch {
+            documentDataSource.updateOtherLinesLabel(id, normalised)
+        }
+    }
+
     // Set the document font: state mirror + persist via the standard update
     // path (writes font_family on the Invoice row alongside the other fields).
     fun setDocumentFont(fontId: String?) {

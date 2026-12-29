@@ -54,9 +54,16 @@ fun DocumentBasicTemplateProductsTable(
     formatLocale: String? = null,
     displayTaxColumn: Boolean = true,
     labels: Map<String, String>? = null,
-    // Invoice-level toggle: when true, skip the "BL001 - date" / "Autres lignes"
-    // grouping rows but keep every product row.
+    // Invoice-level toggle: when true, skip every "BL001 - date" grouping row
+    // but keep every product row.
     hideLinkedSourceHeaders: Boolean = false,
+    // Independent toggle for the "Autres lignes" header on grouped invoices
+    // (free-standing rows alongside BL groups). Separate from the BL headers
+    // so the two can be hidden independently.
+    hideOtherLinesHeader: Boolean = false,
+    // Per-invoice override for the "Autres lignes" label (null → strings.xml
+    // default).
+    otherLinesLabelOverride: String? = null,
 ) {
     val displayUnitColumn = products.any { !it.unit?.text.isNullOrEmpty() }
 
@@ -89,8 +96,14 @@ fun DocumentBasicTemplateProductsTable(
 
     if (linkedDeliveryNotes.isNotEmpty()) {
         linkedDeliveryNotes.forEach { docNumberAndDate ->
-            if (!hideLinkedSourceHeaders) {
-                LinkedDeliveryNoteRow(linkedNoteColumnWeight, docNumberAndDate)
+            val isOtherLines = docNumberAndDate.first.isNullOrEmpty()
+            val hideThisHeader = if (isOtherLines) hideOtherLinesHeader else hideLinkedSourceHeaders
+            if (!hideThisHeader) {
+                LinkedDeliveryNoteRow(
+                    linkedNoteColumnWeight = linkedNoteColumnWeight,
+                    docNumberAndDate = docNumberAndDate,
+                    otherLinesLabelOverride = otherLinesLabelOverride,
+                )
             }
             DocumentProductsRows(
                 products.filter { it.linkedDocNumber == docNumberAndDate.first },
@@ -206,10 +219,12 @@ fun getLinkedDeliveryNotes(products: List<DocumentProductState>): MutableList<Pa
 fun LinkedDeliveryNoteRow(
     linkedNoteColumnWeight: Float,
     docNumberAndDate: Pair<String?, String?>,
+    otherLinesLabelOverride: String? = null,
 ) {
     val docNumber = docNumberAndDate.first
     val text = if (docNumber.isNullOrEmpty()) {
-        stringResource(Res.string.document_products_other_lines)
+        otherLinesLabelOverride?.takeIf { it.isNotEmpty() }
+            ?: stringResource(Res.string.document_products_other_lines)
     } else {
         docNumber + " - " + docNumberAndDate.second?.substringBefore(" ")
     }
