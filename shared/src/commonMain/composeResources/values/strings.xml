@@ -1578,6 +1578,6 @@ Une erreur s'est produite :
     <string name="free_text_edit_preserve_switch">Afficher sur les prochaines factures</string>
     <string name="free_text_edit_save">Valider</string>
     <string name="gstore_module_free_text_block_title">Texte libre</string>
-    <string name="gstore_module_free_text_block_desc">Ajout de texte libre dans les lignes du tableau produit.</string>
-    <string name="gstore_module_free_text_block_detail">Active ce module pour permettre l'ajout de lignes de textes libres dans le tableau des produits de tes documents. L'option « Afficher sur les prochaines factures » reporte automatiquement le texte sur la prochaine facture.</string>
+    <string name="gstore_module_free_text_block_desc">Ajout de texte dans les lignes du tableau produit.</string>
+    <string name="gstore_module_free_text_block_detail">Active ce module pour permettre l'ajout de lignes de texte dans le tableau des produits des documents. L'option « Afficher sur les prochaines factures » reporte automatiquement le texte sur la prochaine facture.</string>
 </resources>
