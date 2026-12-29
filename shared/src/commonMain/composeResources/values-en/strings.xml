@@ -1352,4 +1352,7 @@
     <string name="free_text_edit_placeholder">Your free text…</string>
     <string name="free_text_edit_preserve_switch">Show on next invoices</string>
     <string name="free_text_edit_save">Save</string>
+    <string name="gstore_module_free_text_block_title">Free text</string>
+    <string name="gstore_module_free_text_block_desc">Insert free-text blocks between the rows of your product table.</string>
+    <string name="gstore_module_free_text_block_detail">Turn this on to add free-text blocks inside the product table (notes, comments, section headers…). Each block spans the full width of the row in the preview and the PDF. The "Show on next invoices" switch carries the block over to the next invoice for the same issuer automatically.</string>
 </resources>
