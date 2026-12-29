@@ -125,7 +125,7 @@
     <string name="document_bottom_sheet_picker_title_issuer">Émetteur·ices</string>
     <string name="document_bottom_sheet_picker_title_product">Produits</string>
     <string name="document_bottom_sheet_add_product">Ajouter une ligne</string>
-    <string name="document_bottom_sheet_picker_title_free_text">Texte</string>
+    <string name="document_bottom_sheet_picker_title_free_text">Texte libre</string>
     <string name="document_bottom_sheet_document_product_add">Choisir dans ma liste</string>
     <string name="document_modal_product_cancel">Annuler</string>
     <string name="document_modal_product_save">Valider</string>
