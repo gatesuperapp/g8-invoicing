@@ -124,7 +124,8 @@
     <string name="document_bottom_sheet_picker_title_client">Client·es</string>
     <string name="document_bottom_sheet_picker_title_issuer">Émetteur·ices</string>
     <string name="document_bottom_sheet_picker_title_product">Produits</string>
-    <string name="document_bottom_sheet_add_product">Ajouter un produit</string>
+    <string name="document_bottom_sheet_add_product">Ajouter</string>
+    <string name="document_bottom_sheet_picker_title_free_text">Texte</string>
     <string name="document_bottom_sheet_document_product_add">Choisir dans ma liste</string>
     <string name="document_modal_product_cancel">Annuler</string>
     <string name="document_modal_product_save">Valider</string>
@@ -1577,6 +1578,6 @@ Une erreur s'est produite :
     <string name="free_text_edit_preserve_switch">Afficher sur les prochaines factures</string>
     <string name="free_text_edit_save">Valider</string>
     <string name="gstore_module_free_text_block_title">Texte libre</string>
-    <string name="gstore_module_free_text_block_desc">Insère des blocs de texte libre entre les lignes du tableau de tes documents.</string>
-    <string name="gstore_module_free_text_block_detail">Active ce module pour ajouter des blocs de texte libre dans le tableau des produits (notes, commentaires, en-têtes de section…). Chaque bloc occupe une ligne pleine largeur dans la prévisualisation et le PDF. L'option « Afficher sur les prochaines factures » reporte automatiquement le bloc sur la prochaine facture du même émetteur.</string>
+    <string name="gstore_module_free_text_block_desc">Ajout de texte libre dans les lignes du tableau produit.</string>
+    <string name="gstore_module_free_text_block_detail">Active ce module pour permettre l'ajout de lignes de textes libres dans le tableau des produits de tes documents. L'option « Afficher sur les prochaines factures » reporte automatiquement le texte sur la prochaine facture.</string>
 </resources>
