@@ -216,6 +216,7 @@ getLastInvoicePaymentReuseForIssuer:
 SELECT i.payment_terms_recovery_fees, i.payment_terms_late_fees, i.payment_terms_discount,
        i.payment_means_selections,
        i.payment_means_label, i.payment_means_other_checked, i.payment_bank_label,
+       i.payment_means_hidden, i.payment_bank_hidden,
        i.vat_exemption_text,
        i.format_locale,
        (SELECT a.country_code
